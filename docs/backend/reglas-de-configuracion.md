@@ -2,7 +2,7 @@
 
 # Reglas de configuración
 
-Son las reglas del núcleo que definen los valores iniciales y qué cambios se aceptan. Todavía no guardan nada en el disco.
+Son las reglas del núcleo que definen los valores iniciales y qué cambios se aceptan. Se guardan en el [archivo de configuración](../base-de-datos/archivo-de-configuracion.md).
 
 ## 1. Qué se construyó
 
@@ -56,6 +56,5 @@ Visibilidad:
 ## 6. Riesgos que quedan
 
 - El identificador de cada componente lo asignan las fases que leen el hardware. Si no fuera estable, un componente oculto podría volver a aparecer.
-- La validación del archivo, como su tamaño y su formato, se construye en la fase siguiente.
 
 [Índice](../00-indice.md)

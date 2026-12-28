@@ -1,0 +1,77 @@
+[Índice](../00-indice.md)
+
+# Archivo de configuración
+
+Guarda y lee la configuración en un archivo JSON. El diseño está en [base de datos](../02-base-de-datos.md).
+
+## 1. Qué se construyó
+
+```mermaid
+flowchart TD
+    I["ISettingsStore<br/>contrato del núcleo (core)"]
+    J["JsonSettingsStore<br/>archivo"] --> I
+    J --> R["SettingsJsonReader<br/>lee y valida"]
+    J --> W["SettingsJsonWriter<br/>escribe"]
+```
+
+El núcleo define el contrato y `Pulsebar.Storage` lo cumple. Es un proyecto aparte para que el servicio lector no lo use.
+
+## 2. Formato
+
+Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
+
+```json
+{
+  "thresholds": {
+    "usage": { "high": 80, "critical": 95 },
+    "cpu_temperature": { "high": 80, "critical": 95 },
+    "gpu_temperature": { "high": 75, "critical": 85 },
+    "ram_temperature": { "high": 60, "critical": 80 },
+    "disk_temperature": { "high": 70, "critical": 80 }
+  },
+  "opacity_percent": 80,
+  "hidden_components": []
+}
+```
+
+Un campo ausente toma su valor inicial y uno desconocido se ignora. La posición y el inicio con Windows se agregan en sus fases.
+
+## 3. Lectura
+
+| Situación | Estado | Resultado |
+| --- | --- | --- |
+| Todo es válido | `Loaded` | Valores guardados |
+| No existe | `Missing` | Todos los valores iniciales |
+| Algún ajuste no es válido | `PartiallyInvalid` | Valor inicial solo en ese ajuste |
+| Formato roto, campos repetidos, texto mal codificado o más de 64 KB | `Damaged` | Todos los valores iniciales |
+| Bloqueado o sin permiso | `Unreadable` | Todos los valores iniciales |
+
+La lectura siempre devuelve una configuración y el estado, para que la barra lo pueda registrar.
+
+## 4. Escritura
+
+Se escribe una copia completa, se asegura en el disco y se cambia por el archivo en un solo paso. Si algo falla, se conserva el anterior, se borra la copia y se informa el error.
+
+## 5. Dónde vive
+
+- `src/Pulsebar.Storage/`
+- `src/Pulsebar.Core/Settings/`, para el contrato
+- `tests/Pulsebar.Storage.Tests/`
+
+## 6. Cómo se verifica
+
+`mise run test` usa una carpeta temporal, nunca la configuración real. Incluye 500 archivos dañados al azar, siempre los mismos, para que un fallo se pueda repetir.
+
+## 7. Controles de seguridad
+
+- Tamaño y profundidad limitados.
+- Tipo, formato y rango comprobados en cada ajuste.
+- El archivo no contiene secretos ni datos personales.
+
+## 8. Riesgos que quedan
+
+- No se probó un corte de energía real. Se probó una copia a medias y un reemplazo fallido.
+- Si el archivo está dañado o bloqueado al leerlo, el siguiente guardado lo reemplaza.
+- Otro programa del usuario puede cambiar los ajustes.
+
+[Índice](../00-indice.md)

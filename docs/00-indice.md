@@ -20,5 +20,6 @@ pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Base del proyecto](entorno-local/base-del-proyecto.md): estructura, herramientas y comprobaciones.
 - [Mediciones y niveles](backend/mediciones-y-niveles.md): validación de los valores y cálculo de su nivel.
 - [Reglas de configuración](backend/reglas-de-configuracion.md): valores iniciales y validación de los cambios.
+- [Archivo de configuración](base-de-datos/archivo-de-configuracion.md): formato, lectura y escritura segura.
 
 [Siguiente: Flujo del negocio →](01-flujo-del-negocio.md)

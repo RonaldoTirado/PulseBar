@@ -1,0 +1,49 @@
+using System.Text.Json;
+using Pulsebar.Core.Settings;
+
+namespace Pulsebar.Storage;
+
+internal static class SettingsJsonWriter
+{
+    private static readonly JsonWriterOptions Options = new() { Indented = true };
+
+    public static void Write(Stream stream, BarSettings settings)
+    {
+        using var writer = new Utf8JsonWriter(stream, Options);
+
+        writer.WriteStartObject();
+        WriteThresholds(writer, settings);
+        writer.WriteNumber(SettingsFields.OpacityPercent, settings.OpacityPercent);
+        WriteHiddenComponents(writer, settings.Visibility);
+        writer.WriteEndObject();
+    }
+
+    private static void WriteThresholds(Utf8JsonWriter writer, BarSettings settings)
+    {
+        writer.WriteStartObject(SettingsFields.Thresholds);
+
+        foreach (var (metric, name) in SettingsFields.Metrics)
+        {
+            var thresholds = settings.GetThresholds(metric);
+
+            writer.WriteStartObject(name);
+            writer.WriteNumber(SettingsFields.High, thresholds.High);
+            writer.WriteNumber(SettingsFields.Critical, thresholds.Critical);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static void WriteHiddenComponents(Utf8JsonWriter writer, ComponentVisibility visibility)
+    {
+        writer.WriteStartArray(SettingsFields.HiddenComponents);
+
+        foreach (var id in visibility.HiddenIds.Order(StringComparer.Ordinal))
+        {
+            writer.WriteStringValue(id);
+        }
+
+        writer.WriteEndArray();
+    }
+}
