@@ -1,0 +1,6 @@
+[settings]
+lockfile = true
+
+[tools]
+dotnet = "10.0.405"
+gitleaks = "8.30.1"
