@@ -16,7 +16,7 @@ flowchart TD
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
 
-El proyecto del núcleo todavía no tiene código. Los demás proyectos se crean en la fase que los necesite.
+Los demás proyectos se crean en la fase que los necesite.
 
 ## 2. Dónde vive
 

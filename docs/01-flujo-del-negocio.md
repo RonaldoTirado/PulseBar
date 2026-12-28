@@ -158,6 +158,7 @@ Ningún dato sale del equipo.
 - El usuario escribe un límite no válido, como un texto o un valor alto que no sea menor que el crítico: se rechaza y se conserva el anterior.
 - Un juego usa pantalla completa exclusiva: puede tapar la barra. Se evita configurando el juego en ventana sin bordes.
 - El usuario intenta ocultar el último componente visible o bajar la opacidad del mínimo: no se permite.
+- Un sensor entrega un valor imposible, como un uso mayor que 100 % o una temperatura de 0 °C: se trata como no disponible.
 - La parte que lee los sensores no responde: la barra sigue mostrando el uso, y las temperaturas que dependen de ella aparecen como no disponibles.
 
 ## 8. Límite de confianza
