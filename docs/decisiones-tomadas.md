@@ -366,4 +366,13 @@ El código vive en un repositorio privado de GitHub: `https://github.com/Ronaldo
 - **Descartado, solo en el equipo:** si el disco falla, se pierde el proyecto.
 - **Consecuencia:** nadie más comprueba los cambios. Las comprobaciones al cerrar cada fase son obligatorias.
 
+## Versión según la etiqueta de Git
+
+El número de cada versión sale de una etiqueta de Git, como `v1.4.2`, y sigue el versionado semántico (Semantic Versioning). Las reglas están en [versiones](03-backend.md#61-versiones).
+
+- **Justificación:** el número se escribe una sola vez y cada instalador corresponde a un commit exacto.
+- **Descartado, número en un archivo:** es fácil olvidar cambiarlo y generar dos instaladores distintos con el mismo número.
+- **Descartado, la fecha:** no dice si trae funciones nuevas o solo correcciones.
+- **Consecuencia:** el usuario crea la etiqueta antes de generar la versión y adjunta el instalador en GitHub Releases.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

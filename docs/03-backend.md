@@ -108,6 +108,31 @@ sequenceDiagram
 - Al desinstalar se quitan la barra y el servicio, y se pregunta si también quitar PawnIO y la configuración.
 - El motivo está en [instalador con Inno Setup](decisiones-tomadas.md#instalador-con-inno-setup).
 
+### 6.1 Versiones
+
+```mermaid
+sequenceDiagram
+    actor U as "Usuario"
+    participant G as "Git"
+    participant T as "Tarea de mise"
+    participant R as "GitHub Releases"
+    U->>G: Crea la etiqueta (tag) v1.4.2
+    U->>T: Genera la versión
+    T->>G: Comprueba la etiqueta y que no haya cambios sin guardar
+    alt Todo en orden y pruebas aprobadas
+        T-->>U: pulsebar-setup-1.4.2.exe y su huella SHA-256
+        U->>R: Adjunta ambos archivos
+    else Algo falla
+        T-->>U: Explica el motivo y no genera nada
+    end
+```
+
+- El número es `mayor.menor.corrección`: cambia el primero si algo deja de ser compatible, el segundo con funciones nuevas y el tercero con correcciones.
+- El instalador, la barra, el servicio y "Aplicaciones instaladas" de Windows muestran el mismo número.
+- El instalador se niega a poner una versión más antigua sobre una más nueva.
+- El `.exe` no se guarda en Git.
+- El motivo está en [versión según la etiqueta de Git](decisiones-tomadas.md#versión-según-la-etiqueta-de-git).
+
 ## 7. Registro de eventos
 
 ```mermaid
