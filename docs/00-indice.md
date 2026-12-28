@@ -17,6 +17,6 @@ pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 
 ## Lo construido
 
-Todavía no hay nada desarrollado.
+- [Base del proyecto](entorno-local/base-del-proyecto.md): estructura, herramientas y comprobaciones.
 
 [Siguiente: Flujo del negocio →](01-flujo-del-negocio.md)

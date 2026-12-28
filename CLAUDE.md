@@ -10,7 +10,7 @@ Privilegios: la barra corre con permisos normales. Solo una parte separada, que 
 
 Datos: nunca se conecta a internet. Solo guarda la configuración, no las mediciones.
 
-Estado: en diseño. No hay código. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
+Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
 
 - [Decisiones tomadas](docs/decisiones-tomadas.md)
 - [Preguntas abiertas](docs/preguntas-abiertas.md)
@@ -34,13 +34,19 @@ Estado: en diseño. No hay código. El diseño vive en `docs/` y es la fuente de
 - Vista completa en [cómo encaja todo](docs/06-como-encaja-todo.md).
 - Pruebas con [xUnit](docs/decisiones-tomadas.md#xunit-para-las-pruebas).
 - Repositorio [privado en GitHub](docs/decisiones-tomadas.md#github-privado-con-una-sola-rama), con la rama `develop` como única rama y sin integración continua.
-- Pendiente: versiones del instalador.
+- La versión del instalador sale de la [etiqueta de Git](docs/03-backend.md#61-versiones).
 
 ## Comandos
 
 - Instalar herramientas: `mise install`
-- Buscar secretos: `mise exec -- gitleaks dir .`
-- Compilar, formato y pruebas: se agregan con el primer código.
+- Buscar secretos: `mise run secrets`
+- Todas las comprobaciones: `mise run check`
+- Compilar: `mise run build`
+- Pruebas: `mise run test`
+- Lint: `mise run lint`
+- Formato: `mise run format`
+- Vulnerabilidades de dependencias: `mise run audit`
+- Regenerar el bloqueo tras cambiar dependencias: `mise exec -- dotnet restore --force-evaluate`
 
 ## Prioridades
 
@@ -100,17 +106,36 @@ Para desempatar, en este orden: seguridad, mantenibilidad, escalabilidad, rendim
 
 ## Fases
 
-- Antes de implementar, mostrar la lista de fases: qué entrega cada una y cómo se comprueba.
 - Una fase a la vez, pequeña, definitiva y con pruebas de lo que debe funcionar y de lo que debe rechazarse.
 - Tras cada paso interno: pruebas de lo tocado, lint y formato.
 - Al cerrar cada fase: `/code-review` y correcciones; revisión de seguridad aparte (controles, ASVS, secretos, dependencias); todas las pruebas; documentar lo construido; informar controles implementados, verificados y pendientes; sugerir el commit; esperar confirmación.
 - No debilitar ni desactivar pruebas para que pasen.
 - DAST al completar un flujo de negocio, no en cada fase.
 
+Orden aprobado:
+
+1. Base del proyecto (hecha, a la espera de confirmación)
+2. Mediciones y niveles
+3. Reglas de configuración
+4. Guardado de la configuración
+5. Uso de CPU, RAM y GPU
+6. Discos
+7. Servicio lector: 7.1 lectura de sensores, 7.2 servicio con privilegios recortados, 7.3 registro de eventos
+8. Canal seguro: 8.1 formato y límites, 8.2 permisos de acceso, 8.3 comprobación del servicio real
+9. Barra en pantalla
+10. Icono e interacción
+11. Posición y monitores
+12. Ventana de configuración: 12.1 límites, 12.2 componentes y opacidad, 12.3 inicio con Windows
+13. Instalador
+14. Versiones
+15. Verificación final
+
+Las fases 7, 8, 13 y 15 instalan cosas como administrador: pedir autorización en cada una.
+
 ## Git
 
 - Única rama: `develop`.
-- Nunca ejecutar `git add`, `git commit` ni `git push`: los hace el usuario.
+- Nunca ejecutar `git add`, `git commit`, `git tag` ni `git push`: los hace el usuario.
 - Sugerir el commit al final de cada fase en un bloque listo para pegar. Si hay varios cambios lógicos, un bloque por cambio con su `git add` y su `git commit -m`.
 - Conventional Commits en español: `tipo: descripción`, presente impersonal, minúscula inicial, sin punto final, máximo 72 caracteres, una línea. Mensaje entre comillas dobles y sin caracteres que la terminal interprete.
 - Tipos: feat, fix, docs, style, refactor, test, chore, build, ci, perf.
