@@ -375,4 +375,12 @@ El número de cada versión sale de una etiqueta de Git, como `v1.4.2`, y sigue 
 - **Descartado, la fecha:** no dice si trae funciones nuevas o solo correcciones.
 - **Consecuencia:** el usuario crea la etiqueta antes de generar la versión y adjunta el instalador en GitHub Releases.
 
+## Ocultar cada componente por separado
+
+Cada GPU y cada disco se puede ocultar por su cuenta, igual que la CPU y la RAM. Si el único visible desaparece, se muestran todos.
+
+- **Justificación:** permite ocultar solo la GPU integrada, que no tiene temperatura, y dejar la dedicada.
+- **Descartado, por tipo:** es más simple, pero ocultar una GPU oculta también la otra.
+- **Consecuencia:** hay que recordar cada pieza por un identificador. Si se cambia una GPU o un disco, el nuevo aparece visible.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

@@ -2,20 +2,15 @@ namespace Pulsebar.Core.Measurements;
 
 public sealed record ComponentMeasurement
 {
-    private ComponentMeasurement(ComponentKind kind, string name, bool isAsleep, Reading usage, Reading temperature)
+    private ComponentMeasurement(Component component, bool isAsleep, Reading usage, Reading temperature)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-
-        Kind = kind;
-        Name = name;
+        Component = component;
         IsAsleep = isAsleep;
         Usage = usage;
         Temperature = temperature;
     }
 
-    public ComponentKind Kind { get; }
-
-    public string Name { get; }
+    public Component Component { get; }
 
     public bool IsAsleep { get; }
 
@@ -23,18 +18,18 @@ public sealed record ComponentMeasurement
 
     public Reading Temperature { get; }
 
-    public static ComponentMeasurement Active(ComponentKind kind, string name, Reading usage, Reading temperature)
+    public static ComponentMeasurement Active(Component component, Reading usage, Reading temperature)
     {
-        return new ComponentMeasurement(kind, name, isAsleep: false, usage, temperature);
+        return new ComponentMeasurement(component, isAsleep: false, usage, temperature);
     }
 
-    public static ComponentMeasurement AsleepGpu(string name)
+    public static ComponentMeasurement Asleep(Component gpu)
     {
-        return new ComponentMeasurement(
-            ComponentKind.Gpu,
-            name,
-            isAsleep: true,
-            Reading.Unavailable,
-            Reading.Unavailable);
+        if (gpu.Kind != ComponentKind.Gpu)
+        {
+            throw new ArgumentException("Only a GPU can be asleep.", nameof(gpu));
+        }
+
+        return new ComponentMeasurement(gpu, isAsleep: true, Reading.Unavailable, Reading.Unavailable);
     }
 }

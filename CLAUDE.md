@@ -115,8 +115,8 @@ Para desempatar, en este orden: seguridad, mantenibilidad, escalabilidad, rendim
 Orden aprobado:
 
 1. Base del proyecto (hecha)
-2. Mediciones y niveles (hecha, a la espera de confirmación)
-3. Reglas de configuración
+2. Mediciones y niveles (hecha)
+3. Reglas de configuración (hecha, a la espera de confirmación)
 4. Guardado de la configuración
 5. Uso de CPU, RAM y GPU
 6. Discos

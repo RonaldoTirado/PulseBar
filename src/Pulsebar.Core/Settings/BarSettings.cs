@@ -1,0 +1,79 @@
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
+using Pulsebar.Core.Levels;
+using Pulsebar.Core.Measurements;
+
+namespace Pulsebar.Core.Settings;
+
+public sealed class BarSettings
+{
+    public const int MinimumOpacityPercent = 30;
+    public const int MaximumOpacityPercent = 100;
+
+    private const int DefaultOpacityPercent = 80;
+    private const int MinimumThreshold = 1;
+
+    private readonly ImmutableDictionary<Metric, Thresholds> _thresholds;
+
+    private BarSettings(
+        ImmutableDictionary<Metric, Thresholds> thresholds,
+        int opacityPercent,
+        ComponentVisibility visibility)
+    {
+        _thresholds = thresholds;
+        OpacityPercent = opacityPercent;
+        Visibility = visibility;
+    }
+
+    public static BarSettings Default { get; } = new(
+        new Dictionary<Metric, Thresholds>
+        {
+            [Metric.Usage] = new(high: 80, critical: 95),
+            [Metric.CpuTemperature] = new(high: 80, critical: 95),
+            [Metric.GpuTemperature] = new(high: 75, critical: 85),
+            [Metric.RamTemperature] = new(high: 60, critical: 80),
+            [Metric.DiskTemperature] = new(high: 70, critical: 80),
+        }.ToImmutableDictionary(),
+        DefaultOpacityPercent,
+        ComponentVisibility.AllVisible);
+
+    public int OpacityPercent { get; }
+
+    public ComponentVisibility Visibility { get; }
+
+    public Thresholds GetThresholds(Metric metric)
+    {
+        return _thresholds[metric];
+    }
+
+    public bool TryWithThresholds(
+        Metric metric,
+        int high,
+        int critical,
+        [NotNullWhen(true)] out BarSettings? updated)
+    {
+        var isValid = high >= MinimumThreshold
+            && high < critical
+            && critical <= ValueRange.For(metric).Maximum;
+
+        updated = isValid
+            ? new BarSettings(_thresholds.SetItem(metric, new Thresholds(high, critical)), OpacityPercent, Visibility)
+            : null;
+
+        return isValid;
+    }
+
+    public bool TryWithOpacity(int percent, [NotNullWhen(true)] out BarSettings? updated)
+    {
+        var isValid = percent is >= MinimumOpacityPercent and <= MaximumOpacityPercent;
+
+        updated = isValid ? new BarSettings(_thresholds, percent, Visibility) : null;
+
+        return isValid;
+    }
+
+    public BarSettings WithVisibility(ComponentVisibility visibility)
+    {
+        return new BarSettings(_thresholds, OpacityPercent, visibility);
+    }
+}

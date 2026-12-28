@@ -53,6 +53,7 @@ sequenceDiagram
 - La barra está [fija por defecto](decisiones-tomadas.md#barra-fija-con-modo-para-moverla): los clics la atraviesan y llegan a la ventana de abajo.
 - Para moverla, el usuario activa "Mover" desde un icono junto al reloj de Windows, la arrastra y la vuelve a fijar. La posición se guarda para el siguiente inicio.
 - El usuario elige [qué componentes se ven y la opacidad](decisiones-tomadas.md#componentes-visibles-y-opacidad) de la barra. Al inicio se ven todos.
+- Cada componente [se oculta por separado](decisiones-tomadas.md#ocultar-cada-componente-por-separado). Uno nuevo aparece visible.
 - Siempre queda al menos un componente visible, y la opacidad del fondo no baja de 30 %.
 - La barra [sigue visible en pantalla completa](decisiones-tomadas.md#visible-en-pantalla-completa). El usuario puede ocultarla y mostrarla desde el icono.
 - Mientras la barra está oculta [no se mide nada](decisiones-tomadas.md#sin-medir-con-la-barra-oculta). Al mostrarla, cada valor aparece como un guion hasta que llega el primero.
@@ -157,6 +158,7 @@ Ningún dato sale del equipo.
 - Se desconecta el monitor donde está la barra: pasa al monitor principal y regresa a su lugar cuando se reconecta.
 - El usuario escribe un límite no válido, como un texto o un valor alto que no sea menor que el crítico: se rechaza y se conserva el anterior.
 - Un juego usa pantalla completa exclusiva: puede tapar la barra. Se evita configurando el juego en ventana sin bordes.
+- Desaparece el único componente visible, por ejemplo al quitar un disco: se muestran todos los detectados.
 - El usuario intenta ocultar el último componente visible o bajar la opacidad del mínimo: no se permite.
 - Un sensor entrega un valor imposible, como un uso mayor que 100 % o una temperatura de 0 °C: se trata como no disponible.
 - La parte que lee los sensores no responde: la barra sigue mostrando el uso, y las temperaturas que dependen de ella aparecen como no disponibles.

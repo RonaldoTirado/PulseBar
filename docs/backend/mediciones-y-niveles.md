@@ -18,7 +18,7 @@ flowchart TD
 | Pieza | Responsabilidad |
 | --- | --- |
 | `Reading` | Un valor de uso o temperatura, ya validado |
-| `ComponentMeasurement` | Las lecturas de un componente, o una GPU en reposo |
+| `ComponentMeasurement` | Las lecturas de un componente (`Component`), o una GPU en reposo |
 | `Thresholds` | Los límites alto y crítico, y el nivel de cada valor |
 
 ## 2. Reglas
@@ -57,6 +57,5 @@ Estados de una lectura:
 ## 6. Riesgos que quedan
 
 - Un valor falso pero posible no se puede distinguir de uno real.
-- Los límites iniciales y su validación al configurarlos se construyen en la fase siguiente.
 
 [Índice](../00-indice.md)

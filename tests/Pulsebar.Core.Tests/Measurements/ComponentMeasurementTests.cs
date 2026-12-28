@@ -7,13 +7,13 @@ public class ComponentMeasurementTests
     [Fact]
     public void AnActiveComponentKeepsItsReadings()
     {
+        var cpu = new Component(ComponentKind.Cpu, "cpu", "CPU");
         var usage = Reading.FromUsagePercent(23);
         var temperature = Reading.FromTemperatureCelsius(58);
 
-        var measurement = ComponentMeasurement.Active(ComponentKind.Cpu, "CPU", usage, temperature);
+        var measurement = ComponentMeasurement.Active(cpu, usage, temperature);
 
-        Assert.Equal(ComponentKind.Cpu, measurement.Kind);
-        Assert.Equal("CPU", measurement.Name);
+        Assert.Equal(cpu, measurement.Component);
         Assert.False(measurement.IsAsleep);
         Assert.Equal(usage, measurement.Usage);
         Assert.Equal(temperature, measurement.Temperature);
@@ -22,22 +22,31 @@ public class ComponentMeasurementTests
     [Fact]
     public void AnAsleepGpuHasNoReadings()
     {
-        var measurement = ComponentMeasurement.AsleepGpu("GTX 1050");
+        var measurement = ComponentMeasurement.Asleep(new Component(ComponentKind.Gpu, "gpu-1", "GTX 1050"));
 
-        Assert.Equal(ComponentKind.Gpu, measurement.Kind);
         Assert.True(measurement.IsAsleep);
         Assert.Equal(Reading.Unavailable, measurement.Usage);
         Assert.Equal(Reading.Unavailable, measurement.Temperature);
     }
 
     [Theory]
+    [InlineData(ComponentKind.Cpu)]
+    [InlineData(ComponentKind.Ram)]
+    [InlineData(ComponentKind.Disk)]
+    public void OnlyAGpuCanBeAsleep(ComponentKind kind)
+    {
+        var component = new Component(kind, "id", "Name");
+
+        Assert.Throws<ArgumentException>(() => ComponentMeasurement.Asleep(component));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("  ")]
-    public void AComponentWithoutNameIsRejected(string? name)
+    public void AComponentWithoutIdOrNameIsRejected(string? text)
     {
-        Assert.ThrowsAny<ArgumentException>(
-            () => ComponentMeasurement.Active(ComponentKind.Disk, name!, Reading.Unavailable, Reading.Unsupported));
-        Assert.ThrowsAny<ArgumentException>(() => ComponentMeasurement.AsleepGpu(name!));
+        Assert.ThrowsAny<ArgumentException>(() => new Component(ComponentKind.Disk, text!, "Name"));
+        Assert.ThrowsAny<ArgumentException>(() => new Component(ComponentKind.Disk, "id", text!));
     }
 }
