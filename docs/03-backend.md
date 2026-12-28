@@ -1,0 +1,158 @@
+[← Anterior: Base de datos](02-base-de-datos.md) · [Índice](00-indice.md) · [Siguiente: Frontend →](04-frontend.md)
+
+# Backend
+
+Reúne el núcleo, con las reglas del negocio, y el lector de sensores.
+
+## 1. Lenguaje y plataforma
+
+```mermaid
+flowchart TD
+    D["C# con .NET 10"]:::tec --> P["Núcleo: mediciones, niveles y configuración<br/>Lector de sensores"]:::alc
+    classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
+    classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
+```
+
+El motivo está en [C# con .NET 10](decisiones-tomadas.md#c-con-net-10).
+
+## 2. Lectura de la temperatura de la CPU
+
+```mermaid
+flowchart TD
+    L["LibreHardwareMonitorLib"]:::tec --> A["Reconoce la CPU<br/>Interpreta su temperatura"]:::alc
+    P["PawnIO"]:::tec --> C["Controlador (driver) de Windows<br/>Acceso de bajo nivel a la CPU"]:::alc
+    A --> P
+    classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
+    classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
+```
+
+- El lector solo usa las funciones de lectura. No expone el control de ventiladores ni otras funciones de la biblioteca.
+- Se parte de LibreHardwareMonitorLib 0.9.6 y PawnIO 2.2.0, las últimas versiones estables al evaluarlas. No se usan versiones de WinRing0, que Microsoft Defender marca como vulnerable (CVE-2020-14979).
+- PawnIO conserva su acceso por defecto, solo para administradores.
+- El motivo está en [LibreHardwareMonitor con PawnIO](decisiones-tomadas.md#librehardwaremonitor-con-pawnio-para-la-cpu).
+
+## 3. Ejecución del lector de sensores
+
+```mermaid
+flowchart TD
+    S["Servicio de Windows"]:::tec --> A["Arranca con el equipo<br/>Corre fuera de la sesión del usuario<br/>Windows lo reinicia si falla"]:::alc
+    classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
+    classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
+```
+
+- Usa la cuenta del sistema, con los privilegios que no necesite retirados.
+- Se instala en `Program Files`, donde solo un administrador puede reemplazarlo.
+- No usa la red ni lee el archivo de configuración del usuario.
+- Lee los sensores solo cuando la barra lo pide. Si la barra está cerrada u oculta, queda en reposo.
+- El motivo está en [servicio de Windows](decisiones-tomadas.md#servicio-de-windows-para-el-lector).
+
+## 4. Comunicación entre la barra y el servicio
+
+```mermaid
+sequenceDiagram
+    participant B as "Barra"
+    participant C as "Canal con nombre (named pipe)"
+    participant S as "Servicio lector"
+    B->>C: Se conecta
+    C->>C: Windows comprueba el acceso
+    B->>B: Comprueba que responde el servicio real
+    B->>S: Pide las temperaturas
+    alt Petición válida
+        S-->>B: Valores
+        B->>B: Descarta valores imposibles
+    else Cualquier otra cosa
+        S->>S: Rechaza y registra
+    end
+```
+
+- **Acceso:** solo el usuario con la sesión abierta en el equipo, nunca desde la red. Lo demás se deniega por defecto.
+- **Petición única:** pedir las temperaturas, sin parámetros.
+- **Límites:** tamaño máximo de mensaje, tiempo de espera y número de conexiones.
+- El motivo está en [canal con nombre](decisiones-tomadas.md#canal-con-nombre-de-windows).
+
+## 5. Quién lee cada medición
+
+```mermaid
+flowchart TD
+    B["Barra<br/>permisos normales"] --> U["Uso de CPU, GPU, RAM y disco<br/>Temperatura de GPU y disco"]
+    S["Servicio lector<br/>permisos de administrador"] --> T["Temperatura de CPU<br/>Temperatura de RAM, si hay sensor"]
+    S -->|"canal con nombre (named pipe)"| B
+```
+
+- Las dos piezas usan LibreHardwareMonitorLib. La excepción es el disco: la barra pide su actividad y su temperatura [directamente a Windows](decisiones-tomadas.md#disco-leído-directamente-de-windows).
+- Si el servicio falla, la barra conserva todos los usos y las temperaturas de GPU y disco.
+- Comprobado en el portátil sin permisos elevados, sin usar la biblioteca: Windows entrega la actividad y la temperatura del disco, y el controlador de NVIDIA, el uso y la temperatura de la GPU.
+- El motivo está en [la barra lee lo que no exige privilegios](decisiones-tomadas.md#la-barra-lee-lo-que-no-exige-privilegios).
+
+## 6. Instalación
+
+```mermaid
+sequenceDiagram
+    actor U as "Usuario"
+    participant I as "Instalador (Inno Setup)"
+    participant W as "Windows"
+    U->>I: Abre el instalador
+    I->>W: Pide permiso de administrador
+    I->>W: Copia la barra y el servicio en Program Files
+    opt PawnIO falta o es más antiguo
+        I->>W: Instala PawnIO
+    end
+    I->>W: Registra e inicia el servicio
+    I->>W: Activa el inicio de la barra con la sesión
+    W-->>U: La barra aparece con permisos normales
+```
+
+- Es un solo archivo, que también actualiza y desinstala.
+- Incluye .NET, así que no hay que instalarlo aparte. Sus correcciones de seguridad llegan al generar una versión nueva.
+- La firma de PawnIO se verifica antes de incluirlo en el instalador.
+- Al desinstalar se quitan la barra y el servicio, y se pregunta si también quitar PawnIO y la configuración.
+- El motivo está en [instalador con Inno Setup](decisiones-tomadas.md#instalador-con-inno-setup).
+
+## 7. Registro de eventos
+
+```mermaid
+flowchart TD
+    R["Registro de eventos de Windows (Event Log)"]:::tec --> A["Inicio y parada del servicio<br/>Errores de la barra y del servicio<br/>Peticiones rechazadas"]:::alc
+    classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
+    classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
+```
+
+- No se registran mediciones, el nombre del usuario ni rutas de su perfil.
+- Un error que se repite se anota una vez y luego se resume.
+- El instalador da de alta el origen de los eventos, porque hacerlo exige permisos de administrador.
+- El motivo está en [registro de eventos de Windows](decisiones-tomadas.md#registro-de-eventos-de-windows).
+
+## 8. Comprobaciones en el portátil
+
+Hechas con un programa de prueba y el equipo enchufado, usando LibreHardwareMonitorLib 0.9.6 y PawnIO 2.2.0.
+
+Sin permisos elevados:
+
+| Medición | Resultado |
+| --- | --- |
+| Uso de CPU y RAM | Funciona |
+| Temperatura de CPU | No disponible, ni siquiera con PawnIO instalado |
+| Uso y temperatura de la NVIDIA | Funciona |
+| Uso de la GPU Intel | Funciona, sin temperatura propia |
+| Disco | La biblioteca no lo detecta. Windows sí entrega su actividad y su temperatura, y por ahí se lee |
+
+Estado de energía de la NVIDIA:
+
+| Momento | Tiempo encendida |
+| --- | --- |
+| En reposo, sin consultarla | 0 % |
+| Consultándola cada 2 segundos | 28 % |
+| Al dejar de consultarla | 3 % |
+
+Cada consulta la despierta. Windows permite saber si está apagada sin despertarla. Por eso, antes de cada medición se comprueba su estado y, si está apagada, [no se consulta](decisiones-tomadas.md#gpu-en-reposo-sin-consultar).
+
+Como administrador, con PawnIO instalado:
+
+| Medición | Resultado |
+| --- | --- |
+| Temperatura de CPU | Funciona: 44 °C, con los cuatro núcleos entre 42 y 44 °C |
+| Temperatura de RAM | No existe: ninguno de los dos módulos la entrega |
+
+La prueba se hizo como administrador, no desde un servicio de Windows. Eso se comprueba al construirlo.
+
+[← Anterior: Base de datos](02-base-de-datos.md) · [Índice](00-indice.md) · [Siguiente: Frontend →](04-frontend.md)

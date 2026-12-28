@@ -1,0 +1,187 @@
+[← Anterior: Índice](00-indice.md) · [Índice](00-indice.md) · [Siguiente: Base de datos →](02-base-de-datos.md)
+
+# Flujo del negocio
+
+Describe qué hace pulsebar, sin tecnologías. Cada regla enlaza a la decisión que la explica.
+
+## 1. Actores y responsabilidades
+
+| Actor | Responsabilidad |
+| --- | --- |
+| Usuario | Es el dueño del equipo y la única persona que usa el producto. Consulta su estado de un vistazo |
+| Producto | Obtiene las mediciones y las mantiene visibles |
+| Equipo | Entrega el uso y, donde exista sensor, la temperatura |
+
+El producto es de [uso personal](decisiones-tomadas.md#uso-personal): no hay clientes, cuentas ni otros roles.
+
+## 2. Recorrido
+
+```mermaid
+sequenceDiagram
+    actor U as "Usuario"
+    participant P as "Producto"
+    participant E as "Equipo"
+    U->>E: Inicia sesión en Windows
+    E->>P: Inicia el producto
+    P->>E: Detecta CPU, GPU, RAM y discos internos
+    E-->>P: Componentes encontrados
+    loop Cada 2 segundos, con la barra visible
+        P->>E: Pide las mediciones
+        E-->>P: Uso de CPU, GPU, RAM y disco
+        opt Existe sensor
+            E-->>P: Temperatura
+        end
+        P-->>U: Muestra los valores en la barra flotante
+    end
+    U->>P: Elige Salir en el icono
+    P-->>U: Cierra la barra
+```
+
+## 3. Reglas del negocio
+
+- Se muestra el uso de CPU, GPU, RAM y disco.
+- El uso del disco es su [actividad](decisiones-tomadas.md#uso-del-disco-como-actividad): el porcentaje de tiempo que está ocupado. No se muestra el espacio ocupado.
+- Si hay varias GPU, se muestran [todas, cada una con su nombre](decisiones-tomadas.md#todas-las-gpu-con-su-nombre).
+- Una GPU apagada [no se consulta](decisiones-tomadas.md#gpu-en-reposo-sin-consultar): se muestra "en reposo" y se vuelve a medir cuando algún programa la enciende.
+- El producto se adapta al [hardware que encuentre](decisiones-tomadas.md#adaptación-al-hardware-y-discos-internos) en cualquier equipo del usuario.
+- Se muestran todos los discos internos, cada uno por separado. Los discos USB externos no se muestran.
+- Se muestra la temperatura de cada componente solo donde exista.
+- Los valores se actualizan [cada 2 segundos](decisiones-tomadas.md#actualización-cada-2-segundos), con corriente o con batería.
+- Se muestran [solo los valores actuales](decisiones-tomadas.md#solo-valores-actuales). Las mediciones no se guardan.
+- Cada valor cambia de [color según su nivel](decisiones-tomadas.md#aviso-solo-con-color): normal, alto o crítico. No hay notificaciones ni sonidos.
+- La información está siempre en pantalla, en una [barra compacta flotante](decisiones-tomadas.md#barra-compacta-flotante) de una sola línea, encima de las demás ventanas.
+- La barra está [fija por defecto](decisiones-tomadas.md#barra-fija-con-modo-para-moverla): los clics la atraviesan y llegan a la ventana de abajo.
+- Para moverla, el usuario activa "Mover" desde un icono junto al reloj de Windows, la arrastra y la vuelve a fijar. La posición se guarda para el siguiente inicio.
+- El usuario elige [qué componentes se ven y la opacidad](decisiones-tomadas.md#componentes-visibles-y-opacidad) de la barra. Al inicio se ven todos.
+- Siempre queda al menos un componente visible, y la opacidad del fondo no baja de 30 %.
+- La barra [sigue visible en pantalla completa](decisiones-tomadas.md#visible-en-pantalla-completa). El usuario puede ocultarla y mostrarla desde el icono.
+- Mientras la barra está oculta [no se mide nada](decisiones-tomadas.md#sin-medir-con-la-barra-oculta). Al mostrarla, cada valor aparece como un guion hasta que llega el primero.
+- Hay una sola barra, en [el monitor que el usuario elija](decisiones-tomadas.md#una-barra-en-el-monitor-elegido) al arrastrarla.
+- El producto [se inicia al iniciar sesión](decisiones-tomadas.md#inicio-con-windows) en Windows. El usuario puede desactivarlo y abrirlo a mano.
+- Se cierra con "Salir" desde el icono.
+- Al iniciar, la barra aparece siempre visible, aunque antes estuviera oculta.
+- La barra funciona con permisos normales. Solo una [parte separada](decisiones-tomadas.md#lectura-de-sensores-con-privilegios-separados) usa permisos de administrador, y solo para leer sensores.
+- El producto [nunca se conecta a internet](decisiones-tomadas.md#sin-conexión-a-internet). El usuario instala las versiones nuevas a mano.
+- El producto funciona en Windows 11.
+
+Límites iniciales, que el usuario [puede cambiar](decisiones-tomadas.md#límites-iniciales-configurables):
+
+| Medición | Alto desde | Crítico desde |
+| --- | --- | --- |
+| Temperatura de CPU | 80 °C | 95 °C |
+| Temperatura de GPU | 75 °C | 85 °C |
+| Temperatura de disco | 70 °C | 80 °C |
+| Temperatura de RAM | 60 °C | 80 °C |
+| Uso de cualquier componente | 80 % | 95 % |
+
+## 4. Estados y transiciones
+
+Disponibilidad de la temperatura:
+
+```mermaid
+stateDiagram-v2
+    state "Temperatura sin comprobar" as S
+    state "Temperatura disponible" as D
+    state "Temperatura no disponible" as N
+    [*] --> S
+    S --> D: El componente la entrega
+    S --> N: El componente no la entrega
+    D --> N: Deja de recibirse
+    N --> D: Se vuelve a recibir
+```
+
+Nivel de cada valor, que se revisa en cada actualización:
+
+```mermaid
+stateDiagram-v2
+    state "Normal" as N
+    state "Alto" as A
+    state "Crítico" as C
+    [*] --> N
+    N --> A: Alcanza el límite alto
+    N --> C: Alcanza el límite crítico
+    A --> C: Alcanza el límite crítico
+    C --> A: Baja del límite crítico
+    C --> N: Baja del límite alto
+    A --> N: Baja del límite alto
+```
+
+GPU que puede apagarse sola:
+
+```mermaid
+stateDiagram-v2
+    state "Encendida: se mide" as E
+    state "En reposo: no se consulta" as R
+    [*] --> E: Está encendida
+    [*] --> R: Está apagada
+    E --> R: Windows la apaga
+    R --> E: Un programa la enciende
+```
+
+Interacción con la barra:
+
+```mermaid
+stateDiagram-v2
+    state "Fija: los clics la atraviesan" as F
+    state "En movimiento: se puede arrastrar" as M
+    state "Oculta" as O
+    [*] --> F
+    F --> M: El usuario activa Mover
+    M --> F: El usuario la fija y se guarda la posición
+    F --> O: El usuario la oculta y se deja de medir
+    O --> F: El usuario la muestra y se vuelve a medir
+```
+
+## 5. Dinero
+
+No hay: el producto es de [uso personal](decisiones-tomadas.md#uso-personal), sin ventas, pagos ni licencias.
+
+## 6. Datos y sensibilidad
+
+No se tratan datos de terceros.
+
+| Dato | Sensibilidad |
+| --- | --- |
+| Uso de los componentes | Baja: describe el equipo, no a la persona |
+| Temperatura de los componentes | Baja: describe el equipo, no a la persona |
+| Límites, posición, componentes visibles, opacidad e inicio con Windows | Baja: son preferencias del usuario |
+
+Solo se guarda la configuración. Las mediciones se descartan al llegar las siguientes.
+
+Ningún dato sale del equipo.
+
+## 7. Casos excepcionales
+
+- El componente no tiene sensor de temperatura: se muestra solo su uso.
+- La posición guardada queda fuera de la pantalla, por ejemplo al cambiar la resolución: la barra vuelve a un lugar visible.
+- Se desconecta el monitor donde está la barra: pasa al monitor principal y regresa a su lugar cuando se reconecta.
+- El usuario escribe un límite no válido, como un texto o un valor alto que no sea menor que el crítico: se rechaza y se conserva el anterior.
+- Un juego usa pantalla completa exclusiva: puede tapar la barra. Se evita configurando el juego en ventana sin bordes.
+- El usuario intenta ocultar el último componente visible o bajar la opacidad del mínimo: no se permite.
+- La parte que lee los sensores no responde: la barra sigue mostrando el uso, y las temperaturas que dependen de ella aparecen como no disponibles.
+
+## 8. Límite de confianza
+
+El límite de confianza (trust boundary) separa lo que corre con permisos normales de lo que corre con permisos de administrador.
+
+```mermaid
+sequenceDiagram
+    participant B as "Barra<br/>permisos normales"
+    participant L as "Lector de sensores<br/>permisos de administrador"
+    participant E as "Equipo"
+    B->>L: Pide las temperaturas
+    L->>L: Comprueba que la petición sea válida
+    L->>E: Lee los sensores
+    E-->>L: Valores
+    L-->>B: Solo los valores
+```
+
+| Amenaza (STRIDE) | Control | Riesgo que queda |
+| --- | --- | --- |
+| Elevación de privilegios: otro programa usa el lector para controlar el equipo | El lector solo lee sensores, no recibe órdenes ni rutas y rechaza lo demás | Un fallo en el componente de bajo nivel afecta a todo el sistema |
+| Suplantación: otro programa se hace pasar por el lector | La barra comprueba con quién se comunica y valida los valores | Mostrar temperaturas falsas, sin acceso al equipo |
+| Denegación de servicio: el lector falla o se satura | La barra sigue funcionando sin esas temperaturas | No ver la temperatura de la CPU hasta que se recupere |
+
+Cada control se concreta al diseñar su capa.
+
+[← Anterior: Índice](00-indice.md) · [Índice](00-indice.md) · [Siguiente: Base de datos →](02-base-de-datos.md)

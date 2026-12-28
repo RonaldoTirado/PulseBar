@@ -1,0 +1,74 @@
+[← Anterior: Frontend](04-frontend.md) · [Índice](00-indice.md) · [Siguiente: Cómo encaja todo →](06-como-encaja-todo.md)
+
+# Seguridad e integraciones
+
+Resume las amenazas y los controles decididos en cada capa. Son controles de diseño: todavía no hay nada implementado ni verificado.
+
+## 1. Qué se protege
+
+| Activo | Por qué importa |
+| --- | --- |
+| Control del equipo | El servicio y PawnIO tienen los permisos más altos |
+| Disponibilidad del equipo | Un fallo del controlador (driver) puede detener Windows |
+| Configuración | Poco sensible: solo afecta a la apariencia |
+| Mediciones | Poco sensibles y no se guardan |
+
+El producto no trata datos de terceros ni guarda secretos.
+
+## 2. Actores y límites de confianza
+
+```mermaid
+flowchart TD
+    subgraph N["Permisos normales"]
+        B["Barra"]
+        O["Otros programas del usuario"]
+        J["Archivo de configuración"]
+    end
+    subgraph A["Permisos de administrador"]
+        S["Servicio lector"]
+        P["PawnIO"]
+    end
+    J --> B
+    B -->|"canal con nombre (named pipe)"| S
+    O -.->|"intento de abuso"| S
+    S --> P
+```
+
+El límite de confianza (trust boundary) principal es el canal. Los otros puntos de entrada son el archivo de configuración, el instalador y las dependencias.
+
+## 3. Amenazas y controles
+
+| Amenaza (STRIDE) | Control | Riesgo que queda |
+| --- | --- | --- |
+| Elevación de privilegios por el canal | [Petición única, sin parámetros, con acceso y tamaño limitados](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Fallo en el código que recibe la petición |
+| Elevación de privilegios por PawnIO | [Acceso solo para administradores y versión actual](03-backend.md#2-lectura-de-la-temperatura-de-la-cpu) | Fallo desconocido del controlador |
+| Alteración del servicio o de la barra | [Instalación en `Program Files`](03-backend.md#3-ejecución-del-lector-de-sensores) | Quien ya sea administrador puede cambiarlos |
+| Alteración de la configuración | [Validación al leer; el servicio nunca la lee](02-base-de-datos.md#4-seguridad) | Cambios en la apariencia de la barra |
+| Alteración de PawnIO antes de instalarlo | [Verificación de su firma](03-backend.md#6-instalación) | Compromiso de su autor |
+| Suplantación del servicio | [La barra comprueba quién responde y descarta valores imposibles](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Fallo en esa comprobación |
+| Denegación de servicio en el canal | [Límites de tiempo, tamaño y conexiones](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Otro programa del usuario puede ocupar las conexiones |
+| Divulgación de información | [Solo salen temperaturas, sin conexión a internet](decisiones-tomadas.md#sin-conexión-a-internet) | Otro programa del usuario puede leer las temperaturas |
+| Repudio: abusos sin rastro | [Registro de las peticiones rechazadas](03-backend.md#7-registro-de-eventos) | Un administrador puede borrar el registro |
+| Dependencias con fallos conocidos | Versiones exactas y análisis al cerrar cada fase | Sin avisos entre una versión y otra |
+
+## 4. Referencia de verificación
+
+Se usa OWASP ASVS 5.0, [nivel 2 en lo que aplique](decisiones-tomadas.md#asvs-50-nivel-2-en-lo-que-aplique).
+
+| Aplica | No aplica |
+| --- | --- |
+| Validación y lógica del negocio | Interfaz web |
+| Manejo de archivos | Autenticación y sesiones |
+| Autorización, en el acceso al canal | Tokens y OAuth |
+| Configuración | Comunicación por red |
+| Protección de datos | WebRTC |
+| Codificación y arquitectura seguras | |
+| Registro y manejo de errores | |
+
+ASVS no cubre controladores ni servicios de Windows. De eso se ocupan las amenazas de la sección 3.
+
+## 5. Integraciones
+
+No hay servicios externos. Lo único ajeno en ejecución son las piezas instaladas en el equipo: LibreHardwareMonitorLib, PawnIO y el controlador de cada GPU.
+
+[← Anterior: Frontend](04-frontend.md) · [Índice](00-indice.md) · [Siguiente: Cómo encaja todo →](06-como-encaja-todo.md)

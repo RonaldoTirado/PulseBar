@@ -1,0 +1,369 @@
+[← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)
+
+# Decisiones tomadas
+
+Las tres primeras son requisitos dados por el usuario, por eso no tienen alternativas evaluadas.
+
+## Mediciones
+
+Se muestra el uso y la temperatura de CPU, GPU, RAM y disco. La temperatura, solo donde exista.
+
+- **Justificación:** es el propósito del producto y no todos los componentes tienen sensor.
+
+## Visibilidad permanente
+
+La información está siempre en pantalla.
+
+- **Justificación:** el usuario quiere consultarla sin abrir nada.
+
+## Plataforma
+
+El producto funciona en Windows 11.
+
+- **Justificación:** es el sistema indicado por el usuario.
+
+## Orden de prioridades
+
+Seguridad, mantenibilidad, escalabilidad, rendimiento y simplicidad operativa, en ese orden.
+
+- **Justificación:** criterio fijado por el usuario para desempatar entre opciones.
+
+## Uso personal
+
+El producto es solo para el usuario, en sus propios equipos. No se publica ni se vende.
+
+- **Justificación:** es la opción más simple y con menor exposición.
+- **Descartado, público y gratuito:** obliga a soportar hardware muy variado y a mantener versiones públicas.
+- **Descartado, comercial:** agrega pagos, licencias, soporte y obligaciones legales.
+- **Consecuencia:** publicarlo más adelante exigiría revisar la compatibilidad, la distribución y la seguridad.
+
+## Barra compacta flotante
+
+El producto es una barra de una sola línea con los cuatro componentes, siempre encima de las demás ventanas.
+
+- **Justificación:** cumple la visibilidad permanente y ocupa muy poco.
+- **Descartado, tarjeta flotante:** es más legible, pero tapa más contenido.
+- **Descartado, barra acoplada a un borde:** no tapa nada, pero quita una franja de pantalla de forma permanente y no se ubica libremente.
+- **Descartado, panel de widgets de Windows:** se abre y se cierra, así que no está siempre visible.
+- **Consecuencia:** tapa una franja pequeña de la ventana que tenga debajo y deja poco lugar para detalles.
+
+## Uso del disco como actividad
+
+El uso del disco es el porcentaje de tiempo que está ocupado, no el espacio ocupado.
+
+- **Justificación:** es un dato en vivo, como el uso de CPU y GPU, y ayuda a explicar por qué el equipo va lento.
+- **Descartado, espacio ocupado:** casi no cambia y ocuparía un lugar permanente en la barra.
+- **Descartado, ambos:** alarga la barra y obliga a distinguir dos porcentajes del mismo disco.
+- **Consecuencia:** el producto no avisa si el disco se está llenando.
+
+## Todas las GPU con su nombre
+
+La barra muestra cada GPU del equipo por separado, con su nombre, su uso y su temperatura donde exista. En el equipo revisado son la NVIDIA GeForce GTX 1050 y la Intel UHD Graphics 630.
+
+- **Justificación:** el usuario prefiere no perder información de ninguna GPU.
+- **Descartado, solo la dedicada:** acorta la barra, pero oculta la carga de la integrada.
+- **Descartado, la que más trabaje:** el dato cambiaría de GPU sin que el usuario lo pida.
+- **Consecuencia:** la barra es más larga. La GPU integrada puede no tener temperatura propia; en ese caso se muestra solo su uso.
+
+## Adaptación al hardware y discos internos
+
+El producto detecta el hardware de cualquier equipo del usuario y muestra todos los discos internos por separado. Los discos USB externos quedan fuera.
+
+- **Justificación:** sigue funcionando si cambia el equipo o se agrega un disco, y es coherente con [mostrar todas las GPU](#todas-las-gpu-con-su-nombre).
+- **Descartado, solo el disco de Windows:** oculta la actividad y la temperatura de los demás.
+- **Descartado, solo el portátil actual:** cualquier cambio de hardware obligaría a modificar el producto.
+- **Consecuencia:** la barra se alarga con cada disco interno, y habrá hardware que no se pueda probar de antemano.
+
+## Actualización cada 2 segundos
+
+Todos los valores se actualizan cada 2 segundos, con corriente o con batería.
+
+- **Justificación:** se percibe en vivo, se lee con calma y la temperatura cambia de forma gradual.
+- **Descartado, cada segundo:** consume más y los números cambian tan seguido que distraen.
+- **Descartado, según la energía:** agrega una regla más y retrasa los datos con batería.
+- **Riesgo confirmado:** la consulta continua despierta a la GPU dedicada. Se resuelve con la [GPU en reposo sin consultar](#gpu-en-reposo-sin-consultar).
+
+## Aviso solo con color
+
+Cada valor cambia de color en la barra según su nivel: normal, alto o crítico. No hay notificaciones ni sonidos.
+
+- **Justificación:** la barra ya está siempre a la vista y el color se nota sin interrumpir.
+- **Descartado, color y notificación:** interrumpe y exige reglas para no repetir avisos.
+- **Descartado, sin avisos:** obliga a leer e interpretar cada número.
+- **Consecuencia:** si el usuario no mira la barra, puede no enterarse de un valor crítico.
+
+## Límites iniciales configurables
+
+El producto trae [límites iniciales](01-flujo-del-negocio.md#3-reglas-del-negocio) y el usuario puede cambiarlos. Los cambios se guardan.
+
+- **Justificación:** funciona desde el primer momento y se ajusta a cada equipo del usuario.
+- **Descartado, límites fijos:** si no encajan con un equipo, hay que modificar el producto.
+- **Descartado, límites informados por el componente:** no todos los entregan y sería menos claro por qué cambia un color.
+- **Consecuencia:** hay que guardar la configuración y validar lo que se escriba. Los valores iniciales son orientativos, no salen de la ficha técnica de los componentes.
+
+## Solo valores actuales
+
+La barra muestra solo el valor actual. Las mediciones no se guardan.
+
+- **Justificación:** el propósito es ver el estado del equipo en todo momento, y eso se cumple sin historial.
+- **Descartado, mínimo y máximo de la sesión:** no dice cuándo ocurrió y se pierde al cerrar.
+- **Descartado, historial con gráficos:** escribe en el disco de forma continua y exige una pantalla de consulta y reglas de borrado.
+- **Consecuencia:** no se puede saber qué valores hubo antes. Lo único que se guarda es la configuración.
+
+## Barra fija con modo para moverla
+
+Los clics atraviesan la barra. Un icono junto al reloj de Windows da acceso a moverla y a la configuración. La posición se guarda.
+
+- **Justificación:** se mueve pocas veces, pero está encima de las ventanas todo el día. Así no bloquea lo que tapa ni se mueve por accidente.
+- **Descartado, siempre interactiva:** bloquea los clics en la franja que ocupa.
+- **Descartado, interactiva con una tecla:** hay que recordar la combinación y puede chocar con la de otro programa.
+- **Consecuencia:** moverla o configurarla requiere pasar por el icono.
+
+## Componentes visibles y opacidad
+
+Además de la posición y los límites, el usuario elige qué componentes se ven y la opacidad de la barra. Siempre queda al menos un componente visible y la opacidad tiene un mínimo.
+
+- **Justificación:** cubre las dos molestias de una barra siempre encima: que sea larga y que tape contenido.
+- **Descartado, sin personalización:** no permite acortar la barra.
+- **Descartado, personalización completa (texto, colores y orden):** agrega muchas combinaciones que probar y algunas quedarían poco legibles.
+- **Consecuencia:** suma dos ajustes que se guardan y validan.
+
+## Visible en pantalla completa
+
+La barra sigue visible sobre juegos, videos y presentaciones. El usuario puede ocultarla y mostrarla desde el icono.
+
+- **Justificación:** respeta la [visibilidad permanente](#visibilidad-permanente) y permite ver la temperatura al jugar, que es cuando más sube.
+- **Descartado, ocultarse sola:** no se vería nada mientras se juega.
+- **Descartado, elegir por programa:** obliga a mantener una lista de programas y es lo más complejo.
+- **Consecuencia:** hay que ocultarla a mano en videos y presentaciones. Los juegos en pantalla completa exclusiva pueden taparla.
+
+## Una barra en el monitor elegido
+
+Hay una sola barra. El usuario la lleva al monitor que quiera con el modo Mover. Si ese monitor se desconecta, pasa al principal y regresa cuando se reconecta.
+
+- **Justificación:** aprovecha la [barra fija con modo para moverla](#barra-fija-con-modo-para-moverla) y permite dejarla en una pantalla secundaria, donde no tapa el trabajo.
+- **Descartado, siempre en el principal:** impide llevarla a otra pantalla.
+- **Descartado, en todos a la vez:** repite la información y tapa una franja en cada pantalla.
+- **Consecuencia:** hay que recordar la posición por monitor y detectar cuándo se conectan o desconectan.
+
+## Inicio con Windows
+
+El producto se inicia al iniciar sesión en Windows y el usuario puede desactivarlo. Se cierra con "Salir" desde el icono. Al iniciar, la barra aparece visible aunque antes estuviera oculta.
+
+- **Justificación:** cumple la [visibilidad permanente](#visibilidad-permanente) sin depender de que el usuario se acuerde, y deja el control en cada equipo. Aparecer visible evita que parezca que dejó de funcionar.
+- **Descartado, siempre y sin opción:** para evitarlo habría que hacerlo desde Windows o desinstalar.
+- **Descartado, solo a mano:** si se olvida abrirlo, no hay barra.
+- **Consecuencia:** suma un programa al arranque y un ajuste a la configuración.
+
+## Lectura de sensores con privilegios separados
+
+La barra funciona con permisos normales. Una parte pequeña y separada, con permisos de administrador, solo lee sensores y entrega los valores.
+
+- **Justificación:** permite obtener la temperatura de la CPU aplicando el mínimo privilegio (least privilege). Un fallo en la barra no compromete todo el equipo.
+- **Descartado, solo permisos normales:** es lo más seguro, pero lo más probable es no obtener la temperatura de la CPU.
+- **Descartado, todo con permisos de administrador:** daría a todo el programa control total del equipo.
+- **Consecuencia:** son dos piezas, hay que proteger su comunicación y la instalación pide permiso de administrador.
+- **Riesgo que queda:** el controlador de bajo nivel. Se evaluó en [LibreHardwareMonitor con PawnIO](#librehardwaremonitor-con-pawnio-para-la-cpu).
+
+## Sin conexión a internet
+
+El producto nunca se conecta a internet. No envía datos, no busca versiones nuevas y no se actualiza solo.
+
+- **Justificación:** ningún dato sale del equipo y no existe la vía de una actualización falsa. El único usuario es quien genera cada versión.
+- **Descartado, avisar de versiones nuevas:** necesita un lugar donde publicarlas para una sola persona.
+- **Descartado, actualización automática:** quien controle las actualizaciones podría ejecutar código con permisos altos.
+- **Consecuencia:** el producto no avisa si una de sus piezas tiene un fallo de seguridad. Las dependencias se analizan al cerrar cada fase del desarrollo.
+
+## Nombre pulsebar
+
+El producto y su repositorio se llaman pulsebar.
+
+- **Justificación:** es corto y describe el producto: el pulso del equipo en una barra.
+- **Descartado, hwglance:** es más difícil de pronunciar y recordar en español.
+- **Descartado, tempdock:** omite el uso y sugiere una barra acoplada al borde, que se descartó.
+- **Consecuencia:** no se comprobó si otros proyectos usan el nombre. Importaría solo si se publica.
+
+## Monolito modular con núcleo aislado
+
+Un solo proyecto con módulos separados por tema del negocio, según la arquitectura hexagonal (hexagonal architecture). Las reglas forman el núcleo y no dependen de Windows, de los sensores ni de la pantalla. La barra y el lector de sensores salen del mismo código.
+
+```mermaid
+flowchart TD
+    B["Barra e icono"] --> N["Núcleo (core)<br/>mediciones<br/>niveles<br/>configuración"]
+    S["Acceso a los sensores"] --> N
+    A["Almacenamiento de la configuración"] --> N
+```
+
+Las flechas indican de quién depende cada parte: todas dependen del núcleo.
+
+- **Justificación:** el producto se adapta a hardware que no se puede probar de antemano. Con las reglas aisladas se prueban casos como una CPU sin sensor o un lector que no responde.
+- **Descartado, por capas:** la lógica suele acabar dependiendo de cómo se leen los sensores y cuesta más probarla.
+- **Descartado, servicios separados:** agrega comunicación, instalación y vigilancia de varios programas para una sola barra.
+- **Consecuencia:** hay que definir contratos entre el núcleo y el exterior.
+
+## Configuración en un archivo JSON
+
+La configuración se guarda en un archivo JSON en el perfil del usuario. Los detalles están en [base de datos](02-base-de-datos.md#1-tecnología-y-alcance).
+
+- **Justificación:** son unos pocos ajustes, sin mediciones ni varios usuarios a la vez. Se lee, se respalda y se copia fácilmente.
+- **Descartado, SQLite:** suma una dependencia, tablas y migraciones para muy pocos valores.
+- **Descartado, Registro de Windows:** es incómodo de revisar, respaldar y copiar.
+- **Consecuencia:** hay que escribirlo de forma segura ante cortes y validarlo al leerlo.
+
+## C# con .NET 10
+
+El núcleo y el lector de sensores se construyen en C# con .NET 10.
+
+- **Justificación:** gestiona la memoria de forma segura, se integra bien con Windows y dispone de bibliotecas de sensores. Es una versión de soporte extendido (LTS).
+- **Descartado, Rust:** es seguro y ligero, pero obligaría a escribir y mantener más código de bajo nivel para leer sensores.
+- **Descartado, C++:** los errores de memoria son un riesgo serio en una pieza con permisos de administrador.
+- **Consecuencia:** consume más memoria que un programa nativo.
+
+## LibreHardwareMonitor con PawnIO para la CPU
+
+La temperatura de la CPU se lee con la biblioteca LibreHardwareMonitor y el controlador PawnIO. Los detalles están en [lectura de la temperatura de la CPU](03-backend.md#2-lectura-de-la-temperatura-de-la-cpu).
+
+- **Justificación:** reconoce CPU de Intel y AMD y la mantiene una comunidad, así que no hay que escribir código delicado.
+- **Descartado, PawnIO con lectura propia:** obliga a mantener la lectura de cada familia de CPU.
+- **Descartado, sin controlador:** es lo más seguro, pero no muestra la temperatura de la CPU.
+- **Descartado, WinRing0:** Microsoft Defender lo marca como vulnerable.
+- **Riesgo que queda:** un fallo desconocido en PawnIO afecta a todo el sistema. No se encontraron fallos publicados, lo que no demuestra que no existan. Hay reportes, sin confirmar, de sistemas antitrampas de juegos que sancionan tenerlo instalado.
+
+## Servicio de Windows para el lector
+
+El lector de sensores se ejecuta como un servicio de Windows. Las reglas están en [ejecución del lector de sensores](03-backend.md#3-ejecución-del-lector-de-sensores).
+
+- **Justificación:** es la forma más aislada. Pide permiso una sola vez, al instalarse, y los programas normales no pueden modificarlo.
+- **Descartado, tarea programada con permisos de administrador:** comparte usuario y escritorio con los demás programas.
+- **Descartado, pedir permiso en cada inicio:** aceptar el aviso por costumbre le quita valor.
+- **Consecuencia:** corre con la cuenta del sistema, así que hay que retirarle los privilegios que no necesite.
+
+## Canal con nombre de Windows
+
+La barra y el servicio se comunican por un canal con nombre (named pipe). Las reglas están en [comunicación entre la barra y el servicio](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio).
+
+- **Justificación:** Windows aplica el control de acceso, sin contraseñas ni puertos.
+- **Descartado, servidor web local:** abre un puerto al que puede llamar cualquier programa y obliga a agregar autenticación.
+- **Descartado, memoria compartida:** obliga a coordinar lecturas y escrituras a mano, y validar es más delicado.
+- **Consecuencia:** hay que definir los permisos del canal y un formato de mensaje propio.
+- **Riesgo que queda:** otro programa del mismo usuario puede pedir las temperaturas. Solo obtendría esos valores.
+
+## La barra lee lo que no exige privilegios
+
+La barra lee los usos y las temperaturas de GPU y disco con LibreHardwareMonitor. El servicio solo entrega las temperaturas de CPU y de RAM. El reparto está en [quién lee cada medición](03-backend.md#5-quién-lee-cada-medición).
+
+- **Justificación:** reduce el servicio a lo imprescindible y cubre varias marcas sin sumar otra dependencia.
+- **Descartado, código propio por fabricante:** obliga a escribir y mantener la lectura de cada marca de GPU.
+- **Descartado, el servicio lo lee todo:** haría con permisos altos lo que no los necesita, y si falla se pierde toda la barra.
+- **Consecuencia:** la biblioteca corre en las dos piezas. Las [comprobaciones en el portátil](03-backend.md#8-comprobaciones-en-el-portátil) muestran que no detecta el disco sin permisos elevados. Por eso el [disco se lee directamente de Windows](#disco-leído-directamente-de-windows).
+
+## Sin medir con la barra oculta
+
+Al ocultar la barra se dejan de tomar mediciones, y se reanudan al mostrarla. Hasta que llegan los primeros valores se muestra un guion.
+
+- **Justificación:** no hay historial ni notificaciones, así que medir sin mostrar solo gasta energía.
+- **Descartado, seguir cada 2 segundos:** gasta energía por datos que nadie ve.
+- **Descartado, medir más lento:** podría mostrar un valor viejo y agrega otra frecuencia que mantener.
+- **Consecuencia:** al mostrarla, los valores tardan un instante en aparecer.
+
+## Límites iniciales del disco
+
+La temperatura del disco es alta desde 70 °C y crítica desde 80 °C. Reemplaza los valores orientativos anteriores, 60 y 70 °C.
+
+- **Justificación:** el SSD del portátil declara 84 °C como advertencia y 88 °C como crítico. Los nuevos límites avisan antes, sin saltar por una carga normal.
+- **Descartado, mantener 60 y 70 °C:** marcaría crítico cuando aún faltan 14 °C para la advertencia del propio disco.
+- **Descartado, usar los límites de cada disco:** avisa más tarde y contradice los [límites iniciales configurables](#límites-iniciales-configurables).
+- **Consecuencia:** otros discos pueden declarar límites más bajos; el usuario puede ajustarlos.
+
+## WPF para la interfaz
+
+La barra, el icono y la configuración se construyen con WPF. Los detalles están en [tecnología del frontend](04-frontend.md#1-tecnología).
+
+- **Justificación:** admite ventanas transparentes y siempre encima, viene con .NET y lleva muchos años en uso.
+- **Descartado, WinUI 3:** su soporte para ventanas transparentes es más limitado y suma otra dependencia que distribuir.
+- **Descartado, Avalonia:** es una dependencia externa y su ventaja, funcionar en otros sistemas, no se necesita.
+- **Consecuencia:** el icono y los clics que atraviesan la barra necesitan llamadas a funciones de Windows.
+
+## Texto compacto con etiquetas
+
+La barra muestra cada componente como texto: etiqueta, uso y temperatura. Los colores, los anchos y la opacidad están en [aspecto de la barra](04-frontend.md#2-aspecto-de-la-barra).
+
+- **Justificación:** se lee sin aprender nada, ocupa poco y mantiene [cada GPU con su nombre](#todas-las-gpu-con-su-nombre).
+- **Descartado, barrita de nivel:** es bastante más larga y el color ya indica cuándo algo va alto.
+- **Descartado, iconos:** es más corta, pero las dos GPU se verían iguales.
+- **Consecuencia:** comparar valores exige leer los números.
+
+## Instalador con Inno Setup
+
+La barra, el servicio y PawnIO se instalan con un solo archivo hecho con Inno Setup. El recorrido está en [instalación](03-backend.md#6-instalación).
+
+- **Justificación:** es la forma más simple de instalar en varios equipos, con actualización y desinstalación incluidas.
+- **Descartado, paquete MSI con WiX:** es más complejo de escribir e incluir PawnIO exige un paquete adicional.
+- **Descartado, script de PowerShell:** habría que programar a mano la actualización, la desinstalación y la recuperación de errores.
+- **Consecuencia:** suma una herramienta para generar cada versión. PawnIO no se quita sin preguntar, porque otros programas podrían usarlo.
+
+## ASVS 5.0 nivel 2 en lo que aplique
+
+La seguridad se verifica con OWASP ASVS 5.0, nivel 2, solo en los requisitos que correspondan a una app de escritorio. La lista está en [referencia de verificación](05-seguridad-e-integraciones.md#4-referencia-de-verificación).
+
+- **Justificación:** los datos son poco sensibles, pero una pieza corre con los permisos más altos del equipo.
+- **Descartado, nivel 1:** se queda corto para el servicio.
+- **Descartado, nivel 3:** está pensado para sistemas críticos.
+- **Consecuencia:** cada fase documenta más comprobaciones y evidencia. ASVS no cubre controladores ni servicios de Windows.
+
+## Registro de eventos de Windows
+
+Los errores y las peticiones rechazadas se guardan en el registro de eventos de Windows. Las reglas están en [registro de eventos](03-backend.md#7-registro-de-eventos).
+
+- **Justificación:** Windows limita su tamaño y los programas con permisos normales no pueden borrarlo.
+- **Descartado, archivos propios:** hay que programar su límite de tamaño y protegerlos contra cambios.
+- **Descartado, ambos:** son dos lugares que revisar y dos mecanismos que mantener.
+- **Consecuencia:** se consulta con el Visor de eventos, que es algo incómodo de leer.
+
+## mise para el entorno local
+
+mise fija las versiones de .NET (10.0.405) y gitleaks (8.30.1), y ejecutará las tareas del proyecto. Inno Setup se obtiene como paquete NuGet. No se usan contenedores, porque no hay base de datos ni servicios externos.
+
+- **Justificación:** las versiones son exactas en cualquier equipo y nada se instala de forma global.
+- **Descartado, Inno Setup a mano:** queda fuera de mise y su versión puede variar entre equipos.
+- **Descartado, sin mise:** nada asegura que las versiones coincidan.
+- **Consecuencia:** las versiones viven en `mise.toml` y en los archivos del proyecto. El paquete NuGet de Inno Setup lo publica un tercero: hay que comprobar la firma del compilador antes de usarlo.
+- **Problema conocido:** en el portátil, mise se quedó atascado dos veces al instalar .NET. Se resolvió ejecutando aparte el script oficial `dotnet-install.ps1` sobre la misma carpeta. La causa no se identificó.
+
+## GPU en reposo sin consultar
+
+Antes de medir una GPU se comprueba si está apagada. Si lo está, no se consulta y la barra muestra "en reposo".
+
+- **Justificación:** consultarla cada 2 segundos la mantuvo encendida el 28 % del tiempo en el portátil. Si está apagada, no trabaja.
+- **Descartado, consultarla siempre:** la despierta también con batería.
+- **Descartado, depender del cargador:** el comportamiento cambia y enchufado sigue calentando sin motivo.
+- **Consecuencia:** no se ve su temperatura mientras está en reposo.
+
+## Disco leído directamente de Windows
+
+La barra pide a Windows la actividad y la temperatura de cada disco, sin LibreHardwareMonitor. Corrige en parte [la barra lee lo que no exige privilegios](#la-barra-lee-lo-que-no-exige-privilegios).
+
+- **Justificación:** la biblioteca no detecta el disco sin permisos elevados y Windows sí, con cualquier marca. Se comprobó en el portátil.
+- **Descartado, el servicio con la biblioteca:** haría con permisos altos algo que no los necesita, y si falla se pierde el disco.
+- **Descartado, combinar ambos:** son dos caminos para el mismo dato.
+- **Consecuencia:** hay una parte pequeña de código propio. Los discos que no entreguen su temperatura por esta vía muestran solo su actividad.
+
+## xUnit para las pruebas
+
+Las pruebas automáticas se escriben con xUnit. Los sensores se simulan con clases propias y sencillas, solo dentro de las pruebas.
+
+- **Justificación:** crea un objeto nuevo por prueba, lo que evita que una afecte a otra, y es muy usada en .NET.
+- **Descartado, MSTest:** cubre lo necesario, pero tiene menos material de la comunidad.
+- **Descartado, NUnit:** por defecto comparte el objeto entre las pruebas de una clase, y eso puede ocultar errores.
+- **Consecuencia:** es una dependencia externa, que solo se usa en desarrollo.
+
+## GitHub privado con una sola rama
+
+El código vive en un repositorio privado de GitHub: `https://github.com/RonaldoTirado/pulsebar.git`. La única rama es `develop`. No hay integración continua: la compilación, las pruebas y las revisiones de secretos y dependencias se ejecutan en el equipo, con las tareas de [mise](#mise-para-el-entorno-local).
+
+- **Justificación:** el usuario trabaja solo. El instalador se genera en el equipo y no necesita un servicio externo.
+- **Descartado, GitHub Actions:** el usuario no lo necesita de momento. Se puede agregar después con las mismas tareas de mise, sin rehacer nada.
+- **Descartado, solo en el equipo:** si el disco falla, se pierde el proyecto.
+- **Consecuencia:** nadie más comprueba los cambios. Las comprobaciones al cerrar cada fase son obligatorias.
+
+[← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

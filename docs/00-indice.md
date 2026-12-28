@@ -1,0 +1,22 @@
+[Siguiente: Flujo del negocio →](01-flujo-del-negocio.md)
+
+# Índice
+
+pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco en Windows 11.
+
+## Diseño
+
+1. [Flujo del negocio](01-flujo-del-negocio.md): qué hace el producto, sin tecnologías.
+2. [Base de datos](02-base-de-datos.md): qué se guarda y cómo.
+3. [Backend](03-backend.md): el núcleo y el lector de sensores.
+4. [Frontend](04-frontend.md): la barra, el icono y la configuración.
+5. [Seguridad e integraciones](05-seguridad-e-integraciones.md): amenazas, controles y piezas externas.
+6. [Cómo encaja todo](06-como-encaja-todo.md): la vista completa del sistema.
+7. [Decisiones tomadas](decisiones-tomadas.md): qué se decidió y por qué.
+8. [Preguntas abiertas](preguntas-abiertas.md): qué falta decidir.
+
+## Lo construido
+
+Todavía no hay nada desarrollado.
+
+[Siguiente: Flujo del negocio →](01-flujo-del-negocio.md)
