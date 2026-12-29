@@ -1,4 +1,3 @@
-using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -195,33 +194,16 @@ public class BarWindowTests
 
     private static T RunWithWindow<T>(Func<BarWindow, T> action, BarSettings? settings = null)
     {
-        T result = default!;
-        Exception? failure = null;
-        var thread = new Thread(() =>
+        return StaThread.Run(() =>
         {
-            try
-            {
-                var window = new BarWindow(settings ?? BarSettings.Default);
-                window.Update(Segments);
-                window.UpdateLayout();
-                result = action(window);
-                window.Close();
-            }
-            catch (Exception exception)
-            {
-                failure = exception;
-            }
+            var window = new BarWindow(settings ?? BarSettings.Default);
+            window.Update(Segments);
+            window.UpdateLayout();
+            var result = action(window);
+            window.Close();
+
+            return result;
         });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-
-        if (failure is not null)
-        {
-            ExceptionDispatchInfo.Throw(failure);
-        }
-
-        return result;
     }
 
     private static IEnumerable<TextBlock> FindVisibleTexts(DependencyObject parent)

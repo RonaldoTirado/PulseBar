@@ -2,7 +2,7 @@ using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar.Tests;
 
-internal sealed class FakeBar : IBarView, IMeasuring
+internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
 {
     public IReadOnlyList<BarSegment>? Shown { get; private set; }
 
@@ -11,6 +11,12 @@ internal sealed class FakeBar : IBarView, IMeasuring
     public ChosenPlace? Dropped { get; set; }
 
     public BarPlacement? Placement { get; private set; }
+
+    public int? OpacityPercent { get; private set; }
+
+    public bool HasOpenSettings { get; private set; }
+
+    public bool HasExited { get; private set; }
 
     public bool IsPaused { get; private set; }
 
@@ -34,6 +40,21 @@ internal sealed class FakeBar : IBarView, IMeasuring
         IsMovable = false;
 
         return Dropped;
+    }
+
+    public void SetOpacity(int percent)
+    {
+        OpacityPercent = percent;
+    }
+
+    public void OpenSettings()
+    {
+        HasOpenSettings = true;
+    }
+
+    public void Exit()
+    {
+        HasExited = true;
     }
 
     public void PlaceAt(BarPlacement placement)

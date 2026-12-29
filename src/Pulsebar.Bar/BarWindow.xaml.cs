@@ -20,7 +20,7 @@ internal sealed partial class BarWindow : Window, IBarView
     public BarWindow(BarSettings settings)
     {
         InitializeComponent();
-        BackgroundBrush.Opacity = settings.OpacityPercent / FullPercent;
+        SetOpacity(settings.OpacityPercent);
         Segments.ItemsSource = _slots;
         _placement = settings.Placement;
     }
@@ -51,6 +51,11 @@ internal sealed partial class BarWindow : Window, IBarView
         return _wasMoved && OverlayWindow.GetBounds(_handle) is { } bounds
             ? BarLocator.Describe(MonitorList.GetConnected(), bounds)
             : null;
+    }
+
+    public void SetOpacity(int percent)
+    {
+        BackgroundBrush.Opacity = percent / FullPercent;
     }
 
     public void PlaceAt(BarPlacement placement)

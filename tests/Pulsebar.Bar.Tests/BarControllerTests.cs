@@ -23,7 +23,6 @@ public class BarControllerTests
     private readonly FakeSettingsStore _store = new();
     private readonly FakeEventWriter _writer = new();
     private readonly BarController _controller;
-    private bool _hasExited;
 
     public BarControllerTests()
     {
@@ -33,14 +32,14 @@ public class BarControllerTests
     [Fact]
     public void TheMenuDependsOnTheMode()
     {
-        Assert.Equal(["Mover", "Ocultar", "Salir"], GetMenu());
+        Assert.Equal(["Mover", "Ocultar", "Configuración", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(["Fijar", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Fix);
         _controller.Execute(BarCommand.Hide);
-        Assert.Equal(["Mostrar", "Salir"], GetMenu());
+        Assert.Equal(["Mostrar", "Configuración", "Salir"], GetMenu());
     }
 
     [Fact]
@@ -139,6 +138,22 @@ public class BarControllerTests
         Assert.Equal("10%", _bar.Shown![0].Usage!.Text);
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(BarCommand.Hide, true)]
+    [InlineData(BarCommand.Move, false)]
+    public void TheSettingsOpenUnlessTheBarIsMoving(object? previous, bool opens)
+    {
+        if (previous is BarCommand command)
+        {
+            _controller.Execute(command);
+        }
+
+        _controller.Execute(BarCommand.Configure);
+
+        Assert.Equal(opens, _bar.HasOpenSettings);
+    }
+
     [Fact]
     public void ACommandOutsideTheMenuIsIgnored()
     {
@@ -163,7 +178,7 @@ public class BarControllerTests
 
         _controller.Execute(BarCommand.Exit);
 
-        Assert.True(_hasExited);
+        Assert.True(_bar.HasExited);
     }
 
     private BarController CreateController(LoadedSettings loaded)
@@ -174,7 +189,7 @@ public class BarControllerTests
             _store,
             loaded,
             new EventReporter(_writer, TimeProvider.System),
-            () => _hasExited = true);
+            _bar);
     }
 
     private static ChosenPlace CreatePlace(string monitorId, int left, int top)

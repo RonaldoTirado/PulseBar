@@ -9,9 +9,9 @@ public sealed class BarSettings
 {
     public const int MinimumOpacityPercent = 30;
     public const int MaximumOpacityPercent = 100;
+    public const int MinimumThreshold = 1;
 
     private const int DefaultOpacityPercent = 80;
-    private const int MinimumThreshold = 1;
 
     private readonly ImmutableDictionary<Metric, Thresholds> _thresholds;
 
@@ -46,6 +46,11 @@ public sealed class BarSettings
 
     public BarPlacement Placement { get; }
 
+    public static int GetMaximumThreshold(Metric metric)
+    {
+        return ValueRange.For(metric).Maximum;
+    }
+
     public Thresholds GetThresholds(Metric metric)
     {
         return _thresholds[metric];
@@ -59,7 +64,7 @@ public sealed class BarSettings
     {
         var isValid = high >= MinimumThreshold
             && high < critical
-            && critical <= ValueRange.For(metric).Maximum;
+            && critical <= GetMaximumThreshold(metric);
 
         updated = isValid
             ? new BarSettings(

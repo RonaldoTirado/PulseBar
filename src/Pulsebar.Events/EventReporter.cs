@@ -110,6 +110,14 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
             $"The settings could not be saved. Cause: {Describe(cause)}."));
     }
 
+    public void ReportFailedStartupSetting(Exception cause)
+    {
+        _failures.Write(new EventEntry(
+            404,
+            EventSeverity.Warning,
+            $"The start with Windows could not be read or changed. Cause: {Describe(cause)}."));
+    }
+
     public void Flush()
     {
         _failures.Flush();

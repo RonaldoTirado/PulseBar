@@ -1,0 +1,291 @@
+using System.IO;
+using Pulsebar.Core.Levels;
+using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Settings;
+using Pulsebar.Events;
+
+namespace Pulsebar.Bar.Tests;
+
+public class SettingsEditorTests
+{
+    private static readonly Component Cpu = new(ComponentKind.Cpu, "cpu", "CPU");
+    private static readonly Component Ram = new(ComponentKind.Ram, "ram", "RAM");
+
+    private readonly FakeBar _bar = new();
+    private readonly FakeSettingsStore _store = new();
+    private readonly FakeStartup _startup = new();
+    private readonly BarController _controller;
+    private readonly SettingsEditor _editor;
+
+    public SettingsEditorTests()
+    {
+        _controller = new BarController(
+            _bar,
+            _bar,
+            _store,
+            _store.Current,
+            new EventReporter(new FakeEventWriter(), TimeProvider.System),
+            _bar);
+        Publish(Cpu, Ram);
+        _editor = new SettingsEditor(_controller, _startup);
+        _controller.Changed += (_, _) => _editor.Refresh();
+    }
+
+    [Fact]
+    public void NewLimitsAreSavedAndColorTheBarAtOnce()
+    {
+        WriteUsage("30", "40");
+
+        Assert.Equal(new Thresholds(30, 40), Assert.Single(_store.Saved).GetThresholds(Metric.Usage));
+        Assert.Equal(Level.Critical, _bar.Shown![0].Usage!.Level);
+        Assert.Null(_editor.Thresholds[0].Error);
+    }
+
+    [Theory]
+    [InlineData("", "95")]
+    [InlineData("ochenta", "95")]
+    [InlineData("-5", "95")]
+    [InlineData("80.5", "95")]
+    [InlineData("0", "95")]
+    [InlineData("95", "95")]
+    [InlineData("96", "95")]
+    [InlineData("80", "101")]
+    [InlineData("80", "999999999999")]
+    public void InvalidLimitsAreRejectedAndThePreviousOnesReturn(string high, string critical)
+    {
+        WriteUsage(high, critical);
+
+        var row = _editor.Thresholds[0];
+        Assert.Equal(("80", "95"), (row.HighText, row.CriticalText));
+        Assert.Contains("del 1 al 100", row.Error, StringComparison.Ordinal);
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void ARejectionIsExplainedUntilThatRowIsEditedAgain()
+    {
+        WriteUsage("200", "95");
+
+        _editor.Components[0].IsVisible = false;
+        Assert.NotNull(_editor.Thresholds[0].Error);
+
+        _editor.Thresholds[0].HighText = "7";
+        Assert.Null(_editor.Thresholds[0].Error);
+    }
+
+    [Fact]
+    public void ChangingASettingKeepsTheSameRows()
+    {
+        var rows = _editor.Components;
+
+        WriteUsage("70", "95");
+        rows[0].IsVisible = false;
+
+        Assert.Same(rows, _editor.Components);
+        Assert.False(rows[0].IsVisible);
+    }
+
+    [Fact]
+    public void ChangesMadeWhileTheFileWasLockedAreAppliedOverItsContent()
+    {
+        var controller = new BarController(
+            _bar,
+            _bar,
+            _store,
+            new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable),
+            new EventReporter(new FakeEventWriter(), TimeProvider.System),
+            _bar);
+        _store.Current = new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
+        _store.Failure = new IOException();
+        Assert.True(controller.TryChange(settings => settings.TryWithOpacity(50, out var updated) ? updated : null));
+
+        Assert.True(BarSettings.Default.TryWithThresholds(Metric.Usage, 10, 20, out var stored));
+        _store.Current = new LoadedSettings(stored, SettingsLoadStatus.Loaded);
+        _store.Failure = null;
+        controller.Execute(BarCommand.Configure);
+
+        var saved = Assert.Single(_store.Saved);
+        Assert.Equal(50, saved.OpacityPercent);
+        Assert.Equal(new Thresholds(10, 20), saved.GetThresholds(Metric.Usage));
+        Assert.False(controller.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public void OpeningTheSettingsAppliesAFileThatWasLockedAtStart()
+    {
+        var controller = new BarController(
+            _bar,
+            _bar,
+            _store,
+            new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable),
+            new EventReporter(new FakeEventWriter(), TimeProvider.System),
+            _bar);
+        Assert.True(BarSettings.Default.TryWithOpacity(40, out var stored));
+        _store.Current = new LoadedSettings(stored, SettingsLoadStatus.Loaded);
+
+        controller.Execute(BarCommand.Configure);
+
+        Assert.Equal(40, _bar.OpacityPercent);
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void AnotherChangeDoesNotDiscardALimitThatIsBeingEdited()
+    {
+        _editor.Thresholds[0].HighText = "30";
+
+        _editor.OpacityPercent = 50;
+        _editor.CommitThresholds();
+
+        Assert.Equal(new Thresholds(30, 95), _store.Saved[^1].GetThresholds(Metric.Usage));
+        Assert.Equal(50, _store.Saved[^1].OpacityPercent);
+    }
+
+    [Fact]
+    public void AValidChangeClearsTheError()
+    {
+        WriteUsage("x", "95");
+
+        WriteUsage(" 70 ", "95");
+
+        Assert.Null(_editor.Thresholds[0].Error);
+        Assert.Equal("70", _editor.Thresholds[0].HighText);
+    }
+
+    [Fact]
+    public void LeavingTheLimitsAsTheyWereSavesNothing()
+    {
+        _editor.CommitThresholds();
+
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void HidingAComponentRemovesItFromTheBarAndTheLastOneCannotBeHidden()
+    {
+        _editor.Components[0].IsVisible = false;
+
+        Assert.Equal("RAM", Assert.Single(_bar.Shown!).Name);
+        Assert.Equal([(false, true), (true, false)], _editor.Components.Select(row => (row.IsVisible, row.CanChange)));
+
+        _editor.Components[1].IsVisible = false;
+
+        Assert.Equal("RAM", Assert.Single(_bar.Shown!).Name);
+        Assert.Single(_store.Saved);
+
+        _editor.Components[0].IsVisible = true;
+
+        Assert.Equal(2, _bar.Shown!.Count);
+        Assert.All(_editor.Components, row => Assert.True(row.CanChange));
+    }
+
+    [Fact]
+    public void TheListFollowsTheDetectedComponents()
+    {
+        var rows = _editor.Components;
+
+        Publish(Cpu, Ram);
+        Assert.Same(rows, _editor.Components);
+
+        Publish(Cpu);
+        Assert.False(Assert.Single(_editor.Components).CanChange);
+    }
+
+    [Fact]
+    public void OpacityIsAppliedAndSaved()
+    {
+        _editor.OpacityPercent = 45;
+        _editor.OpacityPercent = 45;
+
+        Assert.Equal(45, _bar.OpacityPercent);
+        Assert.Equal(45, Assert.Single(_store.Saved).OpacityPercent);
+    }
+
+    [Theory]
+    [InlineData(29)]
+    [InlineData(101)]
+    public void OpacityOutsideItsRangeIsRejected(int percent)
+    {
+        _editor.OpacityPercent = percent;
+
+        Assert.Equal(80, _editor.OpacityPercent);
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void ChangesWhileHiddenDoNotShowTheBar()
+    {
+        _controller.Execute(BarCommand.Hide);
+
+        _editor.Components[0].IsVisible = false;
+        Assert.Null(_bar.Shown);
+
+        _controller.Execute(BarCommand.Show);
+        Assert.Equal("RAM", Assert.Single(_bar.Shown!).Name);
+    }
+
+    [Fact]
+    public void AFailedSaveIsShownUntilOneWorks()
+    {
+        _store.Failure = new IOException();
+        _editor.OpacityPercent = 50;
+        Assert.True(_editor.HasUnsavedChanges);
+        Assert.Equal(50, _bar.OpacityPercent);
+
+        _store.Failure = null;
+        _editor.OpacityPercent = 60;
+        Assert.False(_editor.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public void TheStartWithWindowsIsChangedAndAFailureIsShown()
+    {
+        _editor.StartsWithWindows = true;
+        Assert.True(_startup.Current);
+        Assert.False(_editor.HasStartupFailure);
+
+        _startup.Fails = true;
+        _editor.StartsWithWindows = false;
+        Assert.True(_editor.StartsWithWindows);
+        Assert.True(_editor.HasStartupFailure);
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void ClosingTheWindowSavesWhatWasStillBeingEdited()
+    {
+        StaThread.Run(() =>
+        {
+            var window = new SettingsWindow(_controller, _startup) { ShowActivated = false };
+            window.Show();
+            var editor = (SettingsEditor)window.DataContext;
+            editor.Thresholds[0].HighText = "30";
+            window.OpacitySlider.Value = 55;
+            window.Close();
+
+            return true;
+        });
+
+        Assert.Equal(30, _controller.Settings.GetThresholds(Metric.Usage).High);
+        Assert.Equal(55, _store.Saved[^1].OpacityPercent);
+    }
+
+    private void WriteUsage(string high, string critical)
+    {
+        var row = _editor.Thresholds[0];
+        row.HighText = high;
+        row.CriticalText = critical;
+        row.Commit();
+    }
+
+    private void Publish(params Component[] components)
+    {
+        _controller.Publish(
+        [
+            .. components.Select(component => ComponentMeasurement.Active(
+                component,
+                Reading.FromUsagePercent(50),
+                Reading.Unsupported)),
+        ]);
+    }
+}

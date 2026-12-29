@@ -12,5 +12,7 @@ internal interface IBarView
 
     ChosenPlace? StopMoving();
 
+    void SetOpacity(int percent);
+
     void PlaceAt(BarPlacement placement);
 }

@@ -7,7 +7,7 @@ using Pulsebar.Storage;
 
 namespace Pulsebar.Bar;
 
-internal sealed partial class App : Application, IDisposable
+internal sealed partial class App : Application, IBarShell, IDisposable
 {
     private const string SingleInstanceName = @"Local\pulsebar";
 
@@ -18,6 +18,7 @@ internal sealed partial class App : Application, IDisposable
     private readonly Mutex _singleInstance = new(initiallyOwned: false, SingleInstanceName);
     private BarController? _controller;
     private TrayIcon? _trayIcon;
+    private SettingsWindow? _settingsWindow;
     private Task _measuring = Task.CompletedTask;
 
     public void Dispose()
@@ -25,6 +26,24 @@ internal sealed partial class App : Application, IDisposable
         _trayIcon?.Dispose();
         _stopping.Dispose();
         _singleInstance.Dispose();
+    }
+
+    void IBarShell.OpenSettings()
+    {
+        if (_settingsWindow is null)
+        {
+            _settingsWindow = new SettingsWindow(_controller!, WindowsStartup.ForCurrentUser(_events));
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.Show();
+        }
+
+        _settingsWindow.Activate();
+    }
+
+    void IBarShell.Exit()
+    {
+        _settingsWindow?.Close();
+        Shutdown();
     }
 
     protected override void OnStartup(StartupEventArgs e)
@@ -52,7 +71,7 @@ internal sealed partial class App : Application, IDisposable
             store,
             loaded,
             _events,
-            exit: Shutdown);
+            shell: this);
         _controller = controller;
         _trayIcon = new TrayIcon(() => BarMenu.GetCommands(controller.Mode), controller.Execute, _events);
         _measuring = Task.Run(() => MeasureAsync(sources, loop));

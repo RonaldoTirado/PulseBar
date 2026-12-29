@@ -6,5 +6,6 @@ internal enum BarCommand
     Fix,
     Hide,
     Show,
+    Configure,
     Exit,
 }

@@ -11,13 +11,21 @@ internal sealed class BarController(
     ISettingsStore store,
     LoadedSettings loaded,
     EventReporter events,
-    Action exit)
+    IBarShell shell)
 {
-    private BarSettings _settings = loaded.Settings;
+    private readonly List<Func<BarSettings, BarSettings?>> _changesWhileUnread = [];
     private bool _isUnread = loaded.Status == SettingsLoadStatus.Unreadable;
     private IReadOnlyList<ComponentMeasurement> _latest = [];
 
+    public event EventHandler? Changed;
+
     public BarMode Mode { get; private set; }
+
+    public BarSettings Settings { get; private set; } = loaded.Settings;
+
+    public IReadOnlyList<Component> Components { get; private set; } = [];
+
+    public bool HasUnsavedChanges { get; private set; }
 
     public void Publish(IReadOnlyList<ComponentMeasurement> measurements)
     {
@@ -27,7 +35,29 @@ internal sealed class BarController(
         }
 
         _latest = measurements;
-        view.Update(BarContent.Create(measurements, _settings));
+        view.Update(BarContent.Create(measurements, Settings));
+        UpdateComponents([.. measurements.Select(measurement => measurement.Component)]);
+    }
+
+    public bool TryChange(Func<BarSettings, BarSettings?> change)
+    {
+        ReadPendingSettings();
+
+        if (change(Settings) is not { } updated)
+        {
+            return false;
+        }
+
+        if (_isUnread)
+        {
+            _changesWhileUnread.Add(change);
+        }
+
+        Settings = updated;
+        ShowSettings();
+        Save();
+
+        return true;
     }
 
     public void Execute(BarCommand command)
@@ -51,6 +81,10 @@ internal sealed class BarController(
             case BarCommand.Show:
                 Show();
                 break;
+            case BarCommand.Configure:
+                ReadPendingSettings();
+                shell.OpenSettings();
+                break;
             case BarCommand.Exit:
                 Exit();
                 break;
@@ -69,20 +103,50 @@ internal sealed class BarController(
 
         if (view.StopMoving() is { } chosen)
         {
-            ReadPendingSettings();
-            _settings = _settings.WithPlacement(_settings.Placement.With(chosen.MonitorId, chosen.Position));
-            view.PlaceAt(_settings.Placement);
-            Save();
+            TryChange(settings =>
+                settings.WithPlacement(settings.Placement.With(chosen.MonitorId, chosen.Position)));
         }
     }
 
     private void ReadPendingSettings()
     {
-        if (_isUnread)
+        if (!_isUnread || store.Load() is not { Status: not SettingsLoadStatus.Unreadable } current)
         {
-            var current = store.Load();
-            _isUnread = current.Status == SettingsLoadStatus.Unreadable;
-            _settings = _isUnread ? _settings : current.Settings;
+            return;
+        }
+
+        _isUnread = false;
+        Settings = _changesWhileUnread.Aggregate(current.Settings, (settings, change) => change(settings) ?? settings);
+        ShowSettings();
+
+        if (_changesWhileUnread.Count > 0)
+        {
+            _changesWhileUnread.Clear();
+            Save();
+        }
+        else
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void ShowSettings()
+    {
+        view.SetOpacity(Settings.OpacityPercent);
+        view.PlaceAt(Settings.Placement);
+
+        if (Mode != BarMode.Hidden && _latest.Count > 0)
+        {
+            view.Update(BarContent.Create(_latest, Settings));
+        }
+    }
+
+    private void UpdateComponents(IReadOnlyList<Component> detected)
+    {
+        if (!Components.SequenceEqual(detected))
+        {
+            Components = detected;
+            Changed?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -93,19 +157,23 @@ internal sealed class BarController(
             Fix();
         }
 
-        exit();
+        shell.Exit();
     }
 
     private void Save()
     {
         try
         {
-            store.Save(_settings);
+            store.Save(Settings);
+            HasUnsavedChanges = false;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            HasUnsavedChanges = true;
             events.ReportFailedSave(exception);
         }
+
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void Hide()
