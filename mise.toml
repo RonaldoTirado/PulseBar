@@ -42,9 +42,9 @@ run = "gitleaks dir . --no-banner --redact"
 description = "Falla si alguna dependencia tiene una vulnerabilidad conocida"
 run = "dotnet restore pulsebar.slnx --locked-mode --force --no-http-cache"
 
-[tasks.installer]
-description = "Genera el instalador con el número de versión indicado"
-run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build.ps1 -Version"
+[tasks.release]
+description = "Genera el instalador de la versión etiquetada en Git"
+run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build.ps1"
 
 [tasks.check]
 description = "Ejecuta todas las comprobaciones de cierre de fase"

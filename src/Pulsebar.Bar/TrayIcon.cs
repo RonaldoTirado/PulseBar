@@ -8,7 +8,6 @@ namespace Pulsebar.Bar;
 
 internal sealed partial class TrayIcon : IDisposable
 {
-    private const string Tooltip = "pulsebar";
     private const int IconId = 1;
     private const nint ApplicationIconResource = 32512;
     private const int CallbackMessage = 0x8001;
@@ -18,6 +17,9 @@ internal sealed partial class TrayIcon : IDisposable
     private const int KeyboardSelectEvent = 0x401;
 
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
+
+    private static readonly string Tooltip =
+        $"pulsebar {typeof(TrayIcon).Assembly.GetName().Version!.ToString(fieldCount: 3)}";
 
     private readonly HwndSource _window;
     private readonly nint _icon;
