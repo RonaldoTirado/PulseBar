@@ -45,7 +45,7 @@ Los demás proyectos se crean en la fase que los necesite.
 | `mise run secrets` | Busca secretos |
 | `mise run audit` | Busca dependencias con vulnerabilidades conocidas |
 | `mise run check` | Ejecuta todas las comprobaciones |
-| `mise run installer 1.2.3` | Genera el [instalador](../instalacion/instalador.md) |
+| `mise run release` | Genera el [instalador](../instalacion/instalador.md) de la [versión etiquetada](../instalacion/versiones.md) |
 
 Al agregar o actualizar una dependencia hay que regenerar el bloqueo con `mise exec -- dotnet restore --force-evaluate`.
 

@@ -65,7 +65,7 @@ sequenceDiagram
 
 ## 4. Cómo se genera
 
-`mise run installer 1.2.3`. El resultado queda en `artifacts/`, fuera de Git.
+`mise run release`, como explica [versiones](versiones.md). El resultado queda en `artifacts/`, fuera de Git.
 
 ## 5. Cómo se verifica
 

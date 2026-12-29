@@ -35,6 +35,7 @@ stateDiagram-v2
 | Oculta | Mostrar, Configuración, Salir |
 
 - El menú se abre con cualquiera de los dos botones del ratón o con el teclado.
+- Al pasar el ratón por el icono se ve la versión instalada.
 - En movimiento, la barra tiene un borde verde y recibe los clics.
 - Oculta, no se mide nada.
 - Al mostrarla aparecen guiones. La primera lectura se descarta, porque promediaría todo el tiempo oculto.
