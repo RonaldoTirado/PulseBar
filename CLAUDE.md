@@ -117,8 +117,8 @@ Orden aprobado:
 1. Base del proyecto (hecha)
 2. Mediciones y niveles (hecha)
 3. Reglas de configuración (hecha)
-4. Guardado de la configuración (hecha, a la espera de confirmación)
-5. Uso de CPU, RAM y GPU
+4. Guardado de la configuración (hecha)
+5. Uso de CPU, RAM y GPU (hecha, a la espera de confirmación)
 6. Discos
 7. Servicio lector: 7.1 lectura de sensores, 7.2 servicio con privilegios recortados, 7.3 registro de eventos
 8. Canal seguro: 8.1 formato y límites, 8.2 permisos de acceso, 8.3 comprobación del servicio real
