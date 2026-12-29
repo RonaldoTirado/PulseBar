@@ -23,5 +23,7 @@ pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Archivo de configuración](base-de-datos/archivo-de-configuracion.md): formato, lectura y escritura segura.
 - [Lectura de CPU, RAM y GPU](backend/lectura-de-cpu-ram-y-gpu.md): uso, temperatura de las GPU y detección de reposo.
 - [Lectura de discos](backend/lectura-de-discos.md): actividad y temperatura de los discos internos.
+- [Servicio lector](backend/servicio-lector.md): temperaturas de CPU y RAM con privilegios recortados.
+- [Registro de eventos](backend/registro-de-eventos.md): qué se anota y cómo se resumen los fallos repetidos.
 
 [Siguiente: Flujo del negocio →](01-flujo-del-negocio.md)

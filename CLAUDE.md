@@ -22,7 +22,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - [Configuración en un archivo JSON](docs/02-base-de-datos.md) en el perfil del usuario. El lector de sensores nunca lo lee.
 - [C# con .NET 10](docs/03-backend.md#1-lenguaje-y-plataforma) para el núcleo y el lector de sensores.
 - [LibreHardwareMonitor con PawnIO](docs/03-backend.md#2-lectura-de-la-temperatura-de-la-cpu) para la temperatura de la CPU, solo en lectura.
-- El lector de sensores es un [servicio de Windows](docs/03-backend.md#3-ejecución-del-lector-de-sensores), sin red e instalado en `Program Files`.
+- El lector de sensores es un [servicio de Windows](docs/03-backend.md#3-ejecución-del-lector-de-sensores), sin red e instalado en `Program Files`. [Retira sus privilegios al arrancar](docs/decisiones-tomadas.md#privilegios-retirados-al-arrancar).
 - La barra lee los usos y las temperaturas de GPU y disco (el disco, directamente de Windows); el servicio, [solo las de CPU y RAM](docs/03-backend.md#5-quién-lee-cada-medición).
 - La barra le pide las temperaturas por un [canal con nombre](docs/03-backend.md#4-comunicación-entre-la-barra-y-el-servicio), con una única petición posible.
 - [WPF](docs/04-frontend.md#1-tecnología) para la barra, el icono y la configuración.
@@ -119,8 +119,8 @@ Orden aprobado:
 3. Reglas de configuración (hecha)
 4. Guardado de la configuración (hecha)
 5. Uso de CPU, RAM y GPU (hecha)
-6. Discos (hecha, a la espera de confirmación)
-7. Servicio lector: 7.1 lectura de sensores, 7.2 servicio con privilegios recortados, 7.3 registro de eventos
+6. Discos (hecha)
+7. Servicio lector (hecha, a la espera de confirmación): 7.1 lectura de sensores, 7.2 servicio con privilegios recortados, 7.3 registro de eventos
 8. Canal seguro: 8.1 formato y límites, 8.2 permisos de acceso, 8.3 comprobación del servicio real
 9. Barra en pantalla
 10. Icono e interacción

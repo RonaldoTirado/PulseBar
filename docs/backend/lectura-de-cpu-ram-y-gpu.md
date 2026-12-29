@@ -85,6 +85,6 @@ Falta medirlo con batería y durante más tiempo, en la verificación final.
 - La lectura puede tardar un tercio de segundo, así que la barra no debe hacerla en el hilo que dibuja la pantalla.
 - Si se reinicia el controlador de una GPU, sus valores pueden quedar no disponibles hasta reiniciar pulsebar.
 - En las Intel Arc dedicadas la biblioteca no da el identificador de Windows, así que no se sabe si están apagadas y siempre se consultan. No hay ninguna en los equipos revisados.
-- El motivo de un fallo de lectura todavía no se anota: el registro de eventos se construye con el servicio lector.
+- El motivo de un fallo de lectura todavía no se anota: el [registro de eventos](registro-de-eventos.md) se conecta al construir la barra.
 
 [Índice](../00-indice.md)

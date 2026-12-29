@@ -40,7 +40,7 @@ flowchart TD
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
 
-- Usa la cuenta del sistema, con los privilegios que no necesite retirados.
+- Usa la cuenta del sistema, con los privilegios que no necesita [retirados al arrancar](decisiones-tomadas.md#privilegios-retirados-al-arrancar).
 - Se instala en `Program Files`, donde solo un administrador puede reemplazarlo.
 - No usa la red ni lee el archivo de configuración del usuario.
 - Lee los sensores solo cuando la barra lo pide. Si la barra está cerrada u oculta, queda en reposo.
@@ -178,6 +178,6 @@ Como administrador, con PawnIO instalado:
 | Temperatura de CPU | Funciona: 44 °C, con los cuatro núcleos entre 42 y 44 °C |
 | Temperatura de RAM | No existe: ninguno de los dos módulos la entrega |
 
-La prueba se hizo como administrador, no desde un servicio de Windows. Eso se comprueba al construirlo.
+Desde un servicio de Windows, con la cuenta del sistema y un solo privilegio, el resultado es el mismo. Los datos están en [servicio lector](backend/servicio-lector.md#4-cómo-se-verifica).
 
 [← Anterior: Base de datos](02-base-de-datos.md) · [Índice](00-indice.md) · [Siguiente: Frontend →](04-frontend.md)

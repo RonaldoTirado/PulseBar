@@ -1,0 +1,58 @@
+[Índice](../00-indice.md)
+
+# Registro de eventos
+
+Anota en el registro de eventos de Windows (Event Log) lo que ocurre con el servicio lector. El motivo está en [registro de eventos de Windows](../decisiones-tomadas.md#registro-de-eventos-de-windows).
+
+## 1. Qué se construyó
+
+```mermaid
+flowchart TD
+    S["Servicio lector"] --> R["EventReporter<br/>decide qué se anota"]
+    R -->|"inicio y parada"| W["WindowsEventWriter"]
+    R -->|"fallos de lectura"| F["RepetitionFilter<br/>resume los repetidos"]
+    F --> W
+    W --> V["Registro de Windows<br/>Aplicación, origen pulsebar"]
+```
+
+## 2. Eventos
+
+| Número | Nivel | Cuándo |
+| --- | --- | --- |
+| 100 | Información | El servicio inició |
+| 101 | Información | El servicio se detuvo |
+| 102 | Error | El servicio no pudo iniciar |
+| 103 | Advertencia | No se pudieron cerrar los sensores |
+| 200 | Advertencia | PawnIO no está instalado |
+| 201 | Advertencia | No se pudo leer una temperatura |
+
+## 3. Reglas
+
+- Un fallo que se repite se anota una vez. Si continúa, se vuelve a anotar cada hora con la cantidad omitida.
+- Al detener el servicio se anotan las cantidades pendientes.
+- De un error se anotan su tipo y su código, nunca su texto, que podría incluir rutas o nombres.
+- Si el registro falla, el servicio sigue funcionando.
+
+## 4. Dónde vive
+
+- `src/Pulsebar.Events/`
+- `tests/Pulsebar.Events.Tests/`
+
+## 5. Cómo se verifica
+
+`mise run test` usa un reloj simulado. En el portátil, el servicio real anotó dos inicios y una parada (100, 100 y 101). Entre los dos inicios se cerró a la fuerza, y por eso no hay una primera parada.
+
+Para verlo: Visor de eventos, Registros de Windows, Aplicación, origen `pulsebar`.
+
+## 6. Qué falta
+
+- Las peticiones rechazadas se anotan al construir el canal.
+- Los errores de la barra se anotan al construir la barra.
+- El instalador debe dar de alta el origen `pulsebar`.
+
+## 7. Riesgos que quedan
+
+- Si el registro falla, el aviso se pierde sin dejar rastro.
+- Un cierre forzado pierde las cantidades omitidas que estuvieran pendientes.
+
+[Índice](../00-indice.md)

@@ -2,7 +2,7 @@
 
 # Seguridad e integraciones
 
-Resume las amenazas y los controles decididos en cada capa. Son controles de diseño: todavía no hay nada implementado ni verificado.
+Resume las amenazas y los controles decididos en cada capa. Son controles de diseño: los ya implementados y verificados se detallan en [lo construido](00-indice.md#lo-construido).
 
 ## 1. Qué se protege
 

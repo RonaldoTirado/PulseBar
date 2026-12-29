@@ -383,4 +383,20 @@ Cada GPU y cada disco se puede ocultar por su cuenta, igual que la CPU y la RAM.
 - **Descartado, por tipo:** es más simple, pero ocultar una GPU oculta también la otra.
 - **Consecuencia:** hay que recordar cada pieza por un identificador. Si se cambia una GPU o un disco, el nuevo aparece visible.
 
+## Privilegios retirados al arrancar
+
+El servicio retira sus propios privilegios antes de abrir los sensores y conserva solo el que permite recorrer carpetas. Si no lo consigue, no arranca. El instalador declara además ese mismo límite en Windows.
+
+- **Justificación:** el control no depende de cómo se haya registrado el servicio y se puede probar de forma automática. Declararlo también en Windows protege los primeros instantes.
+- **Descartado, declararlo solo en Windows:** si el registro se altera o se hace a mano, el servicio correría con todos los privilegios sin avisar.
+- **Consecuencia:** si una versión futura de la biblioteca necesita otro privilegio, la temperatura dejará de leerse hasta revisarlo.
+
+## Paquetes de Microsoft para el servicio y los eventos
+
+El servicio usa `System.ServiceProcess.ServiceController` y el registro, `System.Diagnostics.EventLog`, ambos en la versión 10.0.16.
+
+- **Justificación:** los publica Microsoft junto con .NET y suman muy poco código a la pieza con permisos altos.
+- **Descartado, Microsoft.Extensions.Hosting:** agrega configuración, inyección de dependencias y otros paquetes que el servicio no necesita.
+- **Consecuencia:** se actualizan junto con .NET.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)
