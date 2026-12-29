@@ -28,6 +28,9 @@ flowchart TD
 ## 2. Reglas
 
 - La posición se guarda al fijar la barra, solo si se arrastró. También al salir mientras se mueve.
+- Mientras se arrastra, la barra queda siempre entera dentro de la pantalla. Windows consulta a la ventana antes de cada movimiento y ella corrige el lugar.
+- Si la barra es más ancha que el monitor, se puede deslizar para ver ambos extremos. Al fijarla, se muestra desde su inicio.
+- Se puede pasar a otro monitor: cambia cuando el centro de la barra entra en él.
 - El monitor es el que está bajo el centro de la barra.
 - La posición se mide desde la esquina superior izquierda del monitor, sin depender de su escala.
 - Los monitores se comprueban en cada actualización, cada 2 segundos.
@@ -53,7 +56,7 @@ En el portátil, con un solo monitor:
 | Sin archivo | En la esquina, por encima de la barra de tareas |
 | Mover y fijar sin arrastrar | No se guarda nada |
 | Arrastrar, fijar y volver a abrir | El mismo lugar exacto |
-| Soltarla en parte fuera de la pantalla y salir | Al abrir, queda entera dentro |
+| Arrastrarla contra los cuatro bordes | Nunca salió de la pantalla |
 | Monitor elegido ausente | Pasa al principal y la elección guardada no cambia |
 
 ## 5. Controles de seguridad

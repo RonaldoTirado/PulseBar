@@ -41,7 +41,8 @@ sequenceDiagram
 
 - Se muestra el uso de CPU, GPU, RAM y disco.
 - El uso del disco es su [actividad](decisiones-tomadas.md#uso-del-disco-como-actividad): el porcentaje de tiempo que está ocupado. No se muestra el espacio ocupado.
-- Si hay varias GPU, se muestran [todas, cada una con su nombre](decisiones-tomadas.md#todas-las-gpu-con-su-nombre).
+- La CPU se muestra [con el nombre de su modelo](decisiones-tomadas.md#procesador-con-su-nombre).
+- Si hay varias GPU, se muestran [todas, cada una con su nombre](decisiones-tomadas.md#todas-las-gpu-con-su-nombre). La integrada va justo después de la CPU y la dedicada, detrás.
 - Una GPU apagada [no se consulta](decisiones-tomadas.md#gpu-en-reposo-sin-consultar): se muestra "en reposo" y se vuelve a medir cuando algún programa la enciende.
 - El producto se adapta al [hardware que encuentre](decisiones-tomadas.md#adaptación-al-hardware-y-discos-internos) en cualquier equipo del usuario.
 - Se muestran todos los discos internos, cada uno por separado. Los discos USB externos no se muestran.
@@ -51,7 +52,7 @@ sequenceDiagram
 - Cada valor cambia de [color según su nivel](decisiones-tomadas.md#aviso-solo-con-color): normal, alto o crítico. No hay notificaciones ni sonidos.
 - La información está siempre en pantalla, en una [barra compacta flotante](decisiones-tomadas.md#barra-compacta-flotante) de una sola línea, encima de las demás ventanas.
 - La barra está [fija por defecto](decisiones-tomadas.md#barra-fija-con-modo-para-moverla): los clics la atraviesan y llegan a la ventana de abajo.
-- Para moverla, el usuario activa "Mover" desde un icono junto al reloj de Windows, la arrastra y la vuelve a fijar. La posición se guarda para el siguiente inicio.
+- Para moverla, el usuario activa "Mover" desde un icono junto al reloj de Windows, la arrastra y la vuelve a fijar. Mientras la arrastra, la barra no puede salirse de la pantalla. La posición se guarda para el siguiente inicio.
 - El usuario elige [qué componentes se ven y la opacidad](decisiones-tomadas.md#componentes-visibles-y-opacidad) de la barra. Al inicio se ven todos.
 - Cada componente [se oculta por separado](decisiones-tomadas.md#ocultar-cada-componente-por-separado). Uno nuevo aparece visible.
 - Siempre queda al menos un componente visible, y la opacidad del fondo no baja de 30 %.

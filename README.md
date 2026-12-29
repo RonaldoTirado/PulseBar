@@ -5,7 +5,7 @@ Muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco en 
 Ejemplo con valores inventados:
 
 ```text
-CPU 23% 58°  │  GTX 1050 0% 41°  │  UHD 630 6%  │  RAM 47%  │  SSD 6% 36°
+i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°
 ```
 
 - Es una barra de una sola línea, encima de las demás ventanas. Los clics la atraviesan.

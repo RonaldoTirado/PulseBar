@@ -32,6 +32,8 @@ sequenceDiagram
 | `FreshSensors` | Descarta los valores que el controlador no renovó |
 | `SensorSelection` | Elige qué sensor representa el uso y la temperatura |
 | `GpuName` | Acorta el nombre: "NVIDIA GeForce GTX 1050" pasa a "GTX 1050" |
+| `CpuName` | Acorta el nombre: "Intel Core i5-8300H" pasa a "i5-8300H" |
+| `GpuType` | Distingue las GPU integradas, para ponerlas antes que las dedicadas |
 
 Patrón usado: adaptador (adapter), para que el núcleo no dependa de la biblioteca.
 
@@ -41,6 +43,7 @@ Patrón usado: adaptador (adapter), para que el núcleo no dependa de la bibliot
 - La temperatura de CPU y RAM queda como no disponible: la entregará el servicio lector.
 - Si un componente falla, los demás se siguen leyendo.
 - Los componentes se detectan al iniciar.
+- Una GPU de Intel es integrada si la biblioteca la clasifica así. Una de AMD, si su nombre termina en "Graphics" o es un modelo como "Radeon 610M". Las NVIDIA son siempre dedicadas.
 - Las GPU se abren aparte de la CPU y la RAM, para que una GPU bloqueada no las detenga.
 
 ## 3. Identificadores
@@ -86,6 +89,7 @@ Falta medirlo con batería y durante más tiempo, en la verificación final.
 - La lectura puede tardar un tercio de segundo, así que la barra no la hace en el hilo que dibuja la pantalla.
 - Si se reinicia el controlador de una GPU, sus valores pueden quedar no disponibles hasta reiniciar PulseBar.
 - En las Intel Arc dedicadas la biblioteca no da el identificador de Windows, así que no se sabe si están apagadas y siempre se consultan. No hay ninguna en los equipos revisados.
+- La regla para las GPU de AMD se probó solo con nombres simulados. Si se equivocara, solo cambiaría el orden.
 - El motivo de un fallo de lectura se anota en el [registro de eventos](registro-de-eventos.md).
 
 [Índice](../00-indice.md)

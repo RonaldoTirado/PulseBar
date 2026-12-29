@@ -63,7 +63,17 @@ La barra muestra cada GPU del equipo por separado, con su nombre, su uso y su te
 - **Justificación:** el usuario prefiere no perder información de ninguna GPU.
 - **Descartado, solo la dedicada:** acorta la barra, pero oculta la carga de la integrada.
 - **Descartado, la que más trabaje:** el dato cambiaría de GPU sin que el usuario lo pida.
+- **Orden:** primero la integrada, junto a la CPU de la que forma parte, y después la dedicada.
 - **Consecuencia:** la barra es más larga. La GPU integrada puede no tener temperatura propia; en ese caso se muestra solo su uso.
+
+## Procesador con su nombre
+
+La barra muestra el modelo del procesador, como "i5-8300H", en lugar de "CPU". Se acorta igual que el de las GPU.
+
+- **Justificación:** el usuario lo prefiere así, y es coherente con [mostrar cada GPU con su nombre](#todas-las-gpu-con-su-nombre).
+- **Descartado, "CPU":** no dice qué procesador es.
+- **Descartado, el nombre completo:** alarga la barra con palabras que no distinguen el modelo.
+- **Consecuencia:** la barra es un poco más larga. Si no se reconoce el nombre, se muestra "CPU".
 
 ## Adaptación al hardware y discos internos
 
@@ -117,7 +127,7 @@ Los clics atraviesan la barra. Un icono junto al reloj de Windows da acceso a mo
 - **Justificación:** se mueve pocas veces, pero está encima de las ventanas todo el día. Así no bloquea lo que tapa ni se mueve por accidente.
 - **Descartado, siempre interactiva:** bloquea los clics en la franja que ocupa.
 - **Descartado, interactiva con una tecla:** hay que recordar la combinación y puede chocar con la de otro programa.
-- **Consecuencia:** moverla o configurarla requiere pasar por el icono.
+- **Consecuencia:** moverla o configurarla requiere pasar por el icono. Al arrastrarla no puede salirse de la pantalla.
 
 ## Componentes visibles y opacidad
 

@@ -38,7 +38,7 @@ sequenceDiagram
 
 | Caso | Qué se ve |
 | --- | --- |
-| Orden | CPU, GPU, RAM y discos |
+| Orden | CPU, GPU integrada, GPU dedicada, RAM y discos |
 | Valor no disponible | Un guion |
 | Componente sin sensor de temperatura | Solo su uso |
 | GPU apagada | "en reposo" |

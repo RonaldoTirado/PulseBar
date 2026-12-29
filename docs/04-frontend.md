@@ -22,13 +22,14 @@ flowchart TD
 Ejemplo con valores inventados:
 
 ```text
-CPU 23% 58°  │  GTX 1050 0% 41°  │  UHD 630 6%  │  RAM 47%  │  SSD 6% 36°
+i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°
 ```
 
 - Fondo oscuro semitransparente y texto claro.
 - Cada número tiene su propio color según su nivel. El uso y la temperatura del mismo componente pueden estar en niveles distintos.
 - Cada número ocupa un ancho fijo, para que la barra no se mueva al cambiar los valores.
 - La opacidad del fondo va de 30 % a 100 %, con 80 % al inicio. El texto siempre es opaco.
+- La CPU y las GPU se muestran [con el nombre de su modelo](decisiones-tomadas.md#procesador-con-su-nombre).
 - Un componente sin temperatura muestra solo su uso.
 - Una GPU apagada muestra "en reposo" en lugar de sus números.
 
