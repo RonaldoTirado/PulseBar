@@ -13,9 +13,11 @@ public sealed class DiskSource : IMeasurementSource, IDisposable
         _readers = readers;
     }
 
-    public static DiskSource Open()
+    public static DiskSource Open(ISensorFailureReporter failures)
     {
-        return Open(Enumerable.Range(0, MaximumDrives).Select(WindowsDiskDevice.TryOpen).OfType<IDiskDevice>());
+        return Open(
+            Enumerable.Range(0, MaximumDrives).Select(WindowsDiskDevice.TryOpen).OfType<IDiskDevice>(),
+            failures);
     }
 
     public IReadOnlyList<ComponentMeasurement> Read()
@@ -31,12 +33,13 @@ public sealed class DiskSource : IMeasurementSource, IDisposable
         }
     }
 
-    internal static DiskSource Open(IEnumerable<IDiskDevice> devices)
+    internal static DiskSource Open(IEnumerable<IDiskDevice> devices, ISensorFailureReporter failures)
     {
         var disks = devices.Select(DetectInternal).OfType<DetectedDisk>().ToList();
         var components = DiskIdentity.Create(disks);
 
-        return new DiskSource([.. disks.Zip(components, (disk, component) => new DiskReader(component, disk.Device))]);
+        return new DiskSource(
+            [.. disks.Zip(components, (disk, component) => new DiskReader(component, disk.Device, failures))]);
     }
 
     private static DetectedDisk? DetectInternal(IDiskDevice device)

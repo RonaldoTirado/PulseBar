@@ -5,11 +5,13 @@ namespace Pulsebar.Sensors.Tests.Disks;
 
 public class DiskSourceTests
 {
+    private readonly FakeFailureReporter _failures = new();
+
     [Fact]
     public void ActivityIsTheBusyTimeSinceThePreviousRead()
     {
         var disk = new FakeDisk();
-        using var source = DiskSource.Open([disk]);
+        using var source = DiskSource.Open([disk], _failures);
 
         disk.Advance(elapsedTicks: 1000, idleTicks: 750);
         Assert.Equal(25, Assert.Single(source.Read()).Usage.Value);
@@ -21,7 +23,7 @@ public class DiskSourceTests
     [Fact]
     public void ActivityIsUnavailableUntilTimePasses()
     {
-        using var source = DiskSource.Open([new FakeDisk()]);
+        using var source = DiskSource.Open([new FakeDisk()], _failures);
 
         Assert.Equal(Reading.Unavailable, Assert.Single(source.Read()).Usage);
     }
@@ -30,12 +32,13 @@ public class DiskSourceTests
     public void AFailingDiskIsUnavailableAndRecovers()
     {
         var disk = new FakeDisk();
-        using var source = DiskSource.Open([disk]);
+        using var source = DiskSource.Open([disk], _failures);
         source.Read();
 
         disk.IsFailing = true;
         var failed = Assert.Single(source.Read());
         Assert.Equal(Reading.Unavailable, failed.Usage);
+        Assert.Equal((ComponentKind.Disk, null), Assert.Single(_failures.FailedReads));
         Assert.Equal(Reading.Unavailable, failed.Temperature);
 
         disk.IsFailing = false;
@@ -49,7 +52,7 @@ public class DiskSourceTests
     [Fact]
     public void ADiskWithoutTemperatureSensorDoesNotSupportIt()
     {
-        using var source = DiskSource.Open([new FakeDisk { Temperature = null }]);
+        using var source = DiskSource.Open([new FakeDisk { Temperature = null }], _failures);
 
         Assert.Equal(Reading.Unsupported, Assert.Single(source.Read()).Temperature);
     }
@@ -58,7 +61,7 @@ public class DiskSourceTests
     public void ATemperatureThatFailsAtStartupAppearsWhenTheDiskReportsIt()
     {
         var disk = new FakeDisk { Temperature = null };
-        using var source = DiskSource.Open([disk]);
+        using var source = DiskSource.Open([disk], _failures);
         source.Read();
 
         disk.Temperature = 40;
@@ -75,7 +78,7 @@ public class DiskSourceTests
         var unreadable = new FakeDisk { Descriptor = null };
         var nvme = new FakeDisk();
 
-        using var source = DiskSource.Open([usb, unreadable, nvme]);
+        using var source = DiskSource.Open([usb, unreadable, nvme], _failures);
 
         Assert.Single(source.Read());
         Assert.True(usb.IsDisposed);
@@ -88,7 +91,7 @@ public class DiskSourceTests
     {
         var disk = new FakeDisk();
 
-        DiskSource.Open([disk]).Dispose();
+        DiskSource.Open([disk], _failures).Dispose();
 
         Assert.True(disk.IsDisposed);
     }

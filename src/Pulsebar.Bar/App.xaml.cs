@@ -1,0 +1,112 @@
+using System.Windows;
+using System.Windows.Threading;
+using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Settings;
+using Pulsebar.Events;
+using Pulsebar.Storage;
+
+namespace Pulsebar.Bar;
+
+internal sealed partial class App : Application, IDisposable
+{
+    private const string SingleInstanceName = @"Local\pulsebar";
+
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(3);
+
+    private readonly EventReporter _events = new(new WindowsEventWriter(), TimeProvider.System);
+    private readonly CancellationTokenSource _stopping = new();
+    private readonly Mutex _singleInstance = new(initiallyOwned: false, SingleInstanceName);
+    private BarSettings _settings = BarSettings.Default;
+    private BarWindow? _window;
+    private Task _measuring = Task.CompletedTask;
+
+    public void Dispose()
+    {
+        _stopping.Dispose();
+        _singleInstance.Dispose();
+    }
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        DispatcherUnhandledException += OnUnhandledException;
+
+        if (!IsOnlyInstance())
+        {
+            Shutdown();
+            return;
+        }
+
+        _settings = LoadSettings();
+        _window = new BarWindow(_settings.OpacityPercent);
+
+        var sources = MeasurementSources.Create(_events);
+        var loop = new MeasurementLoop(
+            sources,
+            PublishFromBackground,
+            _events,
+            MeasurementLoop.DefaultInterval);
+        _measuring = Task.Run(() => MeasureAsync(sources, loop));
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        try
+        {
+            _stopping.Cancel();
+            _measuring.Wait(StopTimeout);
+        }
+        catch (AggregateException exception)
+        {
+            _events.ReportBarFailure(exception.InnerException ?? exception);
+        }
+
+        _events.Flush();
+        Dispose();
+        base.OnExit(e);
+    }
+
+    private async Task MeasureAsync(MeasurementSources sources, MeasurementLoop loop)
+    {
+        using (sources)
+        {
+            await loop.RunAsync(_stopping.Token).ConfigureAwait(false);
+        }
+    }
+
+    private bool IsOnlyInstance()
+    {
+        try
+        {
+            return _singleInstance.WaitOne(TimeSpan.Zero);
+        }
+        catch (AbandonedMutexException)
+        {
+            return true;
+        }
+    }
+
+    private BarSettings LoadSettings()
+    {
+        var loaded = JsonSettingsStore.ForCurrentUser().Load();
+
+        if (loaded.Status is not (SettingsLoadStatus.Loaded or SettingsLoadStatus.Missing))
+        {
+            _events.ReportInvalidSettings(loaded.Status);
+        }
+
+        return loaded.Settings;
+    }
+
+    private void PublishFromBackground(IReadOnlyList<ComponentMeasurement> measurements)
+    {
+        Dispatcher.BeginInvoke(() => _window?.Update(BarContent.Create(measurements, _settings)));
+    }
+
+    private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        _events.ReportBarFailure(e.Exception);
+        e.Handled = true;
+        Shutdown(exitCode: 1);
+    }
+}

@@ -1,0 +1,160 @@
+using System.Runtime.ExceptionServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Pulsebar.Core.Levels;
+
+namespace Pulsebar.Bar.Tests;
+
+public class BarWindowTests
+{
+    private static readonly BarSegment[] Segments =
+    [
+        new("CPU", new BarValue("7%", Level.Normal), new BarValue("85°", Level.High), false),
+        new("GTX 1050", null, null, true),
+        new("UHD 630", new BarValue("99%", Level.Critical), null, false),
+    ];
+
+    private static readonly int[] ComponentCounts = [3, 1, 3, 2];
+
+    [Fact]
+    public void OnlyTheTextsOfEachStateAreVisible()
+    {
+        var texts = RunWithWindow(window => FindVisibleTexts(window).Select(text => text.Text).ToList());
+
+        Assert.Equal(["CPU", "7%", "85°", "GTX 1050", "en reposo", "UHD 630", "99%"], texts);
+    }
+
+    [Fact]
+    public void EachLevelHasItsOwnColor()
+    {
+        var colors = RunWithWindow(window => FindVisibleTexts(window)
+            .ToDictionary(text => text.Text, text => ((SolidColorBrush)text.Foreground).Color));
+
+        Assert.Equal(3, new[] { colors["7%"], colors["85°"], colors["99%"] }.Distinct().Count());
+    }
+
+    [Fact]
+    public void TheWidthDoesNotDependOnTheNumbers()
+    {
+        var (narrow, wide) = RunWithWindow(window => (
+            Measure(window, new BarValue("1%", Level.Normal), new BarValue("–", Level.Normal)),
+            Measure(window, new BarValue("100%", Level.Critical), new BarValue("105°", Level.Critical))));
+
+        Assert.Equal(narrow, wide);
+    }
+
+    [Fact]
+    public void TheBarIsAsTallAsItsContent()
+    {
+        var (window, content) = RunWithWindow(window =>
+            (window.ActualHeight, ((UIElement)window.Content).DesiredSize.Height));
+
+        Assert.Equal(content, window, tolerance: 1);
+    }
+
+    [Fact]
+    public void NewValuesNeverResizeTheBar()
+    {
+        var resizes = RunWithWindow(window =>
+        {
+            var count = 0;
+            FinishPendingWork(window);
+            window.SizeChanged += (_, _) => count++;
+
+            for (var usage = 0; usage <= 100; usage += 10)
+            {
+                window.Update([Segments[0] with { Usage = new BarValue($"{usage}%", Level.High) }, .. Segments[1..]]);
+                FinishPendingWork(window);
+            }
+
+            return count;
+        });
+
+        Assert.Equal(0, resizes);
+    }
+
+    [Fact]
+    public void TheWholeBarStaysInsideTheScreenWhenItsComponentsChange()
+    {
+        var edges = RunWithWindow(window =>
+        {
+            var measured = new List<double>();
+
+            foreach (var count in ComponentCounts)
+            {
+                window.Update(Segments[..count]);
+                FinishPendingWork(window);
+                measured.Add(window.Left + window.ActualWidth);
+            }
+
+            return measured;
+        });
+
+        Assert.All(edges, edge => Assert.Equal(edges[0], edge, tolerance: 1.5));
+        Assert.All(edges, edge => Assert.InRange(edge, 0, SystemParameters.WorkArea.Right));
+    }
+
+    private static void FinishPendingWork(BarWindow window)
+    {
+        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    }
+
+    private static double Measure(BarWindow window, BarValue usage, BarValue temperature)
+    {
+        window.Update([new BarSegment("CPU", usage, temperature, false)]);
+        window.UpdateLayout();
+
+        return window.ActualWidth;
+    }
+
+    private static T RunWithWindow<T>(Func<BarWindow, T> action)
+    {
+        T result = default!;
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var window = new BarWindow(opacityPercent: 80);
+                window.Update(Segments);
+                window.UpdateLayout();
+                result = action(window);
+                window.Close();
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Throw(failure);
+        }
+
+        return result;
+    }
+
+    private static IEnumerable<TextBlock> FindVisibleTexts(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+
+            if (child is TextBlock { IsVisible: true } text)
+            {
+                yield return text;
+            }
+
+            foreach (var nested in FindVisibleTexts(child))
+            {
+                yield return nested;
+            }
+        }
+    }
+}

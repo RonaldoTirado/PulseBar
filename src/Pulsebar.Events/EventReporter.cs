@@ -1,5 +1,6 @@
 using Pulsebar.Channel;
 using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Events;
 
@@ -21,7 +22,7 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
 
     public void ReportServiceStopped()
     {
-        _failures.Flush();
+        Flush();
         _writer.Write(new EventEntry(101, EventSeverity.Information, "The sensor service stopped."));
     }
 
@@ -53,7 +54,7 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
         _failures.Write(new EventEntry(
             201,
             EventSeverity.Warning,
-            $"The {kind} temperature could not be read. Cause: {reason}."));
+            $"The {kind} sensors could not be read. Cause: {reason}."));
     }
 
     public void ReportRejectedRequest(RejectionReason reason)
@@ -78,6 +79,27 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
             302,
             EventSeverity.Error,
             "The channel does not belong to the sensor service, so it was not used."));
+    }
+
+    public void ReportBarFailure(Exception cause)
+    {
+        _failures.Write(new EventEntry(
+            400,
+            EventSeverity.Error,
+            $"The bar found an unexpected failure. Cause: {Describe(cause)}."));
+    }
+
+    public void ReportInvalidSettings(SettingsLoadStatus status)
+    {
+        _failures.Write(new EventEntry(
+            401,
+            EventSeverity.Warning,
+            $"The settings file has a problem and default values were used. Status: {status}."));
+    }
+
+    public void Flush()
+    {
+        _failures.Flush();
     }
 
     private static string Describe(Exception cause)

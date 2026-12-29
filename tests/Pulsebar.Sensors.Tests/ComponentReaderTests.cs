@@ -13,12 +13,14 @@ public class ComponentReaderTests
         new(SensorType.Temperature, "GPU Core", 55),
     ];
 
+    private readonly FakeFailureReporter _failures = new();
+
     [Fact]
     public void AnAsleepGpuIsNeverQueried()
     {
         var gpu = new FakeHardware(ComponentKind.Gpu, GpuSensors) { DeviceId = GpuDevice };
 
-        var measurement = new ComponentReader(new FakeDevicePower(GpuDevice)).Read(gpu);
+        var measurement = new ComponentReader(new FakeDevicePower(GpuDevice), _failures).Read(gpu);
 
         Assert.True(measurement.IsAsleep);
         Assert.Equal(0, gpu.RefreshCount);
@@ -29,7 +31,7 @@ public class ComponentReaderTests
     {
         var gpu = new FakeHardware(ComponentKind.Gpu, GpuSensors) { DeviceId = GpuDevice };
         var power = new FakeDevicePower(GpuDevice);
-        var reader = new ComponentReader(power);
+        var reader = new ComponentReader(power, _failures);
 
         Assert.True(reader.Read(gpu).IsAsleep);
         power.AsleepDevices.Clear();
@@ -45,7 +47,7 @@ public class ComponentReaderTests
     {
         var gpu = new FakeHardware(ComponentKind.Gpu, GpuSensors);
 
-        Assert.Equal(30, new ComponentReader(new FakeDevicePower()).Read(gpu).Usage.Value);
+        Assert.Equal(30, new ComponentReader(new FakeDevicePower(), _failures).Read(gpu).Usage.Value);
     }
 
     [Theory]
@@ -58,7 +60,7 @@ public class ComponentReaderTests
             new SensorSample(SensorType.Load, loadName, 41),
             new SensorSample(SensorType.Temperature, "CPU Package", 50));
 
-        var measurement = new ComponentReader(new FakeDevicePower()).Read(hardware);
+        var measurement = new ComponentReader(new FakeDevicePower(), _failures).Read(hardware);
 
         Assert.Equal(41, measurement.Usage.Value);
         Assert.Equal(Reading.Unavailable, measurement.Temperature);
@@ -69,9 +71,10 @@ public class ComponentReaderTests
     {
         var gpu = new FakeHardware(ComponentKind.Gpu) { Failure = new InvalidOperationException() };
 
-        var measurement = new ComponentReader(new FakeDevicePower()).Read(gpu);
+        var measurement = new ComponentReader(new FakeDevicePower(), _failures).Read(gpu);
 
         Assert.Equal(gpu.Component, measurement.Component);
+        Assert.Equal((ComponentKind.Gpu, gpu.Failure), Assert.Single(_failures.FailedReads));
         Assert.Equal(Reading.Unavailable, measurement.Usage);
         Assert.Equal(Reading.Unavailable, measurement.Temperature);
     }

@@ -81,6 +81,7 @@ public class EventReporterTests
         _reporter.ReportServiceStartFailed(exception);
         _reporter.ReportFailedClose(exception);
         _reporter.ReportFailedChannel(exception);
+        _reporter.ReportBarFailure(exception);
         _reporter.ReportFailedRead(ComponentKind.Cpu, exception);
 
         Assert.All(_writer.Entries, entry =>

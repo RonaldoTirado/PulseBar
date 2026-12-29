@@ -6,13 +6,15 @@ internal sealed class DiskReader : IDisposable
 {
     private readonly Component _component;
     private readonly IDiskDevice _device;
+    private readonly ISensorFailureReporter _failures;
     private bool _hasReportedTemperature;
     private DiskActivitySample? _previousActivity;
 
-    public DiskReader(Component component, IDiskDevice device)
+    public DiskReader(Component component, IDiskDevice device, ISensorFailureReporter failures)
     {
         _component = component;
         _device = device;
+        _failures = failures;
         _previousActivity = device.ReadActivity();
     }
 
@@ -29,6 +31,12 @@ internal sealed class DiskReader : IDisposable
     private Reading ReadActivity()
     {
         var current = _device.ReadActivity();
+
+        if (current is null)
+        {
+            _failures.ReportFailedRead(ComponentKind.Disk, cause: null);
+        }
+
         var percent = _previousActivity is DiskActivitySample previous
             ? current?.GetActivityPercentSince(previous)
             : null;

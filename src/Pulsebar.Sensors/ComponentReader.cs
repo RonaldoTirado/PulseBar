@@ -2,7 +2,7 @@ using Pulsebar.Core.Measurements;
 
 namespace Pulsebar.Sensors;
 
-internal sealed class ComponentReader(IDevicePower devicePower)
+internal sealed class ComponentReader(IDevicePower devicePower, ISensorFailureReporter failures)
 {
     public ComponentMeasurement Read(IMonitoredHardware hardware)
     {
@@ -12,8 +12,9 @@ internal sealed class ComponentReader(IDevicePower devicePower)
                 ? ComponentMeasurement.Asleep(hardware.Component)
                 : Measure(hardware);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
+            failures.ReportFailedRead(hardware.Component.Kind, exception);
             return ComponentMeasurement.Active(hardware.Component, Reading.Unavailable, Reading.Unavailable);
         }
     }

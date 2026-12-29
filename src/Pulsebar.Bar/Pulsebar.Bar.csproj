@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Pulsebar.Channel\Pulsebar.Channel.csproj" />
+    <ProjectReference Include="..\Pulsebar.Core\Pulsebar.Core.csproj" />
+    <ProjectReference Include="..\Pulsebar.Events\Pulsebar.Events.csproj" />
+    <ProjectReference Include="..\Pulsebar.Sensors\Pulsebar.Sensors.csproj" />
+    <ProjectReference Include="..\Pulsebar.Storage\Pulsebar.Storage.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pulsebar.Bar.Tests" />
+  </ItemGroup>
+</Project>
