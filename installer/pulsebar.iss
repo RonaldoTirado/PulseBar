@@ -1,4 +1,5 @@
-﻿#define AppName "pulsebar"
+﻿#define AppName "PulseBar"
+#define FolderName "pulsebar"
 #define AppId "{{80CCDA1B-3C88-499C-9578-5FEFA80B9FD6}"
 #define ServiceName "pulsebar-sensors"
 #define ServiceKey "SYSTEM\CurrentControlSet\Services\" + ServiceName
@@ -12,7 +13,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppName}
 VersionInfoVersion={#AppVersion}
-DefaultDirName={autopf}\{#AppName}
+DefaultDirName={autopf}\{#FolderName}
 UsePreviousAppDir=no
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -110,7 +111,7 @@ begin
   if IsUpdate and StrToVersion(Text, Installed) and StrToVersion('{#AppVersion}', Current)
     and (ComparePackedVersion(Installed, Current) > 0) then
   begin
-    SuppressibleMsgBox('Ya está instalada la versión ' + Text + ' de pulsebar, que es más nueva que la {#AppVersion}. No se cambió nada.',
+    SuppressibleMsgBox('Ya está instalada la versión ' + Text + ' de PulseBar, que es más nueva que la {#AppVersion}. No se cambió nada.',
       mbError, MB_OK, IDOK);
     Result := False;
   end;
@@ -293,9 +294,9 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
 
-  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\{#AppName}')) <> 0 then
+  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\{#FolderName}')) <> 0 then
   begin
-    Result := 'pulsebar solo se puede instalar en Archivos de programa.';
+    Result := 'PulseBar solo se puede instalar en Archivos de programa.';
     Exit;
   end;
 
@@ -303,11 +304,11 @@ begin
   CloseBar;
 
   if not StopService then
-    Result := 'No se pudo detener el servicio de pulsebar. Reinicia el equipo y vuelve a intentarlo.'
+    Result := 'No se pudo detener el servicio de PulseBar. Reinicia el equipo y vuelve a intentarlo.'
   else if not IsPawnIoCurrent and not InstallPawnIo then
     Result := 'No se pudo instalar PawnIO, que hace falta para leer la temperatura de la CPU.'
   else if not SetAsideInstalledVersion then
-    Result := 'Otro programa está usando los archivos de pulsebar. Ciérralo y vuelve a intentarlo.';
+    Result := 'Otro programa está usando los archivos de PulseBar. Ciérralo y vuelve a intentarlo.';
 
   if Result <> '' then
     RestorePreviousVersion;
@@ -317,7 +318,7 @@ function RegisterService: Boolean;
 var
   Command: String;
 begin
-  Command := 'binPath= "\"' + ExpandConstant('{#ServiceExe}') + '\"" start= disabled obj= LocalSystem DisplayName= "pulsebar: lector de sensores"';
+  Command := 'binPath= "\"' + ExpandConstant('{#ServiceExe}') + '\"" start= disabled obj= LocalSystem DisplayName= "PulseBar: lector de sensores"';
 
   if RegKeyExists(HKLM, ServiceKey) then
     Command := 'config {#ServiceName} ' + Command
@@ -325,7 +326,7 @@ begin
     Command := 'create {#ServiceName} ' + Command;
 
   Result := (RunHidden('sc.exe', Command) = 0)
-    and (RunHidden('sc.exe', 'description {#ServiceName} "Lee la temperatura de la CPU y de la RAM para pulsebar."') = 0)
+    and (RunHidden('sc.exe', 'description {#ServiceName} "Lee la temperatura de la CPU y de la RAM para PulseBar."') = 0)
     and (RunHidden('sc.exe', 'privs {#ServiceName} SeChangeNotifyPrivilege') = 0)
     and (RunHidden('sc.exe', 'failure {#ServiceName} reset= 86400 actions= restart/5000/restart/30000/restart/60000') = 0)
     and (RunHidden('sc.exe', 'failureflag {#ServiceName} 1') = 0)
@@ -361,7 +362,7 @@ begin
     HasServiceFailure := not RegisterService;
 
     if HasServiceFailure then
-      SuppressibleMsgBox('No se pudo iniciar el servicio que lee las temperaturas. pulsebar funcionará sin las de CPU y RAM. Reinicia el equipo o repite la instalación.',
+      SuppressibleMsgBox('No se pudo iniciar el servicio que lee las temperaturas. PulseBar funcionará sin las de CPU y RAM. Reinicia el equipo o repite la instalación.',
         mbError, MB_OK, IDOK);
 
     if IsUpdate then
@@ -466,7 +467,7 @@ begin
     if not StopService or (RegKeyExists(HKLM, ServiceKey) and (RunHidden('sc.exe', 'delete {#ServiceName}') <> 0)) then
     begin
       ResumeService;
-      SuppressibleMsgBox('No se pudo quitar el servicio de pulsebar. Reinicia el equipo y vuelve a desinstalarlo. Mientras tanto, puedes abrir la barra desde el menú Inicio.', mbError, MB_OK, IDOK);
+      SuppressibleMsgBox('No se pudo quitar el servicio de PulseBar. Reinicia el equipo y vuelve a desinstalarlo. Mientras tanto, puedes abrir la barra desde el menú Inicio.', mbError, MB_OK, IDOK);
       Abort;
     end;
 
@@ -474,7 +475,7 @@ begin
   end
   else if CurUninstallStep = usPostUninstall then
   begin
-    if SuppressibleMsgBox('¿Quitar también la configuración de pulsebar?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
+    if SuppressibleMsgBox('¿Quitar también la configuración de PulseBar?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
       RemoveSettings;
 
     if RegKeyExists(HKLM, UninstallKey + 'PawnIO')

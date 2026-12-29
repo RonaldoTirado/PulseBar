@@ -19,7 +19,7 @@ internal sealed partial class TrayIcon : IDisposable
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
 
     private static readonly string Tooltip =
-        $"pulsebar {typeof(TrayIcon).Assembly.GetName().Version!.ToString(fieldCount: 3)}";
+        $"PulseBar {typeof(TrayIcon).Assembly.GetName().Version!.ToString(fieldCount: 3)}";
 
     private readonly HwndSource _window;
     private readonly nint _icon;

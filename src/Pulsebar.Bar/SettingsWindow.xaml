@@ -3,7 +3,7 @@
     x:ClassModifier="internal"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Configuración de pulsebar"
+    Title="Configuración de PulseBar"
     Width="440"
     Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
     FontFamily="Segoe UI"
@@ -117,7 +117,7 @@
                     Value="{Binding OpacityPercent, Delay=150}" />
             </DockPanel>
             <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Inicio" />
-            <CheckBox Content="Abrir pulsebar al iniciar sesión" IsChecked="{Binding StartsWithWindows}" />
+            <CheckBox Content="Abrir PulseBar al iniciar sesión" IsChecked="{Binding StartsWithWindows}" />
             <TextBlock
                 Margin="0,3,0,0"
                 Style="{StaticResource MessageStyle}"
@@ -126,7 +126,7 @@
             <TextBlock
                 Margin="0,14,0,0"
                 Style="{StaticResource MessageStyle}"
-                Text="No se pudo guardar. Los cambios valen hasta cerrar pulsebar."
+                Text="No se pudo guardar. Los cambios valen hasta cerrar PulseBar."
                 Visibility="{Binding HasUnsavedChanges, Converter={StaticResource VisibleWhenTrue}}" />
         </StackPanel>
     </ScrollViewer>

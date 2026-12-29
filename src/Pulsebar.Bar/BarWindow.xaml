@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:levels="clr-namespace:Pulsebar.Core.Levels;assembly=Pulsebar.Core"
-    Title="pulsebar"
+    Title="PulseBar"
     AllowsTransparency="True"
     Background="Transparent"
     FontFamily="Segoe UI"
