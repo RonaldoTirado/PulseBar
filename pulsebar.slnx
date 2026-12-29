@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/installer/">
+    <Project Path="installer/Pulsebar.Installer.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Pulsebar.Bar/Pulsebar.Bar.csproj" />
     <Project Path="src/Pulsebar.Channel/Pulsebar.Channel.csproj" />

@@ -12,6 +12,7 @@ internal sealed partial class TrayIcon : IDisposable
     private const int IconId = 1;
     private const nint ApplicationIconResource = 32512;
     private const int CallbackMessage = 0x8001;
+    private const int CloseMessage = 0x10;
     private const int ContextMenuEvent = 0x7B;
     private const int SelectEvent = 0x400;
     private const int KeyboardSelectEvent = 0x401;
@@ -79,6 +80,11 @@ internal sealed partial class TrayIcon : IDisposable
         if (message == _taskbarCreatedMessage)
         {
             Add();
+        }
+        else if (message == CloseMessage)
+        {
+            handled = true;
+            _execute(BarCommand.Exit);
         }
         else if (message == CallbackMessage && IsMenuRequest((int)(lParam & 0xFFFF)))
         {

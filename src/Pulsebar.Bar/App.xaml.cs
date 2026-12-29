@@ -9,6 +9,7 @@ namespace Pulsebar.Bar;
 
 internal sealed partial class App : Application, IBarShell, IDisposable
 {
+    private const string StartWithWindowsArgument = "--start-with-windows";
     private const string SingleInstanceName = @"Local\pulsebar";
 
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(3);
@@ -50,6 +51,13 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     {
         base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandledException;
+
+        if (e.Args.Contains(StartWithWindowsArgument, StringComparer.Ordinal))
+        {
+            WindowsStartup.ForCurrentUser(_events).TrySet(isEnabled: true);
+            Shutdown();
+            return;
+        }
 
         if (!IsOnlyInstance())
         {
