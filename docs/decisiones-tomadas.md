@@ -399,4 +399,13 @@ El servicio usa `System.ServiceProcess.ServiceController` y el registro, `System
 - **Descartado, Microsoft.Extensions.Hosting:** agrega configuración, inyección de dependencias y otros paquetes que el servicio no necesita.
 - **Consecuencia:** se actualizan junto con .NET.
 
+## Comprobar al servicio por el dueño del canal
+
+Antes de pedir nada, la barra comprueba que el dueño del canal sea la cuenta del sistema. Si no lo es, no lo usa.
+
+- **Justificación:** Windows no permite que un programa con permisos normales cree un canal a nombre de esa cuenta. Es una sola comprobación y no exige secretos.
+- **Descartado, comparar el número de proceso con el del servicio:** exige más llamadas a Windows y el número puede cambiar entre una consulta y otra.
+- **Descartado, una clave compartida:** habría que guardarla donde la barra pueda leerla, y otro programa del usuario también podría.
+- **Consecuencia:** se confía en cualquier programa que ya corra con la cuenta del sistema. Quien llegue ahí ya controla el equipo.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

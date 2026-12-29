@@ -2,7 +2,7 @@
 
 # Registro de eventos
 
-Anota en el registro de eventos de Windows (Event Log) lo que ocurre con el servicio lector. El motivo está en [registro de eventos de Windows](../decisiones-tomadas.md#registro-de-eventos-de-windows).
+Anota en el registro de eventos de Windows (Event Log) lo que ocurre con el servicio lector y su [canal](canal-seguro.md). El motivo está en [registro de eventos de Windows](../decisiones-tomadas.md#registro-de-eventos-de-windows).
 
 ## 1. Qué se construyó
 
@@ -10,7 +10,7 @@ Anota en el registro de eventos de Windows (Event Log) lo que ocurre con el serv
 flowchart TD
     S["Servicio lector"] --> R["EventReporter<br/>decide qué se anota"]
     R -->|"inicio y parada"| W["WindowsEventWriter"]
-    R -->|"fallos de lectura"| F["RepetitionFilter<br/>resume los repetidos"]
+    R -->|"fallos y rechazos"| F["RepetitionFilter<br/>resume los repetidos"]
     F --> W
     W --> V["Registro de Windows<br/>Aplicación, origen pulsebar"]
 ```
@@ -25,6 +25,9 @@ flowchart TD
 | 103 | Advertencia | No se pudieron cerrar los sensores |
 | 200 | Advertencia | PawnIO no está instalado |
 | 201 | Advertencia | No se pudo leer una temperatura |
+| 300 | Advertencia | Se rechazó una petición: no válida, lenta o por la red |
+| 301 | Advertencia | Falló el canal |
+| 302 | Error | El canal no es del servicio real. Lo anota la barra |
 
 ## 3. Reglas
 
@@ -46,7 +49,6 @@ Para verlo: Visor de eventos, Registros de Windows, Aplicación, origen `pulseba
 
 ## 6. Qué falta
 
-- Las peticiones rechazadas se anotan al construir el canal.
 - Los errores de la barra se anotan al construir la barra.
 - El instalador debe dar de alta el origen `pulsebar`.
 

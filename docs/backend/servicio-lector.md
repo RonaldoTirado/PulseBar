@@ -4,7 +4,7 @@
 
 Lee la temperatura de la CPU y la de la RAM, si tiene sensor. Corre como servicio de Windows, con la cuenta del sistema y sin los privilegios que no necesita. El motivo está en [servicio de Windows para el lector](../decisiones-tomadas.md#servicio-de-windows-para-el-lector).
 
-Todavía no entrega las temperaturas a nadie: el canal con la barra se construye en la fase siguiente.
+Entrega las temperaturas por el [canal seguro](canal-seguro.md).
 
 ## 1. Qué se construyó
 
@@ -19,13 +19,16 @@ sequenceDiagram
     S->>P: Retira los privilegios
     P->>P: Comprueba que solo quede el necesario
     alt Privilegios retirados
+        S->>S: Reserva el nombre del canal
         S->>T: Abre los sensores
+        S->>S: Empieza a atender peticiones
         S->>E: Anota el inicio
     else Quedó alguno o falló algo
         S->>E: Anota el fallo
         S-->>W: No arranca
     end
     W->>S: Detiene el servicio
+    S->>S: Deja de atender
     S->>T: Cierra los sensores
     S->>E: Anota la parada
 ```
@@ -37,6 +40,7 @@ sequenceDiagram
 | `TemperatureReader` | Lee cada componente, aísla sus fallos y los informa |
 | `SensorSelection` | Elige el sensor correcto |
 | `WindowsSensorService` | Conecta con Windows |
+| `SensorSession` | Une los sensores y el canal |
 | `SensorHost` | Decide el orden de inicio y parada |
 | `ProcessPrivileges` | Retira los privilegios y comprueba el resultado |
 
@@ -81,7 +85,7 @@ En el portátil se instaló de forma temporal en `Program Files`, junto con un s
 ## 5. Controles de seguridad
 
 - Los privilegios se retiran antes de abrir los sensores y no se pueden recuperar.
-- El servicio no recibe órdenes, no lee la configuración y no usa la red.
+- El servicio solo acepta una petición, sin parámetros. No lee la configuración y no usa la red.
 - Las funciones de Windows se cargan solo desde la carpeta del sistema.
 - Solo se abre la lectura de CPU y RAM.
 
@@ -89,7 +93,7 @@ En el portátil se instaló de forma temporal en `Program Files`, junto con un s
 
 - Registrar el servicio con el único privilegio `SeChangeNotifyPrivilege`, para que Windows lo aplique antes de ejecutar el programa. Se probó y funciona.
 - Configurar el reinicio automático, también cuando el servicio termina con error.
-- Fijar la variable `DOTNET_EnableDiagnostics=0` solo para el servicio. .NET abre por defecto un canal de diagnóstico en cada proceso, y un programa con permisos altos no debe tenerlo. Se comprobó con un programa de prueba que la variable lo cierra y que no se puede hacer desde el archivo de configuración de .NET.
+- Fijar la variable `DOTNET_EnableDiagnostics=0` solo para el servicio. .NET abre por defecto un canal de diagnóstico en cada proceso, y un programa con permisos altos no debe tenerlo. Se comprobó en el servicio que la variable lo cierra. No se puede hacer desde el archivo de configuración de .NET.
 
 ## 7. Riesgos que quedan
 

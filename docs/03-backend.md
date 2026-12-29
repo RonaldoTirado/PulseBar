@@ -68,6 +68,7 @@ sequenceDiagram
 - **Acceso:** solo el usuario con la sesión abierta en el equipo, nunca desde la red. Lo demás se deniega por defecto.
 - **Petición única:** pedir las temperaturas, sin parámetros.
 - **Límites:** tamaño máximo de mensaje, tiempo de espera y número de conexiones.
+- **Servicio real:** la barra comprueba que el canal [pertenezca a la cuenta del sistema](decisiones-tomadas.md#comprobar-al-servicio-por-el-dueño-del-canal).
 - El motivo está en [canal con nombre](decisiones-tomadas.md#canal-con-nombre-de-windows).
 
 ## 5. Quién lee cada medición
