@@ -1,3 +1,5 @@
+using Pulsebar.Core.Settings;
+
 namespace Pulsebar.Bar.Tests;
 
 internal sealed class FakeBar : IBarView, IMeasuring
@@ -5,6 +7,10 @@ internal sealed class FakeBar : IBarView, IMeasuring
     public IReadOnlyList<BarSegment>? Shown { get; private set; }
 
     public bool IsMovable { get; private set; }
+
+    public ChosenPlace? Dropped { get; set; }
+
+    public BarPlacement? Placement { get; private set; }
 
     public bool IsPaused { get; private set; }
 
@@ -18,9 +24,21 @@ internal sealed class FakeBar : IBarView, IMeasuring
         Shown = null;
     }
 
-    public void SetMovable(bool isMovable)
+    public void StartMoving()
     {
-        IsMovable = isMovable;
+        IsMovable = true;
+    }
+
+    public ChosenPlace? StopMoving()
+    {
+        IsMovable = false;
+
+        return Dropped;
+    }
+
+    public void PlaceAt(BarPlacement placement)
+    {
+        Placement = placement;
     }
 
     public void Pause()

@@ -18,11 +18,13 @@ public sealed class BarSettings
     private BarSettings(
         ImmutableDictionary<Metric, Thresholds> thresholds,
         int opacityPercent,
-        ComponentVisibility visibility)
+        ComponentVisibility visibility,
+        BarPlacement placement)
     {
         _thresholds = thresholds;
         OpacityPercent = opacityPercent;
         Visibility = visibility;
+        Placement = placement;
     }
 
     public static BarSettings Default { get; } = new(
@@ -35,11 +37,14 @@ public sealed class BarSettings
             [Metric.DiskTemperature] = new(high: 70, critical: 80),
         }.ToImmutableDictionary(),
         DefaultOpacityPercent,
-        ComponentVisibility.AllVisible);
+        ComponentVisibility.AllVisible,
+        BarPlacement.Initial);
 
     public int OpacityPercent { get; }
 
     public ComponentVisibility Visibility { get; }
+
+    public BarPlacement Placement { get; }
 
     public Thresholds GetThresholds(Metric metric)
     {
@@ -57,7 +62,11 @@ public sealed class BarSettings
             && critical <= ValueRange.For(metric).Maximum;
 
         updated = isValid
-            ? new BarSettings(_thresholds.SetItem(metric, new Thresholds(high, critical)), OpacityPercent, Visibility)
+            ? new BarSettings(
+                _thresholds.SetItem(metric, new Thresholds(high, critical)),
+                OpacityPercent,
+                Visibility,
+                Placement)
             : null;
 
         return isValid;
@@ -67,13 +76,18 @@ public sealed class BarSettings
     {
         var isValid = percent is >= MinimumOpacityPercent and <= MaximumOpacityPercent;
 
-        updated = isValid ? new BarSettings(_thresholds, percent, Visibility) : null;
+        updated = isValid ? new BarSettings(_thresholds, percent, Visibility, Placement) : null;
 
         return isValid;
     }
 
     public BarSettings WithVisibility(ComponentVisibility visibility)
     {
-        return new BarSettings(_thresholds, OpacityPercent, visibility);
+        return new BarSettings(_thresholds, OpacityPercent, visibility, Placement);
+    }
+
+    public BarSettings WithPlacement(BarPlacement placement)
+    {
+        return new BarSettings(_thresholds, OpacityPercent, Visibility, placement);
     }
 }

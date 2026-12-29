@@ -1,5 +1,7 @@
+using System.IO;
 using Pulsebar.Core.Measurements;
 using Pulsebar.Core.Settings;
+using Pulsebar.Events;
 
 namespace Pulsebar.Bar.Tests;
 
@@ -18,12 +20,14 @@ public class BarControllerTests
     ];
 
     private readonly FakeBar _bar = new();
+    private readonly FakeSettingsStore _store = new();
+    private readonly FakeEventWriter _writer = new();
     private readonly BarController _controller;
     private bool _hasExited;
 
     public BarControllerTests()
     {
-        _controller = new BarController(_bar, _bar, BarSettings.Default, () => _hasExited = true);
+        _controller = CreateController(_store.Current);
     }
 
     [Fact]
@@ -48,6 +52,63 @@ public class BarControllerTests
 
         _controller.Execute(BarCommand.Fix);
         Assert.False(_bar.IsMovable);
+    }
+
+    [Theory]
+    [InlineData(BarCommand.Fix)]
+    [InlineData(BarCommand.Exit)]
+    public void TheChosenPlaceIsSavedWhenMovingEnds(object command)
+    {
+        _bar.Dropped = CreatePlace("monitor-2", 10, 20);
+        _controller.Execute(BarCommand.Move);
+        Assert.Empty(_store.Saved);
+
+        _controller.Execute((BarCommand)command);
+
+        var placement = Assert.Single(_store.Saved).Placement;
+        Assert.Equal("monitor-2", placement.MonitorId);
+        Assert.Equal(_bar.Dropped.Position, placement.Positions["monitor-2"]);
+        Assert.Same(placement, _bar.Placement);
+    }
+
+    [Fact]
+    public void NothingIsSavedWhenTheBarWasNotDragged()
+    {
+        _controller.Execute(BarCommand.Move);
+        _controller.Execute(BarCommand.Fix);
+
+        Assert.Empty(_store.Saved);
+        Assert.Null(_bar.Placement);
+    }
+
+    [Fact]
+    public void AFailedSaveIsReportedAndTheBarKeepsItsPlace()
+    {
+        _store.Failure = new IOException();
+        _bar.Dropped = CreatePlace("monitor-1", 1, 2);
+
+        _controller.Execute(BarCommand.Move);
+        _controller.Execute(BarCommand.Fix);
+
+        Assert.Equal(403, Assert.Single(_writer.Ids));
+        Assert.Equal("monitor-1", _bar.Placement!.MonitorId);
+        Assert.Equal(BarMode.Fixed, _controller.Mode);
+    }
+
+    [Fact]
+    public void SettingsThatCouldNotBeReadAtStartAreNotLostWhenSaving()
+    {
+        var controller = CreateController(new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable));
+        Assert.True(BarSettings.Default.TryWithOpacity(45, out var stored));
+        _store.Current = new LoadedSettings(stored, SettingsLoadStatus.Loaded);
+        _bar.Dropped = CreatePlace("monitor-1", 1, 2);
+
+        controller.Execute(BarCommand.Move);
+        controller.Execute(BarCommand.Fix);
+
+        var saved = Assert.Single(_store.Saved);
+        Assert.Equal(45, saved.OpacityPercent);
+        Assert.Equal("monitor-1", saved.Placement.MonitorId);
     }
 
     [Fact]
@@ -103,6 +164,24 @@ public class BarControllerTests
         _controller.Execute(BarCommand.Exit);
 
         Assert.True(_hasExited);
+    }
+
+    private BarController CreateController(LoadedSettings loaded)
+    {
+        return new BarController(
+            _bar,
+            _bar,
+            _store,
+            loaded,
+            new EventReporter(_writer, TimeProvider.System),
+            () => _hasExited = true);
+    }
+
+    private static ChosenPlace CreatePlace(string monitorId, int left, int top)
+    {
+        Assert.True(BarPosition.TryCreate(left, top, out var position));
+
+        return new ChosenPlace(monitorId, position);
     }
 
     private IEnumerable<string> GetMenu()

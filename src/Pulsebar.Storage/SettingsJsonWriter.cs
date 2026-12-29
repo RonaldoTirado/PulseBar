@@ -15,6 +15,7 @@ internal static class SettingsJsonWriter
         WriteThresholds(writer, settings);
         writer.WriteNumber(SettingsFields.OpacityPercent, settings.OpacityPercent);
         WriteHiddenComponents(writer, settings.Visibility);
+        WritePlacement(writer, settings.Placement);
         writer.WriteEndObject();
     }
 
@@ -32,6 +33,29 @@ internal static class SettingsJsonWriter
             writer.WriteEndObject();
         }
 
+        writer.WriteEndObject();
+    }
+
+    private static void WritePlacement(Utf8JsonWriter writer, BarPlacement placement)
+    {
+        if (placement.MonitorId is null)
+        {
+            return;
+        }
+
+        writer.WriteStartObject(SettingsFields.Placement);
+        writer.WriteString(SettingsFields.Monitor, placement.MonitorId);
+        writer.WriteStartObject(SettingsFields.Positions);
+
+        foreach (var (monitorId, position) in placement.Positions.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            writer.WriteStartObject(monitorId);
+            writer.WriteNumber(SettingsFields.Left, position.Left);
+            writer.WriteNumber(SettingsFields.Top, position.Top);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndObject();
         writer.WriteEndObject();
     }
 

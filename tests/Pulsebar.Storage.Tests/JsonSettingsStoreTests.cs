@@ -31,6 +31,10 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
         Assert.Equal(45, loaded.Settings.OpacityPercent);
+        Assert.Equal("monitor-2", loaded.Settings.Placement.MonitorId);
+        Assert.Equal(
+            settings.Placement.Positions.OrderBy(pair => pair.Key, StringComparer.Ordinal),
+            loaded.Settings.Placement.Positions.OrderBy(pair => pair.Key, StringComparer.Ordinal));
         Assert.Equal(["disk-ñ", "gpu-2"], loaded.Settings.Visibility.HiddenIds.Order(StringComparer.Ordinal));
         Assert.All(
             Enum.GetValues<Metric>(),
@@ -74,6 +78,21 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         Assert.Equal(45, _store.Load().Settings.OpacityPercent);
         Assert.False(File.Exists($"{_path}.tmp"));
+    }
+
+    [Theory]
+    [InlineData("{ \"opacity_percent\": 45")]
+    [InlineData("{ \"opacity_percent\": 5, \"hidden_components\": [\"gpu-2\"] }")]
+    public void SavingOverAFileWithProblemsKeepsACopyOfTheOriginal(string content)
+    {
+        WriteFile(content);
+        _store.Load();
+
+        _store.Save(BarSettings.Default);
+        _store.Save(CreateCustomSettings());
+
+        Assert.Equal(content, File.ReadAllText($"{_path}.bak"));
+        Assert.Equal(45, _store.Load().Settings.OpacityPercent);
     }
 
     [Fact]
@@ -157,6 +176,14 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [InlineData("{ \"hidden_components\": \"cpu\" }")]
     [InlineData("{ \"hidden_components\": [\"cpu\", 5] }")]
     [InlineData("{ \"hidden_components\": [\"cpu\", \" \"] }")]
+    [InlineData("{ \"placement\": 5 }")]
+    [InlineData("{ \"placement\": { \"monitor\": \"a\" } }")]
+    [InlineData("{ \"placement\": { \"monitor\": \"a\", \"positions\": {} } }")]
+    [InlineData("{ \"placement\": { \"monitor\": 1, \"positions\": { \"a\": { \"left\": 1, \"top\": 1 } } } }")]
+    [InlineData("{ \"placement\": { \"monitor\": \"b\", \"positions\": { \"a\": { \"left\": 1, \"top\": 1 } } } }")]
+    [InlineData("{ \"placement\": { \"monitor\": \"a\", \"positions\": { \"a\": { \"left\": -1, \"top\": 1 } } } }")]
+    [InlineData("{ \"placement\": { \"monitor\": \"a\", \"positions\": { \"a\": { \"left\": 1, \"top\": 32768 } } } }")]
+    [InlineData("{ \"placement\": { \"monitor\": \"a\", \"positions\": { \"a\": { \"left\": 1 } } } }")]
     public void AnInvalidSettingGivesItsDefault(string content)
     {
         WriteFile(content);
@@ -216,7 +243,12 @@ public sealed class JsonSettingsStoreTests : IDisposable
             Assert.True(settings.TryWithThresholds(metric, 10 + (int)metric, 40 + (int)metric, out settings));
         }
 
-        return settings.WithVisibility(ComponentVisibility.FromHiddenIds(["gpu-2", "disk-ñ"]));
+        Assert.True(BarPosition.TryCreate(0, BarPosition.Maximum, out var first));
+        Assert.True(BarPosition.TryCreate(300, 20, out var second));
+
+        return settings
+            .WithVisibility(ComponentVisibility.FromHiddenIds(["gpu-2", "disk-ñ"]))
+            .WithPlacement(BarPlacement.Initial.With(@"\\?\DISPLAY#A&1", first).With("monitor-2", second));
     }
 
     private void WriteFile(string content)

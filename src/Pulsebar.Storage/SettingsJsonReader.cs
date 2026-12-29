@@ -32,6 +32,7 @@ internal sealed class SettingsJsonReader
         reader.ReadThresholds(document.RootElement);
         reader.ReadOpacity(document.RootElement);
         reader.ReadHiddenComponents(document.RootElement);
+        reader.ReadPlacement(document.RootElement);
 
         return new LoadedSettings(
             reader._settings,
@@ -91,9 +92,50 @@ internal sealed class SettingsJsonReader
         }
 
         var isValid = components.ValueKind == JsonValueKind.Array
-            && components.EnumerateArray().All(IsComponentId);
+            && components.EnumerateArray().All(IsText);
 
         Apply(isValid, isValid ? _settings.WithVisibility(ReadVisibility(components)) : null);
+    }
+
+    private void ReadPlacement(JsonElement root)
+    {
+        if (root.TryGetProperty(SettingsFields.Placement, out var element))
+        {
+            var placement = TryReadPlacement(element);
+
+            Apply(placement is not null, placement is null ? null : _settings.WithPlacement(placement));
+        }
+    }
+
+    private static BarPlacement? TryReadPlacement(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Object
+            || !element.TryGetProperty(SettingsFields.Monitor, out var monitor)
+            || !IsText(monitor)
+            || !element.TryGetProperty(SettingsFields.Positions, out var positions)
+            || positions.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        var placement = BarPlacement.Initial;
+
+        foreach (var pair in positions.EnumerateObject())
+        {
+            if (string.IsNullOrWhiteSpace(pair.Name)
+                || !TryGetInteger(pair.Value, SettingsFields.Left, out var left)
+                || !TryGetInteger(pair.Value, SettingsFields.Top, out var top)
+                || !BarPosition.TryCreate(left, top, out var position))
+            {
+                return null;
+            }
+
+            placement = placement.With(pair.Name, position);
+        }
+
+        var monitorId = monitor.GetString()!;
+
+        return placement.Positions.TryGetValue(monitorId, out var chosen) ? placement.With(monitorId, chosen) : null;
     }
 
     private static ComponentVisibility ReadVisibility(JsonElement components)
@@ -101,7 +143,7 @@ internal sealed class SettingsJsonReader
         return ComponentVisibility.FromHiddenIds(components.EnumerateArray().Select(id => id.GetString()!));
     }
 
-    private static bool IsComponentId(JsonElement element)
+    private static bool IsText(JsonElement element)
     {
         return element.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(element.GetString());
     }

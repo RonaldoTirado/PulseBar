@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Pulsebar.Core.Levels;
+using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar.Tests;
 
@@ -104,9 +105,9 @@ public class BarWindowTests
         var styles = RunWithWindow(window =>
         {
             var atStart = LetsClicksThrough(window);
-            window.SetMovable(true);
+            window.StartMoving();
             var moving = LetsClicksThrough(window);
-            window.SetMovable(false);
+            window.StopMoving();
 
             return (atStart, moving, LetsClicksThrough(window));
         });
@@ -119,7 +120,7 @@ public class BarWindowTests
     {
         var left = RunWithWindow(window =>
         {
-            window.SetMovable(true);
+            window.StartMoving();
             window.Left = 40;
             window.Update(Segments);
             FinishPendingWork(window);
@@ -135,13 +136,13 @@ public class BarWindowTests
     {
         var (before, after) = RunWithWindow(window =>
         {
-            window.SetMovable(true);
+            window.StartMoving();
             var left = window.Left;
             window.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
             {
                 RoutedEvent = UIElement.MouseLeftButtonDownEvent,
             });
-            window.SetMovable(false);
+            window.StopMoving();
             window.Update(Segments[..1]);
             window.Update(Segments);
             FinishPendingWork(window);
@@ -150,6 +151,28 @@ public class BarWindowTests
         });
 
         Assert.Equal(before, after, tolerance: 1.5);
+    }
+
+    [Theory]
+    [InlineData(100, 60, 100, 60)]
+    [InlineData(BarPosition.Maximum, 0, null, 0)]
+    public void TheBarOpensAtItsSavedPlaceWithoutLeavingTheScreen(int left, int top, int? expectedLeft, int expectedTop)
+    {
+        var primary = MonitorList.GetConnected().Single(monitor => monitor.IsPrimary);
+        Assert.True(BarPosition.TryCreate(left, top, out var position));
+        var settings = BarSettings.Default.WithPlacement(BarPlacement.Initial.With(primary.Id, position));
+
+        var (actualLeft, actualTop, width) = RunWithWindow(
+            window =>
+            {
+                FinishPendingWork(window);
+
+                return (window.Left, window.Top, window.ActualWidth);
+            },
+            settings);
+
+        Assert.Equal(expectedLeft ?? SystemParameters.PrimaryScreenWidth - width, actualLeft, tolerance: 1.5);
+        Assert.Equal(expectedTop, actualTop, tolerance: 1.5);
     }
 
     private static bool LetsClicksThrough(BarWindow window)
@@ -170,7 +193,7 @@ public class BarWindowTests
         return window.ActualWidth;
     }
 
-    private static T RunWithWindow<T>(Func<BarWindow, T> action)
+    private static T RunWithWindow<T>(Func<BarWindow, T> action, BarSettings? settings = null)
     {
         T result = default!;
         Exception? failure = null;
@@ -178,7 +201,7 @@ public class BarWindowTests
         {
             try
             {
-                var window = new BarWindow(opacityPercent: 80);
+                var window = new BarWindow(settings ?? BarSettings.Default);
                 window.Update(Segments);
                 window.UpdateLayout();
                 result = action(window);

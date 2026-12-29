@@ -102,6 +102,14 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
         _failures.Write(new EventEntry(402, EventSeverity.Warning, "Windows did not accept the icon of the bar."));
     }
 
+    public void ReportFailedSave(Exception cause)
+    {
+        _failures.Write(new EventEntry(
+            403,
+            EventSeverity.Warning,
+            $"The settings could not be saved. Cause: {Describe(cause)}."));
+    }
+
     public void Flush()
     {
         _failures.Flush();

@@ -1,3 +1,5 @@
+using Pulsebar.Core.Settings;
+
 namespace Pulsebar.Bar;
 
 internal interface IBarView
@@ -6,5 +8,9 @@ internal interface IBarView
 
     void Hide();
 
-    void SetMovable(bool isMovable);
+    void StartMoving();
+
+    ChosenPlace? StopMoving();
+
+    void PlaceAt(BarPlacement placement);
 }

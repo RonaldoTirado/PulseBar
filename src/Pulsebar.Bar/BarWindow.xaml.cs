@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar;
 
@@ -11,15 +12,17 @@ internal sealed partial class BarWindow : Window, IBarView
     private const double FullPercent = 100;
 
     private readonly ObservableCollection<SegmentSlot> _slots = [];
+    private BarPlacement _placement;
     private nint _handle;
     private bool _isMovable;
     private bool _wasMoved;
 
-    public BarWindow(int opacityPercent)
+    public BarWindow(BarSettings settings)
     {
         InitializeComponent();
-        BackgroundBrush.Opacity = opacityPercent / FullPercent;
+        BackgroundBrush.Opacity = settings.OpacityPercent / FullPercent;
         Segments.ItemsSource = _slots;
+        _placement = settings.Placement;
     }
 
     public void Update(IReadOnlyList<BarSegment> segments)
@@ -35,16 +38,25 @@ internal sealed partial class BarWindow : Window, IBarView
         Place();
     }
 
-    public void SetMovable(bool isMovable)
+    public void StartMoving()
     {
-        _isMovable = isMovable;
-        Cursor = isMovable ? Cursors.SizeAll : null;
-        MoveOutline.Visibility = isMovable ? Visibility.Visible : Visibility.Collapsed;
+        _wasMoved = false;
+        SetMovable(true);
+    }
 
-        if (_handle != 0)
-        {
-            OverlayWindow.SetClicksThrough(_handle, isEnabled: !isMovable);
-        }
+    public ChosenPlace? StopMoving()
+    {
+        SetMovable(false);
+
+        return _wasMoved && OverlayWindow.GetBounds(_handle) is { } bounds
+            ? BarLocator.Describe(MonitorList.GetConnected(), bounds)
+            : null;
+    }
+
+    public void PlaceAt(BarPlacement placement)
+    {
+        _placement = placement;
+        Place();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -72,15 +84,31 @@ internal sealed partial class BarWindow : Window, IBarView
         }
     }
 
+    private void SetMovable(bool isMovable)
+    {
+        _isMovable = isMovable;
+        Cursor = isMovable ? Cursors.SizeAll : null;
+        MoveOutline.Visibility = isMovable ? Visibility.Visible : Visibility.Collapsed;
+
+        if (_handle != 0)
+        {
+            OverlayWindow.SetClicksThrough(_handle, isEnabled: !isMovable);
+        }
+    }
+
     private void Place()
     {
-        if (_isMovable || _wasMoved)
+        var target = _isMovable || OverlayWindow.GetBounds(_handle) is not { } bounds
+            ? null
+            : BarLocator.Locate(_placement, MonitorList.GetConnected(), bounds);
+
+        if (target is { } point)
         {
-            OverlayWindow.KeepOnTop(_handle);
+            OverlayWindow.KeepOnTopAt(_handle, point.X, point.Y);
         }
         else
         {
-            OverlayWindow.KeepOnTopInCorner(_handle);
+            OverlayWindow.KeepOnTop(_handle);
         }
     }
 

@@ -1,0 +1,111 @@
+using Pulsebar.Core.Settings;
+
+namespace Pulsebar.Bar.Tests;
+
+public class BarLocatorTests
+{
+    private static readonly Bounds Bar = new(0, 0, 700, 32);
+
+    private static readonly ConnectedMonitor Primary = new(
+        "primary",
+        new Bounds(0, 0, 1920, 1080),
+        new Bounds(0, 0, 1920, 1020),
+        Dpi: 120,
+        IsPrimary: true);
+
+    private static readonly ConnectedMonitor Left = new(
+        "left",
+        new Bounds(-2560, -200, 0, 1240),
+        new Bounds(-2560, -200, 0, 1200),
+        Dpi: 96,
+        IsPrimary: false);
+
+    [Fact]
+    public void WithoutASavedPlaceItGoesToTheFreeCornerOfThePrimaryMonitor()
+    {
+        Assert.Equal((1210, 978), BarLocator.Locate(BarPlacement.Initial, [Left, Primary], Bar));
+    }
+
+    [Fact]
+    public void ItGoesToTheSavedPlaceOfTheChosenMonitor()
+    {
+        var placement = BarPlacement.Initial.With("primary", At(8, 80)).With("left", At(100, 50));
+
+        Assert.Equal((-2460, -150), BarLocator.Locate(placement, [Primary, Left], Bar));
+    }
+
+    [Fact]
+    public void ItWaitsInThePrimaryMonitorAndReturnsWhenItsMonitorIsBack()
+    {
+        var placement = BarPlacement.Initial.With("primary", At(8, 80)).With("left", At(100, 50));
+
+        Assert.Equal((10, 100), BarLocator.Locate(placement, [Primary], Bar));
+        Assert.Equal((-2460, -150), BarLocator.Locate(placement, [Primary, Left], Bar));
+    }
+
+    [Fact]
+    public void APlaceOutsideTheScreenBecomesVisible()
+    {
+        var placement = BarPlacement.Initial.With("primary", At(BarPosition.Maximum, BarPosition.Maximum));
+
+        Assert.Equal((1220, 1048), BarLocator.Locate(placement, [Primary], Bar));
+    }
+
+    [Fact]
+    public void ABarWiderThanTheScreenShowsItsStart()
+    {
+        var placement = BarPlacement.Initial.With("primary", At(50, 0));
+
+        Assert.Equal((0, 0), BarLocator.Locate(placement, [Primary], Bar with { Right = 3000 }));
+    }
+
+    [Fact]
+    public void WithoutMonitorsThereIsNoPlace()
+    {
+        Assert.Null(BarLocator.Locate(BarPlacement.Initial, [], Bar));
+        Assert.Null(BarLocator.Describe([], Bar));
+    }
+
+    [Theory]
+    [InlineData(-2460, -150, "left", 100, 50)]
+    [InlineData(10, 100, "primary", 8, 80)]
+    [InlineData(-300, 100, "primary", 0, 80)]
+    [InlineData(-400, 100, "left", 1860, 300)]
+    [InlineData(5000, 5000, "primary", 976, 838)]
+    public void ADroppedBarBelongsToTheMonitorUnderItsCenter(int x, int y, string monitorId, int left, int top)
+    {
+        var dropped = new Bounds(x, y, x + Bar.Width, y + Bar.Height);
+
+        Assert.Equal(new ChosenPlace(monitorId, At(left, top)), BarLocator.Describe([Primary, Left], dropped));
+    }
+
+    [Fact]
+    public void ADroppedBarReturnsToTheSamePoint()
+    {
+        for (var x = 0; x <= Primary.Area.Right - Bar.Width; x += 7)
+        {
+            var place = BarLocator.Describe([Primary], new Bounds(x, 500, x + Bar.Width, 532))!;
+            var located = BarLocator.Locate(BarPlacement.Initial.With(place.MonitorId, place.Position), [Primary], Bar);
+
+            Assert.InRange(located!.Value.X, x - 1, x + 1);
+        }
+    }
+
+    [Fact]
+    public void WindowsReportsOnePrimaryMonitorWithItsOwnId()
+    {
+        var monitors = MonitorList.GetConnected();
+
+        Assert.Single(monitors, monitor => monitor.IsPrimary);
+        Assert.Equal(monitors.Count, monitors.Select(monitor => monitor.Id).Distinct().Count());
+        Assert.All(monitors, monitor => Assert.False(string.IsNullOrWhiteSpace(monitor.Id)));
+        Assert.All(monitors, monitor => Assert.InRange(monitor.Dpi, 96, 960));
+    }
+
+    private static BarPosition At(int left, int top)
+    {
+        Assert.True(BarPosition.TryCreate(left, top, out var position));
+
+        return position;
+    }
+}

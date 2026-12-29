@@ -38,7 +38,8 @@ internal sealed partial class App : Application, IDisposable
             return;
         }
 
-        var settings = LoadSettings();
+        var store = JsonSettingsStore.ForCurrentUser();
+        var loaded = LoadSettings(store);
         var sources = MeasurementSources.Create(_events);
         var loop = new MeasurementLoop(
             sources,
@@ -46,9 +47,11 @@ internal sealed partial class App : Application, IDisposable
             _events,
             MeasurementLoop.DefaultInterval);
         var controller = new BarController(
-            new BarWindow(settings.OpacityPercent),
+            new BarWindow(loaded.Settings),
             loop,
-            settings,
+            store,
+            loaded,
+            _events,
             exit: Shutdown);
         _controller = controller;
         _trayIcon = new TrayIcon(() => BarMenu.GetCommands(controller.Mode), controller.Execute, _events);
@@ -92,16 +95,16 @@ internal sealed partial class App : Application, IDisposable
         }
     }
 
-    private BarSettings LoadSettings()
+    private LoadedSettings LoadSettings(JsonSettingsStore store)
     {
-        var loaded = JsonSettingsStore.ForCurrentUser().Load();
+        var loaded = store.Load();
 
         if (loaded.Status is not (SettingsLoadStatus.Loaded or SettingsLoadStatus.Missing))
         {
             _events.ReportInvalidSettings(loaded.Status);
         }
 
-        return loaded.Settings;
+        return loaded;
     }
 
     private void PublishFromBackground(IReadOnlyList<ComponentMeasurement> measurements)

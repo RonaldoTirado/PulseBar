@@ -1,10 +1,20 @@
+using System.IO;
 using Pulsebar.Core.Measurements;
 using Pulsebar.Core.Settings;
+using Pulsebar.Events;
 
 namespace Pulsebar.Bar;
 
-internal sealed class BarController(IBarView view, IMeasuring measuring, BarSettings settings, Action exit)
+internal sealed class BarController(
+    IBarView view,
+    IMeasuring measuring,
+    ISettingsStore store,
+    LoadedSettings loaded,
+    EventReporter events,
+    Action exit)
 {
+    private BarSettings _settings = loaded.Settings;
+    private bool _isUnread = loaded.Status == SettingsLoadStatus.Unreadable;
     private IReadOnlyList<ComponentMeasurement> _latest = [];
 
     public BarMode Mode { get; private set; }
@@ -17,7 +27,7 @@ internal sealed class BarController(IBarView view, IMeasuring measuring, BarSett
         }
 
         _latest = measurements;
-        view.Update(BarContent.Create(measurements, settings));
+        view.Update(BarContent.Create(measurements, _settings));
     }
 
     public void Execute(BarCommand command)
@@ -30,10 +40,10 @@ internal sealed class BarController(IBarView view, IMeasuring measuring, BarSett
         switch (command)
         {
             case BarCommand.Move:
-                SetMovable(true);
+                StartMoving();
                 break;
             case BarCommand.Fix:
-                SetMovable(false);
+                Fix();
                 break;
             case BarCommand.Hide:
                 Hide();
@@ -42,15 +52,60 @@ internal sealed class BarController(IBarView view, IMeasuring measuring, BarSett
                 Show();
                 break;
             case BarCommand.Exit:
-                exit();
+                Exit();
                 break;
         }
     }
 
-    private void SetMovable(bool isMovable)
+    private void StartMoving()
     {
-        Mode = isMovable ? BarMode.Moving : BarMode.Fixed;
-        view.SetMovable(isMovable);
+        Mode = BarMode.Moving;
+        view.StartMoving();
+    }
+
+    private void Fix()
+    {
+        Mode = BarMode.Fixed;
+
+        if (view.StopMoving() is { } chosen)
+        {
+            ReadPendingSettings();
+            _settings = _settings.WithPlacement(_settings.Placement.With(chosen.MonitorId, chosen.Position));
+            view.PlaceAt(_settings.Placement);
+            Save();
+        }
+    }
+
+    private void ReadPendingSettings()
+    {
+        if (_isUnread)
+        {
+            var current = store.Load();
+            _isUnread = current.Status == SettingsLoadStatus.Unreadable;
+            _settings = _isUnread ? _settings : current.Settings;
+        }
+    }
+
+    private void Exit()
+    {
+        if (Mode == BarMode.Moving)
+        {
+            Fix();
+        }
+
+        exit();
+    }
+
+    private void Save()
+    {
+        try
+        {
+            store.Save(_settings);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            events.ReportFailedSave(exception);
+        }
     }
 
     private void Hide()

@@ -15,9 +15,6 @@ internal static partial class OverlayWindow
     private const uint KeepOrder = 0x4;
     private const int AnyMenuOpen = 0x4 | 0x8 | 0x10;
     private const int ForegroundThread = 0;
-    private const uint PrimaryMonitor = 1;
-    private const int StandardDpi = 96;
-    private const int CornerMargin = 8;
 
     public static void SetClicksThrough(nint window, bool isEnabled)
     {
@@ -42,20 +39,14 @@ internal static partial class OverlayWindow
         SetWindowPos(window, Topmost, 0, 0, 0, 0, KeepSizeAndFocus | KeepPosition | GetOrderFlag());
     }
 
-    public static void KeepOnTopInCorner(nint window)
+    public static void KeepOnTopAt(nint window, int x, int y)
     {
-        var monitor = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-
-        if (!GetMonitorInfoW(MonitorFromWindow(0, PrimaryMonitor), ref monitor) || !GetWindowRect(window, out var bounds))
-        {
-            return;
-        }
-
-        var margin = CornerMargin * GetDpiForWindow(window) / StandardDpi;
-        var x = monitor.WorkArea.Right - (bounds.Right - bounds.Left) - margin;
-        var y = monitor.WorkArea.Bottom - (bounds.Bottom - bounds.Top) - margin;
-
         SetWindowPos(window, Topmost, x, y, 0, 0, KeepSizeAndFocus | GetOrderFlag());
+    }
+
+    public static Bounds? GetBounds(nint window)
+    {
+        return GetWindowRect(window, out var bounds) ? bounds : null;
     }
 
     private static uint GetOrderFlag()
@@ -81,21 +72,8 @@ internal static partial class OverlayWindow
 
     [LibraryImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial nint MonitorFromWindow(nint window, uint fallback);
-
-    [LibraryImport("user32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetMonitorInfoW(nint monitor, ref MonitorInfo information);
-
-    [LibraryImport("user32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetWindowRect(nint window, out Bounds bounds);
-
-    [LibraryImport("user32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial int GetDpiForWindow(nint window);
 
     [LibraryImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -114,17 +92,5 @@ internal static partial class OverlayWindow
         public nint MoveSize;
         public nint Caret;
         public Bounds CaretArea;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private readonly record struct Bounds(int Left, int Top, int Right, int Bottom);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MonitorInfo
-    {
-        public int Size;
-        public Bounds MonitorArea;
-        public Bounds WorkArea;
-        public uint Flags;
     }
 }
