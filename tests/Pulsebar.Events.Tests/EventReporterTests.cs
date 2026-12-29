@@ -1,3 +1,4 @@
+using Pulsebar.Channel;
 using Pulsebar.Core.Measurements;
 
 namespace Pulsebar.Events.Tests;
@@ -48,6 +49,19 @@ public class EventReporterTests
     }
 
     [Fact]
+    public void ChannelProblemsAreWrittenOnceEach()
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            _reporter.ReportRejectedRequest(RejectionReason.InvalidRequest);
+            _reporter.ReportRejectedRequest(RejectionReason.TimedOut);
+            _reporter.ReportUntrustedServer();
+        }
+
+        Assert.Equal([300, 300, 302], _writer.Entries.Select(entry => entry.Id));
+    }
+
+    [Fact]
     public void StoppingWritesThePendingSummaryOnce()
     {
         FailCpu(times: 3);
@@ -66,6 +80,7 @@ public class EventReporterTests
 
         _reporter.ReportServiceStartFailed(exception);
         _reporter.ReportFailedClose(exception);
+        _reporter.ReportFailedChannel(exception);
         _reporter.ReportFailedRead(ComponentKind.Cpu, exception);
 
         Assert.All(_writer.Entries, entry =>

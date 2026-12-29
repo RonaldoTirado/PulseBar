@@ -1,8 +1,9 @@
+using Pulsebar.Channel;
 using Pulsebar.Core.Measurements;
 
 namespace Pulsebar.Events;
 
-public sealed class EventReporter : ISensorFailureReporter
+public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
 {
     private readonly IEventWriter _writer;
     private readonly RepetitionFilter _failures;
@@ -53,6 +54,30 @@ public sealed class EventReporter : ISensorFailureReporter
             201,
             EventSeverity.Warning,
             $"The {kind} temperature could not be read. Cause: {reason}."));
+    }
+
+    public void ReportRejectedRequest(RejectionReason reason)
+    {
+        _failures.Write(new EventEntry(
+            300,
+            EventSeverity.Warning,
+            $"A request to the sensor service was rejected. Reason: {reason}."));
+    }
+
+    public void ReportFailedChannel(Exception cause)
+    {
+        _failures.Write(new EventEntry(
+            301,
+            EventSeverity.Warning,
+            $"The channel with the sensor service failed. Cause: {Describe(cause)}."));
+    }
+
+    public void ReportUntrustedServer()
+    {
+        _failures.Write(new EventEntry(
+            302,
+            EventSeverity.Error,
+            "The channel does not belong to the sensor service, so it was not used."));
     }
 
     private static string Describe(Exception cause)

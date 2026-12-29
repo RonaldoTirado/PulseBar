@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Pulsebar.Channel/Pulsebar.Channel.csproj" />
     <Project Path="src/Pulsebar.Core/Pulsebar.Core.csproj" />
     <Project Path="src/Pulsebar.Events/Pulsebar.Events.csproj" />
     <Project Path="src/Pulsebar.Sensors/Pulsebar.Sensors.csproj" />
@@ -7,6 +8,7 @@
     <Project Path="src/Pulsebar.Storage/Pulsebar.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Pulsebar.Channel.Tests/Pulsebar.Channel.Tests.csproj" />
     <Project Path="tests/Pulsebar.Core.Tests/Pulsebar.Core.Tests.csproj" />
     <Project Path="tests/Pulsebar.Events.Tests/Pulsebar.Events.Tests.csproj" />
     <Project Path="tests/Pulsebar.Sensors.Tests/Pulsebar.Sensors.Tests.csproj" />

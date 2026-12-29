@@ -8,6 +8,12 @@
         "resolved": "10.0.16",
         "contentHash": "GXiV+e8OfUV0IKyZc103jnnL4UR3t8c1iTopRLO5/vrtI7SvtsdLhLwz94GU7fDT1Z+t9slpfqmj8PDunjUTeA=="
       },
+      "pulsebar.channel": {
+        "type": "Project",
+        "dependencies": {
+          "Pulsebar.Core": "[1.0.0, )"
+        }
+      },
       "pulsebar.core": {
         "type": "Project"
       }

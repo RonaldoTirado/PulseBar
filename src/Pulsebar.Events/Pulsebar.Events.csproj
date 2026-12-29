@@ -6,6 +6,7 @@
     <PackageReference Include="System.Diagnostics.EventLog" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Pulsebar.Channel\Pulsebar.Channel.csproj" />
     <ProjectReference Include="..\Pulsebar.Core\Pulsebar.Core.csproj" />
   </ItemGroup>
   <ItemGroup>

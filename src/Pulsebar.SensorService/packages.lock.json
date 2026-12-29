@@ -172,12 +172,19 @@
           "System.CodeDom": "10.0.2"
         }
       },
+      "pulsebar.channel": {
+        "type": "Project",
+        "dependencies": {
+          "Pulsebar.Core": "[1.0.0, )"
+        }
+      },
       "pulsebar.core": {
         "type": "Project"
       },
       "pulsebar.events": {
         "type": "Project",
         "dependencies": {
+          "Pulsebar.Channel": "[1.0.0, )",
           "Pulsebar.Core": "[1.0.0, )",
           "System.Diagnostics.EventLog": "[10.0.16, )"
         }

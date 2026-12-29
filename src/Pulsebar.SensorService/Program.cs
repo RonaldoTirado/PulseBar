@@ -1,10 +1,9 @@
 using System.ServiceProcess;
 using Pulsebar.Events;
-using Pulsebar.Sensors;
 using Pulsebar.SensorService;
 
 var events = new EventReporter(new WindowsEventWriter(), TimeProvider.System);
-var host = new SensorHost(events, ProcessPrivileges.RemoveUnneeded, () => TemperatureSource.Open(events));
+var host = new SensorHost(events, ProcessPrivileges.RemoveUnneeded, () => SensorSession.Open(events));
 
 using var service = new WindowsSensorService(host);
 
