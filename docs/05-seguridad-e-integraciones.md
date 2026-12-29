@@ -44,6 +44,7 @@ El límite de confianza (trust boundary) principal es el canal. Los otros puntos
 | Elevación de privilegios por PawnIO | [Acceso solo para administradores y versión actual](03-backend.md#2-lectura-de-la-temperatura-de-la-cpu) | Fallo desconocido del controlador |
 | Alteración del servicio o de la barra | [Instalación en `Program Files`](03-backend.md#3-ejecución-del-lector-de-sensores) | Quien ya sea administrador puede cambiarlos |
 | Alteración de la configuración | [Validación al leer; el servicio nunca la lee](02-base-de-datos.md#4-seguridad) | Cambios en la apariencia de la barra |
+| Alteración del inicio con Windows | [Clave del usuario, sin permisos de administrador](decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario) | Otro programa del usuario puede cambiarla |
 | Alteración de PawnIO antes de instalarlo | [Verificación de su firma](03-backend.md#6-instalación) | Compromiso de su autor |
 | Suplantación del servicio | [La barra comprueba quién responde y descarta valores imposibles](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Fallo en esa comprobación |
 | Denegación de servicio en el canal | [Límites de tiempo, tamaño y conexiones](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Otro programa del usuario puede ocupar las conexiones |

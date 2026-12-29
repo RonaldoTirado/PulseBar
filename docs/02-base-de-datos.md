@@ -8,7 +8,7 @@ pulsebar no usa un motor de base de datos. Lo único que guarda es la configurac
 
 ```mermaid
 flowchart TD
-    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Posición por monitor<br/>Componentes visibles<br/>Opacidad<br/>Inicio con Windows"]:::alc
+    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Posición por monitor<br/>Componentes visibles<br/>Opacidad"]:::alc
     classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
@@ -17,6 +17,7 @@ flowchart TD
 - Es local a cada equipo, porque la posición y los componentes dependen de su hardware.
 - Los nombres de los campos van en inglés y en `snake_case`.
 - Las mediciones no se guardan.
+- El inicio con Windows no está en el archivo: vive en [el Registro](decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario).
 
 ## 2. Lectura
 

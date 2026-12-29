@@ -33,6 +33,7 @@ flowchart TD
 | 401 | Advertencia | El archivo de configuración tiene un problema |
 | 402 | Advertencia | Windows no aceptó el icono de la barra |
 | 403 | Advertencia | No se pudo guardar la configuración |
+| 404 | Advertencia | No se pudo leer o cambiar el inicio con Windows |
 
 ## 3. Reglas
 

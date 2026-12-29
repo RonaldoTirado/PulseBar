@@ -408,4 +408,13 @@ Antes de pedir nada, la barra comprueba que el dueño del canal sea la cuenta de
 - **Descartado, una clave compartida:** habría que guardarla donde la barra pueda leerla, y otro programa del usuario también podría.
 - **Consecuencia:** se confía en cualquier programa que ya corra con la cuenta del sistema. Quien llegue ahí ya controla el equipo.
 
+## Inicio con la clave Run del usuario
+
+La barra se inicia con la clave Run del Registro, en la parte del usuario. Ese ajuste vive solo ahí, no en el archivo JSON. Concreta el [inicio con Windows](#inicio-con-windows).
+
+- **Justificación:** aparece en Aplicaciones de arranque de Windows, no crea archivos y no exige permisos de administrador. Con un solo lugar, la barra y Windows nunca se contradicen.
+- **Descartado, acceso directo en la carpeta Inicio:** es un archivo que se puede borrar o quedar apuntando a un lugar viejo.
+- **Descartado, Programador de tareas:** no aparece en Aplicaciones de arranque, es más complejo y puede exigir permisos de administrador.
+- **Consecuencia:** Windows puede abrir la barra unos segundos después de iniciar sesión. Copiar el archivo de configuración a otro equipo no copia este ajuste.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

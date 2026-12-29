@@ -1,0 +1,67 @@
+[Índice](../00-indice.md)
+
+# Ventana de configuración
+
+Permite cambiar los límites, los componentes visibles, la opacidad y el inicio con Windows. Se abre con "Configuración" desde el [icono](icono-e-interaccion.md).
+
+## 1. Qué se construyó
+
+```mermaid
+flowchart TD
+    W["SettingsWindow<br/>ventana"] --> E["SettingsEditor<br/>lo que se ve y se escribe"]
+    E --> C["BarController<br/>dueño de la configuración"]
+    C --> N["BarSettings<br/>acepta o rechaza"]
+    C --> B["Barra<br/>muestra el cambio"]
+    C --> A["Archivo de configuración"]
+    E --> S["WindowsStartup<br/>inicio con Windows"]
+```
+
+## 2. Reglas
+
+- Cada cambio se aplica y se guarda al momento. No hay botón de aceptar.
+- Los dos límites de una fila se validan juntos, al salir de la fila, al pulsar Intro o al cerrar la ventana.
+- Un límite no válido se rechaza: vuelve el anterior y se explica por qué.
+- El último componente visible no se puede ocultar: su casilla queda desactivada.
+- La lista de componentes se actualiza sola si aparece o desaparece uno.
+- Si no se puede guardar, la ventana lo avisa y el cambio vale hasta cerrar la barra.
+- Si el archivo estaba bloqueado al iniciar, los cambios hechos mientras tanto se aplican sobre su contenido cuando se libera.
+- Con la barra oculta también se puede configurar. Los cambios se ven al mostrarla.
+
+## 3. Inicio con Windows
+
+El ajuste vive solo en el Registro de Windows, no en el archivo. El motivo está en [inicio con la clave Run del usuario](../decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario).
+
+| Situación | La casilla |
+| --- | --- |
+| El inicio apunta a esta barra | Marcada |
+| Se desactivó desde Windows | Sin marcar. Al marcarla se vuelve a activar |
+| El inicio apunta a otra ruta | Sin marcar. Al marcarla se corrige la ruta |
+
+## 4. Dónde vive
+
+- `src/Pulsebar.Bar/`
+- `tests/Pulsebar.Bar.Tests/`
+
+## 5. Cómo se verifica
+
+`mise run test` comprueba los cambios aceptados y rechazados de cada ajuste, y que ninguno se pierda al cerrar la ventana. El inicio con Windows se prueba en una clave temporal del Registro, que se borra al terminar.
+
+En el portátil, con la ventana real, se cambió cada ajuste, se rechazó un límite y se reabrió la barra con lo guardado. La clave de inicio se creó y se quitó.
+
+## 6. Controles de seguridad
+
+- Todo lo escrito se valida en el núcleo: tipo, rango y orden de los límites.
+- La ruta de inicio va entre comillas, para que Windows no pueda abrir otro programa por un espacio en la ruta.
+- La clave de inicio es del usuario y no da permisos de administrador.
+
+## 7. Qué falta
+
+- El instalador debe dejar activado el inicio con la sesión, en el Registro del usuario que usará la barra y no en el del administrador que instala.
+
+## 8. Riesgos que quedan
+
+- No se probó cerrar y abrir la sesión de Windows.
+- La marca que deja Windows al desactivar un inicio no está documentada por Microsoft. Si cambiara, la casilla podría no reflejarla.
+- Otro programa del usuario puede cambiar la clave de inicio.
+
+[Índice](../00-indice.md)

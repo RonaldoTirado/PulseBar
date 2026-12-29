@@ -40,7 +40,7 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
 }
 ```
 
-Un campo ausente toma su valor inicial y uno desconocido se ignora. `placement` aparece al [mover la barra](../frontend/posicion-y-monitores.md) por primera vez; sus claves son los identificadores que Windows da a cada monitor. El inicio con Windows se agrega en su fase.
+Un campo ausente toma su valor inicial y uno desconocido se ignora. `placement` aparece al [mover la barra](../frontend/posicion-y-monitores.md) por primera vez; sus claves son los identificadores que Windows da a cada monitor.
 
 ## 3. Lectura
 

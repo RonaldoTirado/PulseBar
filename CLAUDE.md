@@ -34,6 +34,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - Vista completa en [cómo encaja todo](docs/06-como-encaja-todo.md).
 - Pruebas con [xUnit](docs/decisiones-tomadas.md#xunit-para-las-pruebas).
 - Repositorio [privado en GitHub](docs/decisiones-tomadas.md#github-privado-con-una-sola-rama), con la rama `develop` como única rama y sin integración continua.
+- La barra se inicia con la sesión mediante la [clave Run del usuario](docs/decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario).
 - La versión del instalador sale de la [etiqueta de Git](docs/03-backend.md#61-versiones).
 
 ## Comandos
@@ -124,8 +125,8 @@ Orden aprobado:
 8. Canal seguro (hecha): 8.1 formato y límites, 8.2 permisos de acceso, 8.3 comprobación del servicio real
 9. Barra en pantalla (hecha)
 10. Icono e interacción (hecha)
-11. Posición y monitores (hecha, a la espera de confirmación)
-12. Ventana de configuración: 12.1 límites, 12.2 componentes y opacidad, 12.3 inicio con Windows
+11. Posición y monitores (hecha)
+12. Ventana de configuración (hecha, a la espera de confirmación): 12.1 límites, 12.2 componentes y opacidad, 12.3 inicio con Windows
 13. Instalador
 14. Versiones
 15. Verificación final

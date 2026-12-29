@@ -2,7 +2,7 @@
 
 # Icono e interacción
 
-El icono junto al reloj abre un menú para mover, ocultar, mostrar y cerrar la barra. El motivo está en [barra fija con modo para moverla](../decisiones-tomadas.md#barra-fija-con-modo-para-moverla).
+El icono junto al reloj abre un menú para mover, ocultar, mostrar, [configurar](ventana-de-configuracion.md) y cerrar la barra. El motivo está en [barra fija con modo para moverla](../decisiones-tomadas.md#barra-fija-con-modo-para-moverla).
 
 ## 1. Qué se construyó
 
@@ -30,9 +30,9 @@ stateDiagram-v2
 
 | Estado | Opciones |
 | --- | --- |
-| Fija | Mover, Ocultar, Salir |
+| Fija | Mover, Ocultar, Configuración, Salir |
 | En movimiento | Fijar, Salir |
-| Oculta | Mostrar, Salir |
+| Oculta | Mostrar, Configuración, Salir |
 
 - El menú se abre con cualquiera de los dos botones del ratón o con el teclado.
 - En movimiento, la barra tiene un borde verde y recibe los clics.
