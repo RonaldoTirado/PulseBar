@@ -130,7 +130,7 @@ Orden aprobado:
 12. Ventana de configuración (hecha): 12.1 límites, 12.2 componentes y opacidad, 12.3 inicio con Windows
 13. Instalador (hecha)
 14. Versiones (hecha)
-15. Verificación final (hecha, a la espera de confirmación)
+15. Verificación final (hecha)
 
 Las fases 7, 8, 13 y 15 instalan cosas como administrador: pedir autorización en cada una.
 
