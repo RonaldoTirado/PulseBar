@@ -2,7 +2,7 @@
 
 # Verificación final
 
-Contrasta pulsebar completo con el diseño, las [amenazas](../05-seguridad-e-integraciones.md#3-amenazas-y-controles) y OWASP ASVS 5.0. Hecha el 2026-12-29 en el portátil, con un instalador 1.0.0 de prueba.
+Contrasta PulseBar completo con el diseño, las [amenazas](../05-seguridad-e-integraciones.md#3-amenazas-y-controles) y OWASP ASVS 5.0. Hecha el 2026-12-29 en el portátil, con un instalador 1.0.0 de prueba.
 
 ## 1. Qué se hizo
 
@@ -17,7 +17,7 @@ flowchart TD
 
 - Pasaron las 345 pruebas, el lint, la auditoría de dependencias y la búsqueda de secretos.
 - La búsqueda de secretos incluyó todo el historial de Git.
-- Las pruebas de ataque fueron solo contra el pulsebar instalado en el portátil.
+- Las pruebas de ataque fueron solo contra el PulseBar instalado en el portátil.
 
 ## 2. Amenazas probadas
 
@@ -70,7 +70,6 @@ No hubo equipo o condiciones para probar esto en vivo:
 - Las pantallas del asistente.
 - CPU AMD, RAM con sensor y discos USB reales.
 - La conexión desde otro equipo de la red.
-- La primera etiqueta real de Git.
 
 ## 5. Riesgos que quedan
 

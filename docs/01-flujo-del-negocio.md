@@ -2,7 +2,7 @@
 
 # Flujo del negocio
 
-Describe qué hace pulsebar, sin tecnologías. Cada regla enlaza a la decisión que la explica.
+Describe qué hace PulseBar, sin tecnologías. Cada regla enlaza a la decisión que la explica.
 
 ## 1. Actores y responsabilidades
 

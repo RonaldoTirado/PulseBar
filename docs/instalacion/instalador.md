@@ -2,7 +2,7 @@
 
 # Instalador
 
-Instala, actualiza y quita pulsebar con un solo archivo. El diseño está en [instalación](../03-backend.md#6-instalación).
+Instala, actualiza y quita PulseBar con un solo archivo. El diseño está en [instalación](../03-backend.md#6-instalación).
 
 ## 1. Qué se construyó
 

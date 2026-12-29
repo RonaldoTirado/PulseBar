@@ -174,9 +174,9 @@ El producto nunca se conecta a internet. No envía datos, no busca versiones nue
 - **Descartado, actualización automática:** quien controle las actualizaciones podría ejecutar código con permisos altos.
 - **Consecuencia:** el producto no avisa si una de sus piezas tiene un fallo de seguridad. Las dependencias se analizan al cerrar cada fase del desarrollo.
 
-## Nombre pulsebar
+## Nombre PulseBar
 
-El producto y su repositorio se llaman pulsebar.
+El producto se llama PulseBar. El repositorio, las carpetas, los archivos, el servicio y el origen de los eventos usan `pulsebar`, en minúsculas.
 
 - **Justificación:** es corto y describe el producto: el pulso del equipo en una barra.
 - **Descartado, hwglance:** es más difícil de pronunciar y recordar en español.

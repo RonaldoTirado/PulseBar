@@ -2,7 +2,7 @@
 
 # Base de datos
 
-pulsebar no usa un motor de base de datos. Lo único que guarda es la configuración, en un archivo. El motivo está en [configuración en un archivo JSON](decisiones-tomadas.md#configuración-en-un-archivo-json).
+PulseBar no usa un motor de base de datos. Lo único que guarda es la configuración, en un archivo. El motivo está en [configuración en un archivo JSON](decisiones-tomadas.md#configuración-en-un-archivo-json).
 
 ## 1. Tecnología y alcance
 

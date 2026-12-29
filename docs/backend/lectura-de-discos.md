@@ -49,7 +49,7 @@ El número de serie nunca se guarda ni se muestra.
 
 `mise run test` usa discos simulados y respuestas incompletas o absurdas. La medición real se hizo en el portátil:
 
-| Momento | pulsebar | Contador de Windows |
+| Momento | PulseBar | Contador de Windows |
 | --- | --- | --- |
 | En calma | 0 % | De 1 % a 4 % |
 | Con carga | 66 %, 71 % y 82 % | 66 %, 71 % y 82 % |
@@ -65,7 +65,7 @@ Los dos programas no miden exactamente el mismo intervalo, y por eso hay diferen
 
 - La exclusión de discos externos se probó con discos simulados, no con uno USB real.
 - Un disco externo conectado por Thunderbolt puede parecer interno.
-- Los discos se detectan al iniciar. Uno conectado después aparece al reiniciar pulsebar.
+- Los discos se detectan al iniciar. Uno conectado después aparece al reiniciar PulseBar.
 - Algunos discos SATA pueden no entregar su temperatura.
 
 [Índice](../00-indice.md)

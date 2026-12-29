@@ -69,7 +69,7 @@ Patrón usado: adaptador (adapter), para que el núcleo no dependa de la bibliot
 Comportamiento de la NVIDIA:
 
 - En reposo no se consultó, y siguió apagada durante cinco lecturas seguidas.
-- Se apagó sola mientras pulsebar la leía cada 2 segundos, así que la lectura no lo impide.
+- Se apagó sola mientras PulseBar la leía cada 2 segundos, así que la lectura no lo impide.
 - Al encenderse de nuevo, volvió a medirse.
 - En otros momentos estuvo encendida todo el tiempo, también sin leerla: Edge y el Explorador de Windows tenían cargado su controlador.
 
@@ -84,7 +84,7 @@ Falta medirlo con batería y durante más tiempo, en la verificación final.
 ## 7. Riesgos que quedan
 
 - La lectura puede tardar un tercio de segundo, así que la barra no la hace en el hilo que dibuja la pantalla.
-- Si se reinicia el controlador de una GPU, sus valores pueden quedar no disponibles hasta reiniciar pulsebar.
+- Si se reinicia el controlador de una GPU, sus valores pueden quedar no disponibles hasta reiniciar PulseBar.
 - En las Intel Arc dedicadas la biblioteca no da el identificador de Windows, así que no se sabe si están apagadas y siempre se consultan. No hay ninguna en los equipos revisados.
 - El motivo de un fallo de lectura se anota en el [registro de eventos](registro-de-eventos.md).
 

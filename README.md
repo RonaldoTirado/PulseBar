@@ -1,4 +1,4 @@
-# pulsebar
+# PulseBar
 
 Muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco en Windows 11.
 

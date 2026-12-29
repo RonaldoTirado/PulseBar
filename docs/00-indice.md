@@ -2,7 +2,7 @@
 
 # Índice
 
-pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco en Windows 11.
+PulseBar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco en Windows 11.
 
 ## Diseño
 
@@ -30,7 +30,7 @@ pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Icono e interacción](frontend/icono-e-interaccion.md): el menú, mover, ocultar y salir.
 - [Posición y monitores](frontend/posicion-y-monitores.md): dónde aparece la barra y cómo lo recuerda.
 - [Ventana de configuración](frontend/ventana-de-configuracion.md): límites, componentes, opacidad e inicio con Windows.
-- [Instalador](instalacion/instalador.md): instalar, actualizar y quitar pulsebar con un solo archivo.
+- [Instalador](instalacion/instalador.md): instalar, actualizar y quitar PulseBar con un solo archivo.
 - [Versiones](instalacion/versiones.md): cómo se numera y se genera cada una.
 - [Verificación final](seguridad/verificacion-final.md): ataques probados, ASVS y lo que queda sin probar.
 

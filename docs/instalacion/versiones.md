@@ -52,7 +52,7 @@ Después se sube la etiqueta y se adjuntan a GitHub Releases los dos archivos de
 | Falla alguna comprobación | Se detiene |
 | Todo correcto | Los tres archivos muestran el mismo número y la huella coincide |
 
-Los cambios sin guardar se probaron con el repositorio real. En los demás casos se simularon las respuestas de Git, porque las etiquetas las crea el usuario.
+Los cambios sin guardar y el caso correcto, con la etiqueta `v1.0.0`, se probaron con el repositorio real. En los demás se simularon las respuestas de Git, porque las etiquetas las crea el usuario.
 
 ## 6. Controles de seguridad
 
