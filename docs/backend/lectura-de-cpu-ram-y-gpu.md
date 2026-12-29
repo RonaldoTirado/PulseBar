@@ -41,6 +41,7 @@ Patrón usado: adaptador (adapter), para que el núcleo no dependa de la bibliot
 - La temperatura de CPU y RAM queda como no disponible: la entregará el servicio lector.
 - Si un componente falla, los demás se siguen leyendo.
 - Los componentes se detectan al iniciar.
+- Las GPU se abren aparte de la CPU y la RAM, para que una GPU bloqueada no las detenga.
 
 ## 3. Identificadores
 
@@ -82,9 +83,9 @@ Falta medirlo con batería y durante más tiempo, en la verificación final.
 
 ## 7. Riesgos que quedan
 
-- La lectura puede tardar un tercio de segundo, así que la barra no debe hacerla en el hilo que dibuja la pantalla.
+- La lectura puede tardar un tercio de segundo, así que la barra no la hace en el hilo que dibuja la pantalla.
 - Si se reinicia el controlador de una GPU, sus valores pueden quedar no disponibles hasta reiniciar pulsebar.
 - En las Intel Arc dedicadas la biblioteca no da el identificador de Windows, así que no se sabe si están apagadas y siempre se consultan. No hay ninguna en los equipos revisados.
-- El motivo de un fallo de lectura todavía no se anota: el [registro de eventos](registro-de-eventos.md) se conecta al construir la barra.
+- El motivo de un fallo de lectura se anota en el [registro de eventos](registro-de-eventos.md).
 
 [Índice](../00-indice.md)

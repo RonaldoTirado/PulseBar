@@ -121,8 +121,8 @@ Orden aprobado:
 5. Uso de CPU, RAM y GPU (hecha)
 6. Discos (hecha)
 7. Servicio lector (hecha): 7.1 lectura de sensores, 7.2 servicio con privilegios recortados, 7.3 registro de eventos
-8. Canal seguro (hecha, a la espera de confirmación): 8.1 formato y límites, 8.2 permisos de acceso, 8.3 comprobación del servicio real
-9. Barra en pantalla
+8. Canal seguro (hecha): 8.1 formato y límites, 8.2 permisos de acceso, 8.3 comprobación del servicio real
+9. Barra en pantalla (hecha, a la espera de confirmación)
 10. Icono e interacción
 11. Posición y monitores
 12. Ventana de configuración: 12.1 límites, 12.2 componentes y opacidad, 12.3 inicio con Windows

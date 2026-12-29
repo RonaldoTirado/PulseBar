@@ -4,8 +4,6 @@
 
 Lleva las temperaturas del servicio lector a la barra por un canal con nombre (named pipe). El motivo está en [canal con nombre de Windows](../decisiones-tomadas.md#canal-con-nombre-de-windows).
 
-El lado de la barra está listo, pero se usará al construirla.
-
 ## 1. Qué se construyó
 
 ```mermaid

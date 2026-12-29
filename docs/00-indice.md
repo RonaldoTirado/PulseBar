@@ -26,5 +26,6 @@ pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Servicio lector](backend/servicio-lector.md): temperaturas de CPU y RAM con privilegios recortados.
 - [Registro de eventos](backend/registro-de-eventos.md): qué se anota y cómo se resumen los fallos repetidos.
 - [Canal seguro](backend/canal-seguro.md): cómo llegan las temperaturas del servicio a la barra.
+- [Barra en pantalla](frontend/barra-en-pantalla.md): qué muestra, cómo se actualiza y cómo se mantiene encima.
 
 [Siguiente: Flujo del negocio →](01-flujo-del-negocio.md)
