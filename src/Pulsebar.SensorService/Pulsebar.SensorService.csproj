@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Pulsebar.Core\Pulsebar.Core.csproj" />
+    <ProjectReference Include="..\Pulsebar.Events\Pulsebar.Events.csproj" />
+    <ProjectReference Include="..\Pulsebar.Sensors\Pulsebar.Sensors.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pulsebar.SensorService.Tests" />
+  </ItemGroup>
+</Project>

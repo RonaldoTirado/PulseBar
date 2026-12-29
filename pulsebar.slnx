@@ -1,12 +1,16 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Pulsebar.Core/Pulsebar.Core.csproj" />
+    <Project Path="src/Pulsebar.Events/Pulsebar.Events.csproj" />
     <Project Path="src/Pulsebar.Sensors/Pulsebar.Sensors.csproj" />
+    <Project Path="src/Pulsebar.SensorService/Pulsebar.SensorService.csproj" />
     <Project Path="src/Pulsebar.Storage/Pulsebar.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pulsebar.Core.Tests/Pulsebar.Core.Tests.csproj" />
+    <Project Path="tests/Pulsebar.Events.Tests/Pulsebar.Events.Tests.csproj" />
     <Project Path="tests/Pulsebar.Sensors.Tests/Pulsebar.Sensors.Tests.csproj" />
+    <Project Path="tests/Pulsebar.SensorService.Tests/Pulsebar.SensorService.Tests.csproj" />
     <Project Path="tests/Pulsebar.Storage.Tests/Pulsebar.Storage.Tests.csproj" />
   </Folder>
 </Solution>

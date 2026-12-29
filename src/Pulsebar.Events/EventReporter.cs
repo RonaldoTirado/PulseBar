@@ -1,0 +1,62 @@
+using Pulsebar.Core.Measurements;
+
+namespace Pulsebar.Events;
+
+public sealed class EventReporter : ISensorFailureReporter
+{
+    private readonly IEventWriter _writer;
+    private readonly RepetitionFilter _failures;
+
+    public EventReporter(IEventWriter writer, TimeProvider clock)
+    {
+        _writer = writer;
+        _failures = new RepetitionFilter(writer, clock);
+    }
+
+    public void ReportServiceStarted()
+    {
+        _writer.Write(new EventEntry(100, EventSeverity.Information, "The sensor service started."));
+    }
+
+    public void ReportServiceStopped()
+    {
+        _failures.Flush();
+        _writer.Write(new EventEntry(101, EventSeverity.Information, "The sensor service stopped."));
+    }
+
+    public void ReportServiceStartFailed(Exception cause)
+    {
+        _writer.Write(new EventEntry(
+            102,
+            EventSeverity.Error,
+            $"The sensor service could not start. Cause: {Describe(cause)}."));
+    }
+
+    public void ReportFailedClose(Exception cause)
+    {
+        _writer.Write(new EventEntry(
+            103,
+            EventSeverity.Warning,
+            $"The sensors could not be closed. Cause: {Describe(cause)}."));
+    }
+
+    public void ReportMissingDriver()
+    {
+        _failures.Write(new EventEntry(200, EventSeverity.Warning, "The PawnIO driver is not installed."));
+    }
+
+    public void ReportFailedRead(ComponentKind kind, Exception? cause)
+    {
+        var reason = cause is null ? "no valid value" : Describe(cause);
+
+        _failures.Write(new EventEntry(
+            201,
+            EventSeverity.Warning,
+            $"The {kind} temperature could not be read. Cause: {reason}."));
+    }
+
+    private static string Describe(Exception cause)
+    {
+        return $"{cause.GetType().Name} (0x{cause.HResult:X8})";
+    }
+}
