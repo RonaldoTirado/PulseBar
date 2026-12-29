@@ -79,6 +79,36 @@ public class BarLocatorTests
         Assert.Equal(new ChosenPlace(monitorId, At(left, top)), BarLocator.Describe([Primary, Left], dropped));
     }
 
+    [Theory]
+    [InlineData(300, 400, 300, 400)]
+    [InlineData(1500, 1070, 1220, 1048)]
+    [InlineData(-300, -40, 0, 0)]
+    [InlineData(-400, 100, -700, 100)]
+    [InlineData(-3000, -900, -2560, -200)]
+    public void ABarBeingMovedStaysWholeInTheMonitorUnderItsCenter(int x, int y, int expectedX, int expectedY)
+    {
+        var moved = BarLocator.KeepOnScreen([Primary, Left], new Bounds(x, y, x + Bar.Width, y + Bar.Height));
+
+        Assert.Equal(new Bounds(expectedX, expectedY, expectedX + Bar.Width, expectedY + Bar.Height), moved);
+    }
+
+    [Theory]
+    [InlineData(200, 0)]
+    [InlineData(-30, -30)]
+    [InlineData(-900, -80)]
+    public void ABarWiderThanTheScreenCanBeMovedToSeeBothEnds(int x, int expectedX)
+    {
+        var moved = BarLocator.KeepOnScreen([Primary], new Bounds(x, 100, x + 2000, 132));
+
+        Assert.Equal(new Bounds(expectedX, 100, expectedX + 2000, 132), moved);
+    }
+
+    [Fact]
+    public void WithoutMonitorsTheMovementIsNotChanged()
+    {
+        Assert.Equal(Bar, BarLocator.KeepOnScreen([], Bar));
+    }
+
     [Fact]
     public void ADroppedBarReturnsToTheSamePoint()
     {

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -10,6 +11,7 @@ namespace Pulsebar.Bar;
 internal sealed partial class BarWindow : Window, IBarView
 {
     private const double FullPercent = 100;
+    private const int MovingMessage = 0x216;
 
     private readonly ObservableCollection<SegmentSlot> _slots = [];
     private BarPlacement _placement;
@@ -68,6 +70,7 @@ internal sealed partial class BarWindow : Window, IBarView
     {
         base.OnSourceInitialized(e);
         _handle = new WindowInteropHelper(this).Handle;
+        HwndSource.FromHwnd(_handle).AddHook(KeepOnScreenWhileMoving);
         OverlayWindow.SetClicksThrough(_handle, isEnabled: !_isMovable);
     }
 
@@ -101,13 +104,45 @@ internal sealed partial class BarWindow : Window, IBarView
         }
     }
 
+    private static nint KeepOnScreenWhileMoving(nint window, int message, nint wParam, nint lParam, ref bool isHandled)
+    {
+        if (message != MovingMessage)
+        {
+            return 0;
+        }
+
+        var proposed = Marshal.PtrToStructure<Bounds>(lParam);
+        Marshal.StructureToPtr(
+            BarLocator.KeepOnScreen(MonitorList.GetConnected(), proposed),
+            lParam,
+            fDeleteOld: false);
+        isHandled = true;
+
+        return 1;
+    }
+
+    private (int X, int Y)? FindPlace()
+    {
+        if (OverlayWindow.GetBounds(_handle) is not { } bounds)
+        {
+            return null;
+        }
+
+        var monitors = MonitorList.GetConnected();
+
+        if (!_isMovable)
+        {
+            return BarLocator.Locate(_placement, monitors, bounds);
+        }
+
+        var visible = BarLocator.KeepOnScreen(monitors, bounds);
+
+        return visible == bounds ? null : (visible.Left, visible.Top);
+    }
+
     private void Place()
     {
-        var target = _isMovable || OverlayWindow.GetBounds(_handle) is not { } bounds
-            ? null
-            : BarLocator.Locate(_placement, MonitorList.GetConnected(), bounds);
-
-        if (target is { } point)
+        if (FindPlace() is { } point)
         {
             OverlayWindow.KeepOnTopAt(_handle, point.X, point.Y);
         }

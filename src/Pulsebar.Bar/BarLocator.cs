@@ -25,11 +25,22 @@ internal static class BarLocator
         return KeepInside(monitor.Area, bar, x, y);
     }
 
+    public static Bounds KeepOnScreen(IReadOnlyList<ConnectedMonitor> monitors, Bounds bar)
+    {
+        if (FindClosest(monitors, bar) is not { } monitor)
+        {
+            return bar;
+        }
+
+        var x = KeepReachable(bar.Left, monitor.Area.Left, monitor.Area.Right - bar.Width);
+        var y = KeepReachable(bar.Top, monitor.Area.Top, monitor.Area.Bottom - bar.Height);
+
+        return new Bounds(x, y, x + bar.Width, y + bar.Height);
+    }
+
     public static ChosenPlace? Describe(IReadOnlyList<ConnectedMonitor> monitors, Bounds bar)
     {
-        var monitor = monitors.MinBy(monitor => GetSquaredDistance(monitor.Area, bar));
-
-        if (monitor is null)
+        if (FindClosest(monitors, bar) is not { } monitor)
         {
             return null;
         }
@@ -39,6 +50,11 @@ internal static class BarLocator
         var top = Scale(y - monitor.Area.Top, monitor.Dpi, StandardDpi);
 
         return BarPosition.TryCreate(left, top, out var position) ? new ChosenPlace(monitor.Id, position) : null;
+    }
+
+    private static ConnectedMonitor? FindClosest(IReadOnlyList<ConnectedMonitor> monitors, Bounds bar)
+    {
+        return monitors.MinBy(monitor => GetSquaredDistance(monitor.Area, bar));
     }
 
     private static (int X, int Y) GetSavedPoint(ConnectedMonitor monitor, BarPosition position)
@@ -60,6 +76,11 @@ internal static class BarLocator
         return (
             Math.Max(area.Left, Math.Min(x, area.Right - bar.Width)),
             Math.Max(area.Top, Math.Min(y, area.Bottom - bar.Height)));
+    }
+
+    private static int KeepReachable(int value, int start, int end)
+    {
+        return Math.Clamp(value, Math.Min(start, end), Math.Max(start, end));
     }
 
     private static long GetSquaredDistance(Bounds area, Bounds bar)

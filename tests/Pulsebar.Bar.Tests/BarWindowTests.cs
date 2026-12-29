@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -9,7 +10,7 @@ using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar.Tests;
 
-public class BarWindowTests
+public partial class BarWindowTests
 {
     private static readonly BarSegment[] Segments =
     [
@@ -131,6 +132,34 @@ public class BarWindowTests
     }
 
     [Fact]
+    public void WindowsCannotMoveTheBarOutOfTheScreen()
+    {
+        var area = MonitorList.GetConnected().Single(monitor => monitor.IsPrimary).Area;
+        var proposed = new Bounds(area.Left + 50, area.Top - 500, area.Left + 350, area.Top - 470);
+
+        var moved = RunWithWindow(window => ProposeMove(new WindowInteropHelper(window).Handle, proposed));
+
+        Assert.InRange(moved.Top, area.Top, area.Bottom - proposed.Height);
+        Assert.Equal((proposed.Width, proposed.Height), (moved.Width, moved.Height));
+    }
+
+    [Fact]
+    public void ABarBeingMovedReturnsToTheScreenWhenItIsOutside()
+    {
+        var top = RunWithWindow(window =>
+        {
+            window.StartMoving();
+            window.Top = -500;
+            window.Update(Segments);
+            FinishPendingWork(window);
+
+            return window.Top;
+        });
+
+        Assert.InRange(top, SystemParameters.VirtualScreenTop, double.MaxValue);
+    }
+
+    [Fact]
     public void AClickThatWasAlreadyReleasedDoesNotFail()
     {
         var (before, after) = RunWithWindow(window =>
@@ -173,6 +202,28 @@ public class BarWindowTests
         Assert.Equal(expectedLeft ?? SystemParameters.PrimaryScreenWidth - width, actualLeft, tolerance: 1.5);
         Assert.Equal(expectedTop, actualTop, tolerance: 1.5);
     }
+
+    private static Bounds ProposeMove(nint window, Bounds proposed)
+    {
+        const int MovingMessage = 0x216;
+        var pointer = Marshal.AllocHGlobal(Marshal.SizeOf<Bounds>());
+
+        try
+        {
+            Marshal.StructureToPtr(proposed, pointer, fDeleteOld: false);
+            _ = SendMessageW(window, MovingMessage, 0, pointer);
+
+            return Marshal.PtrToStructure<Bounds>(pointer);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(pointer);
+        }
+    }
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial nint SendMessageW(nint window, int message, nint wParam, nint lParam);
 
     private static bool LetsClicksThrough(BarWindow window)
     {
