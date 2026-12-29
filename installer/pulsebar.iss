@@ -50,10 +50,17 @@ Root: HKLM; Subkey: "{#EventSourceKey}"; Flags: uninsdeletekey
 Root: HKLM; Subkey: "{#EventSourceKey}"; ValueType: string; ValueName: "EventMessageFile"; ValueData: "{app}\sensors\System.Diagnostics.EventLog.Messages.dll"
 Root: HKLM; Subkey: "{#EventSourceKey}"; ValueType: dword; ValueName: "TypesSupported"; ValueData: "7"
 
+[UninstallDelete]
+Type: files; Name: "{app}\replacing"
+Type: files; Name: "{app}\first-start.lnk"
+Type: filesandordirs; Name: "{app}\bar.previous"
+Type: filesandordirs; Name: "{app}\sensors.previous"
+
 [Code]
 const
   WM_CLOSE = $10;
   BarMutex = 'Local\pulsebar';
+  BarWindow = 'pulsebar-tray';
   ServiceKey = '{#ServiceKey}';
   UninstallKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\';
   ProfilesKey = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\';
@@ -61,6 +68,12 @@ const
   RestartRequired = 3010;
   SetupFailed = 10;
   PreviousSuffix = '.previous';
+  DeleteAccess = $10000;
+  ShareAll = 7;
+  OpenExisting = 3;
+  OpenWithoutFollowingLinks = $02200000;
+  FileDispositionInfo = 4;
+  MaximumPathLength = 1024;
 
 var
   IsUpdate: Boolean;
@@ -68,8 +81,17 @@ var
   HasServiceFailure: Boolean;
   MustRestore: Boolean;
 
-function GetFileAttributes(Name: String): DWORD;
-external 'GetFileAttributesW@kernel32.dll stdcall';
+function CreateFile(Name: String; Access, Share: DWORD; Security: NativeUInt; Creation, Flags: DWORD; Template: NativeUInt): NativeUInt;
+external 'CreateFileW@kernel32.dll stdcall';
+
+function GetFinalPathNameByHandle(Handle: NativeUInt; Path: String; Length, Flags: DWORD): DWORD;
+external 'GetFinalPathNameByHandleW@kernel32.dll stdcall';
+
+function SetFileInformationByHandle(Handle: NativeUInt; InformationClass: Integer; var MustDelete: Byte; Size: DWORD): BOOL;
+external 'SetFileInformationByHandle@kernel32.dll stdcall';
+
+function CloseHandle(Handle: NativeUInt): BOOL;
+external 'CloseHandle@kernel32.dll stdcall';
 
 function RunHidden(Name, Parameters: String): Integer;
 begin
@@ -99,7 +121,7 @@ var
   Attempt: Integer;
   Window: HWND;
 begin
-  Window := FindWindowByWindowName('pulsebar-tray');
+  Window := FindWindowByWindowName(BarWindow);
 
   if Window <> 0 then
     PostMessage(Window, WM_CLOSE, 0, 0);
@@ -141,11 +163,22 @@ begin
   end;
 end;
 
-procedure OpenBar;
+procedure OpenWithExplorer(Name: String);
 var
   ExitCode: Integer;
 begin
-  ExecAsOriginalUser(ExpandConstant('{win}\explorer.exe'), ExpandConstant('"{#BarExe}"'), '', SW_SHOWNORMAL, ewNoWait, ExitCode);
+  ExecAsOriginalUser(ExpandConstant('{win}\explorer.exe'), '"' + Name + '"', '', SW_SHOWNORMAL, ewNoWait, ExitCode);
+end;
+
+procedure OpenBar;
+begin
+  OpenWithExplorer(ExpandConstant('{#BarExe}'));
+end;
+
+procedure ResumeService;
+begin
+  RunHidden('sc.exe', 'config {#ServiceName} start= auto');
+  RunHidden('net.exe', 'start {#ServiceName}');
 end;
 
 function MoveFolder(Source, Destination: String): Boolean;
@@ -164,50 +197,75 @@ begin
   end;
 end;
 
-function SetAsidePreviousFolder(Name: String): Boolean;
-var
-  Folder: String;
+function RemoveFolder(Folder: String): Boolean;
 begin
-  Folder := ExpandConstant('{app}\') + Name;
-
-  if DirExists(Folder) then
-    DelTree(Folder + PreviousSuffix, True, True, True);
-
-  Result := MoveFolder(Folder, Folder + PreviousSuffix);
+  Result := not DirExists(Folder) or DelTree(Folder, True, True, True);
 end;
 
-procedure RestorePreviousFolder(Name: String);
-var
-  Folder: String;
+function ReplacingMark: String;
 begin
-  Folder := ExpandConstant('{app}\') + Name;
+  Result := ExpandConstant('{app}\replacing');
+end;
 
-  if DirExists(Folder + PreviousSuffix) then
+function RestoreFolder(Folder: String): Boolean;
+begin
+  Result := not DirExists(Folder + PreviousSuffix)
+    or (RemoveFolder(Folder) and MoveFolder(Folder + PreviousSuffix, Folder));
+end;
+
+function UndoReplacement: Boolean;
+var
+  IsBarRestored, AreSensorsRestored: Boolean;
+begin
+  Result := not FileExists(ReplacingMark);
+
+  if not Result then
   begin
-    DelTree(Folder, True, True, True);
-    MoveFolder(Folder + PreviousSuffix, Folder);
+    IsBarRestored := RestoreFolder(ExpandConstant('{app}\bar'));
+    AreSensorsRestored := RestoreFolder(ExpandConstant('{app}\sensors'));
+    Result := IsBarRestored and AreSensorsRestored and DeleteFile(ReplacingMark);
   end;
+end;
+
+function RemovePreviousFolders: Boolean;
+begin
+  Result := RemoveFolder(ExpandConstant('{app}\bar') + PreviousSuffix)
+    and RemoveFolder(ExpandConstant('{app}\sensors') + PreviousSuffix);
+end;
+
+function SetAsideInstalledVersion: Boolean;
+var
+  Bar, Sensors: String;
+begin
+  Bar := ExpandConstant('{app}\bar');
+  Sensors := ExpandConstant('{app}\sensors');
+
+  Result := not DirExists(ExpandConstant('{app}'))
+    or (UndoReplacement
+      and RemovePreviousFolders
+      and SaveStringToFile(ReplacingMark, '', False)
+      and MoveFolder(Bar, Bar + PreviousSuffix)
+      and MoveFolder(Sensors, Sensors + PreviousSuffix));
 end;
 
 procedure RestorePreviousVersion;
 begin
   MustRestore := False;
-  RestorePreviousFolder('bar');
-  RestorePreviousFolder('sensors');
+  UndoReplacement;
 
   if IsUpdate then
   begin
-    RunHidden('sc.exe', 'config {#ServiceName} start= auto');
-    RunHidden('net.exe', 'start {#ServiceName}');
+    ResumeService;
     OpenBar;
   end;
 end;
 
-procedure RemovePreviousVersion;
+procedure AcceptNewVersion;
 begin
   MustRestore := False;
-  DelTree(ExpandConstant('{app}\bar') + PreviousSuffix, True, True, True);
-  DelTree(ExpandConstant('{app}\sensors') + PreviousSuffix, True, True, True);
+
+  if not FileExists(ReplacingMark) or DeleteFile(ReplacingMark) then
+    RemovePreviousFolders;
 end;
 
 function IsPawnIoCurrent: Boolean;
@@ -248,7 +306,7 @@ begin
     Result := 'No se pudo detener el servicio de pulsebar. Reinicia el equipo y vuelve a intentarlo.'
   else if not IsPawnIoCurrent and not InstallPawnIo then
     Result := 'No se pudo instalar PawnIO, que hace falta para leer la temperatura de la CPU.'
-  else if not SetAsidePreviousFolder('bar') or not SetAsidePreviousFolder('sensors') then
+  else if not SetAsideInstalledVersion then
     Result := 'Otro programa está usando los archivos de pulsebar. Ciérralo y vuelve a intentarlo.';
 
   if Result <> '' then
@@ -276,28 +334,40 @@ begin
     and (RunHidden('net.exe', 'start {#ServiceName}') = 0);
 end;
 
-procedure EnableStartWithWindows;
+procedure OpenBarForFirstTime;
 var
-  ExitCode: Integer;
+  Shortcut: String;
+  Attempt: Integer;
 begin
-  ExecAsOriginalUser(ExpandConstant('{#BarExe}'), '--start-with-windows', '', SW_HIDE, ewWaitUntilTerminated, ExitCode);
+  Shortcut := ExpandConstant('{app}\first-start.lnk');
+  CreateShellLink(Shortcut, '', ExpandConstant('{#BarExe}'), '--start-with-windows', ExpandConstant('{app}\bar'), '', 0, SW_SHOWNORMAL);
+  OpenWithExplorer(Shortcut);
+
+  for Attempt := 1 to 100 do
+  begin
+    if FindWindowByWindowName(BarWindow) <> 0 then
+      Break;
+    Sleep(100);
+  end;
+
+  DeleteFile(Shortcut);
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
-    RemovePreviousVersion;
+    AcceptNewVersion;
     HasServiceFailure := not RegisterService;
 
     if HasServiceFailure then
       SuppressibleMsgBox('No se pudo iniciar el servicio que lee las temperaturas. pulsebar funcionará sin las de CPU y RAM. Reinicia el equipo o repite la instalación.',
         mbError, MB_OK, IDOK);
 
-    if not IsUpdate then
-      EnableStartWithWindows;
-
-    OpenBar;
+    if IsUpdate then
+      OpenBar
+    else
+      OpenBarForFirstTime;
   end;
 end;
 
@@ -333,6 +403,25 @@ begin
         RegDeleteValue(HKU, Users[Index] + RunKey, 'pulsebar');
 end;
 
+procedure DeleteWithoutFollowingLinks(Name: String);
+var
+  Handle: NativeUInt;
+  FinalPath: String;
+  Length: DWORD;
+  MustDelete: Byte;
+begin
+  Handle := CreateFile(Name, DeleteAccess, ShareAll, 0, OpenExisting, OpenWithoutFollowingLinks, 0);
+  FinalPath := StringOfChar(' ', MaximumPathLength);
+  Length := GetFinalPathNameByHandle(Handle, FinalPath, MaximumPathLength, 0);
+  MustDelete := 1;
+
+  if (Length > 0) and (Length < MaximumPathLength)
+    and (CompareText(Copy(FinalPath, 1, Length), '\\?\' + Name) = 0) then
+    SetFileInformationByHandle(Handle, FileDispositionInfo, MustDelete, 1);
+
+  CloseHandle(Handle);
+end;
+
 procedure RemoveSettings;
 var
   Users: TArrayOfString;
@@ -347,14 +436,13 @@ begin
     begin
       StringChangeEx(Folder, '%SystemDrive%', ExpandConstant('{sd}'), True);
       Folder := Folder + '\AppData\Local\pulsebar';
+      DeleteWithoutFollowingLinks(Folder + '\settings.json');
+      DeleteWithoutFollowingLinks(Folder + '\settings.json.bak');
+      DeleteWithoutFollowingLinks(Folder + '\settings.json.tmp');
+      DeleteWithoutFollowingLinks(Folder);
 
-      if DirExists(Folder) and ((GetFileAttributes(Folder) and FILE_ATTRIBUTE_REPARSE_POINT) = 0) then
-      begin
-        DeleteFile(Folder + '\settings.json');
-        DeleteFile(Folder + '\settings.json.bak');
-        DeleteFile(Folder + '\settings.json.tmp');
-        RemoveDir(Folder);
-      end;
+      if DirExists(Folder) then
+        SuppressibleMsgBox('No se pudo quitar toda la configuración. Puedes borrar esta carpeta a mano: ' + Folder, mbError, MB_OK, IDOK);
     end;
 end;
 
@@ -377,7 +465,8 @@ begin
 
     if not StopService or (RegKeyExists(HKLM, ServiceKey) and (RunHidden('sc.exe', 'delete {#ServiceName}') <> 0)) then
     begin
-      SuppressibleMsgBox('No se pudo quitar el servicio de pulsebar. Reinicia el equipo y vuelve a desinstalarlo.', mbError, MB_OK, IDOK);
+      ResumeService;
+      SuppressibleMsgBox('No se pudo quitar el servicio de pulsebar. Reinicia el equipo y vuelve a desinstalarlo. Mientras tanto, puedes abrir la barra desde el menú Inicio.', mbError, MB_OK, IDOK);
       Abort;
     end;
 

@@ -55,8 +55,6 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         if (e.Args.Contains(StartWithWindowsArgument, StringComparer.Ordinal))
         {
             WindowsStartup.ForCurrentUser(_events).TrySet(isEnabled: true);
-            Shutdown();
-            return;
         }
 
         if (!IsOnlyInstance())
