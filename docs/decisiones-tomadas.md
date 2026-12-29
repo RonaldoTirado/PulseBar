@@ -427,4 +427,13 @@ La barra se inicia con la clave Run del Registro, en la parte del usuario. Ese a
 - **Descartado, Programador de tareas:** no aparece en Aplicaciones de arranque, es más complejo y puede exigir permisos de administrador.
 - **Consecuencia:** Windows puede abrir la barra unos segundos después de iniciar sesión. Copiar el archivo de configuración a otro equipo no copia este ajuste.
 
+## Atenuar la barra bajo el puntero
+
+Mientras el puntero está sobre la barra fija, toda la barra baja a un 15 % de opacidad, incluido el texto. No se oculta y sigue midiendo. Al salir el puntero vuelve a su aspecto normal.
+
+- **Justificación:** los clics ya la atraviesan, pero tapaba lo que se quería pulsar. Así se ve lo de abajo sin perder de vista dónde está la barra.
+- **Descartado, atenuar solo el fondo:** los números seguirían encima de lo que se quiere pulsar.
+- **Descartado, un porcentaje configurable:** agrega un ajuste que guardar y validar para algo que se cambiaría una sola vez.
+- **Consecuencia:** los valores casi no se leen con el puntero encima. Como la barra no recibe eventos del ratón, consulta la posición del puntero 10 veces por segundo; no lee clics ni teclas, ni guarda la posición. En movimiento no se atenúa, y oculta no consulta nada.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

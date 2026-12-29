@@ -9,6 +9,7 @@ i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SS
 ```
 
 - Es una barra de una sola línea, encima de las demás ventanas. Los clics la atraviesan.
+- Con el puntero encima se atenúa, para ver lo que hay debajo.
 - Se actualiza cada 2 segundos. Cada número cambia de color si su nivel es alto o crítico.
 - La temperatura aparece solo donde exista un sensor.
 - Nunca se conecta a internet ni guarda las mediciones.

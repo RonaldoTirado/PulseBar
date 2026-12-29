@@ -24,7 +24,8 @@ stateDiagram-v2
 | `BarMenu` | Decide qué opciones hay en cada estado |
 | `BarController` | Cambia de estado y coordina la ventana con las mediciones |
 | `MeasurementLoop` | Se detiene y se reanuda |
-| `BarWindow` | Se deja arrastrar solo en movimiento |
+| `BarWindow` | Se deja arrastrar solo en movimiento y se atenúa bajo el puntero |
+| `OverlayWindow` | Consulta a Windows la posición del puntero |
 
 ## 2. Reglas
 
@@ -37,7 +38,8 @@ stateDiagram-v2
 - El menú se abre con cualquiera de los dos botones del ratón o con el teclado.
 - Al pasar el ratón por el icono se ve la versión instalada.
 - En movimiento, la barra tiene un borde verde y recibe los clics.
-- Oculta, no se mide nada.
+- Fija y con el puntero encima, toda la barra [se atenúa a un 15 %](../decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero). En movimiento no se atenúa.
+- Oculta, no se mide nada ni se consulta el puntero.
 - Al mostrarla aparecen guiones. La primera lectura se descarta, porque promediaría todo el tiempo oculto.
 - Mientras hay un menú abierto, la barra no se pone por delante, para no taparlo.
 - Si Windows no acepta el icono, se anota y se reintenta cada 5 segundos.
@@ -50,7 +52,7 @@ stateDiagram-v2
 
 ## 4. Cómo se verifica
 
-`mise run test` comprueba las opciones de cada estado, que se rechacen las que no corresponden, la pausa de las mediciones y que la barra solo reciba clics en movimiento.
+`mise run test` comprueba las opciones de cada estado, que se rechacen las que no corresponden, la pausa de las mediciones, que la barra solo reciba clics en movimiento y que se atenúe solo fija y con el puntero encima.
 
 En el portátil, con el icono real:
 
@@ -60,11 +62,14 @@ En el portátil, con el icono real:
 | Arrastrar | Se movió y conservó el lugar tras actualizarse, ocultarse y mostrarse |
 | Fijar | Los clics la atraviesan de nuevo |
 | Oculta durante 8 segundos | 16 ms de procesador |
+| Puntero real encima | Baja a 15 %, sigue visible y los clics la atraviesan. Al salir vuelve a 100 % |
+| Consultar el puntero durante 15 segundos | 219 ms de procesador, 1,5 % de un núcleo |
 | Salir | Se cerró en 1,3 segundos, sin errores |
 
 ## 5. Controles de seguridad
 
 - El menú solo ejecuta opciones permitidas en el estado actual.
+- Del ratón solo se consulta la posición, que no se guarda ni se anota. No se leen clics ni teclas.
 - Las funciones de Windows se cargan solo desde la carpeta del sistema.
 
 ## 6. Riesgos que quedan

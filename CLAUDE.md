@@ -26,7 +26,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - La barra lee los usos y las temperaturas de GPU y disco (el disco, directamente de Windows); el servicio, [solo las de CPU y RAM](docs/03-backend.md#5-quién-lee-cada-medición).
 - La barra le pide las temperaturas por un [canal con nombre](docs/03-backend.md#4-comunicación-entre-la-barra-y-el-servicio), con una única petición posible.
 - [WPF](docs/04-frontend.md#1-tecnología) para la barra, el icono y la configuración.
-- La barra es [texto compacto con etiquetas](docs/04-frontend.md#2-aspecto-de-la-barra).
+- La barra es [texto compacto con etiquetas](docs/04-frontend.md#2-aspecto-de-la-barra). Fija, [se atenúa bajo el puntero](docs/decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero).
 - Se instala con un [instalador de Inno Setup](docs/03-backend.md#6-instalación) que incluye .NET y PawnIO.
 - [Amenazas y controles](docs/05-seguridad-e-integraciones.md#3-amenazas-y-controles). Verificación con ASVS 5.0, nivel 2 en lo que aplique.
 - Errores y rechazos en el [registro de eventos de Windows](docs/03-backend.md#7-registro-de-eventos).
