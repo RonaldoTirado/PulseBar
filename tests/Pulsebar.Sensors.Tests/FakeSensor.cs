@@ -2,7 +2,7 @@ using LibreHardwareMonitor.Hardware;
 
 namespace Pulsebar.Sensors.Tests;
 
-internal sealed class FakeSensor(IHardware hardware, string name) : ISensor
+internal sealed class FakeSensor(IHardware hardware, SensorType type, string name) : ISensor
 {
     public IControl Control => null!;
 
@@ -22,7 +22,7 @@ internal sealed class FakeSensor(IHardware hardware, string name) : ISensor
 
     public IReadOnlyList<IParameter> Parameters => [];
 
-    public SensorType SensorType => SensorType.Load;
+    public SensorType SensorType => type;
 
     public float? Value { get; private set; }
 

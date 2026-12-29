@@ -61,4 +61,54 @@ public class SensorSelectionTests
 
         Assert.Equal(Reading.Unavailable, SensorSelection.SelectGpuTemperature(sensors));
     }
+
+    [Theory]
+    [InlineData("CPU Package")]
+    [InlineData("Core (Tctl/Tdie)")]
+    [InlineData("Core (Tdie)")]
+    [InlineData("Core (Tctl)")]
+    [InlineData("Core Max")]
+    public void TheCpuTemperatureIsFoundInIntelAndAmdSensors(string name)
+    {
+        SensorSample[] sensors =
+        [
+            new(SensorType.Temperature, "CPU Core #1 Distance to TjMax", 40),
+            new(SensorType.Power, name, 15),
+            new(SensorType.Temperature, name, 62),
+        ];
+
+        Assert.Equal(62, SensorSelection.SelectSystemTemperature(ComponentKind.Cpu, sensors).Value);
+    }
+
+    [Fact]
+    public void ThePackageTemperatureIsPreferredAndTheHottestCoreReplacesIt()
+    {
+        SensorSample coreMax = new(SensorType.Temperature, "Core Max", 70);
+
+        Assert.Equal(66, SelectCpu(coreMax, new(SensorType.Temperature, "CPU Package", 66)).Value);
+        Assert.Equal(70, SelectCpu(coreMax, new(SensorType.Temperature, "CPU Package", null)).Value);
+    }
+
+    [Fact]
+    public void TheLimitsOfAMemoryModuleAreNotItsTemperature()
+    {
+        SensorSample[] limits =
+        [
+            new(SensorType.Temperature, "Temperature Sensor Resolution", 0.25),
+            new(SensorType.Temperature, "Thermal Sensor High Limit", 85),
+            new(SensorType.Temperature, "Thermal Sensor Critical Limit", 95),
+        ];
+
+        Assert.Equal(Reading.Unsupported, SensorSelection.SelectSystemTemperature(ComponentKind.Ram, limits));
+        Assert.Equal(
+            44,
+            SensorSelection.SelectSystemTemperature(
+                ComponentKind.Ram,
+                [.. limits, new(SensorType.Temperature, "DIMM #2", 44)]).Value);
+    }
+
+    private static Reading SelectCpu(params SensorSample[] sensors)
+    {
+        return SensorSelection.SelectSystemTemperature(ComponentKind.Cpu, sensors);
+    }
 }

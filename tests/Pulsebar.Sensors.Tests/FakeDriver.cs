@@ -6,9 +6,13 @@ internal sealed class FakeDriver : IHardware
 {
     private readonly FakeSensor _sensor;
 
-    public FakeDriver()
+    public FakeDriver(
+        HardwareType hardwareType = HardwareType.GpuNvidia,
+        SensorType sensorType = SensorType.Load,
+        string sensorName = "GPU Core")
     {
-        _sensor = new FakeSensor(this, "GPU Core");
+        HardwareType = hardwareType;
+        _sensor = new FakeSensor(this, sensorType, sensorName);
     }
 
     public event SensorEventHandler? SensorAdded
@@ -25,7 +29,9 @@ internal sealed class FakeDriver : IHardware
 
     public float? NextValue { get; set; }
 
-    public HardwareType HardwareType => HardwareType.GpuNvidia;
+    public Exception? Failure { get; set; }
+
+    public HardwareType HardwareType { get; }
 
     public Identifier Identifier { get; } = new("fake");
 
@@ -41,6 +47,11 @@ internal sealed class FakeDriver : IHardware
 
     public void Update()
     {
+        if (Failure is not null)
+        {
+            throw Failure;
+        }
+
         if (NextValue is float value)
         {
             _sensor.Renew(value);
