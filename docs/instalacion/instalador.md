@@ -52,6 +52,8 @@ sequenceDiagram
 | Inicio con Windows | Lo activa la propia barra, en el usuario que la usa y no en el administrador que instala |
 | Desinstalar | Pregunta si quitar la configuración y PawnIO. Por defecto, los conserva |
 | Falla antes de terminar | Repone la versión anterior y la vuelve a abrir |
+| Se corta a mitad de la copia | Una marca lo recuerda. Al repetir la instalación se parte de la versión completa |
+| No se puede desinstalar | El servicio sigue funcionando y se avisa |
 | El servicio no inicia | Se avisa, y la barra queda instalada sin las temperaturas de CPU y RAM |
 
 ## 3. Dónde vive
@@ -76,9 +78,15 @@ En el portátil, con permisos de administrador concedidos en cada paso:
 | Instalar | 28 segundos. La barra mostró la temperatura de la CPU sin permisos altos |
 | Servicio | En marcha, con un solo privilegio, reinicio automático y sin canal de diagnóstico ni conexiones |
 | Archivos | Ningún permiso de escritura para usuarios normales |
+| Instalar sin PawnIO en el equipo | Lo instaló, sin reiniciar, y la barra mostró la temperatura de la CPU |
 | Actualizar | Conservó la configuración y el inicio desactivado |
 | Instalar una versión más antigua | Rechazado, sin cambios |
 | Actualizar con un archivo en uso | Falló y volvió la versión anterior, con su servicio y su barra |
+| Actualizar con restos bloqueados de otra actualización | Falló sin tocar la versión instalada |
+| Repetir tras una copia a medias | Volvió la versión completa, aunque el segundo intento también falló |
+| Reponer con la barra bloqueada | El servicio se repuso igual. Repetir la instalación lo arregló todo |
+| Desinstalar sin poder borrar el servicio | Se canceló y el servicio siguió en marcha |
+| Quitar la configuración con un enlace como trampa | El archivo ajeno quedó intacto |
 | Actualizar desde una consola de administrador | La barra se abrió con permisos normales |
 | Desinstalar | No quedó nada, salvo lo que se eligió conservar |
 
@@ -93,14 +101,16 @@ Los pasos se ejecutaron en modo silencioso. Las dos preguntas de la desinstalaci
 - Los usuarios normales no pueden modificar nada de lo instalado.
 - El instalador ejecuta las órdenes de Windows desde la carpeta del sistema, no desde donde se descargó.
 - La carpeta de instalación es fija, porque una carpeta que cualquiera pueda modificar daría acceso a los permisos del servicio.
-- Al quitar la configuración se borran solo sus archivos por nombre, y nunca a través de un enlace a otra carpeta.
+- Al quitar la configuración se borran solo sus archivos por nombre, y nunca a través de un enlace: se comprueba la ruta real de cada archivo ya abierto. Si algo no se puede borrar, se avisa.
 
 ## 7. Riesgos que quedan
 
 - El instalador no está firmado: Windows puede mostrar un aviso de autor desconocido. Su huella SHA-256 permite comprobar que es el generado.
-- No se probó instalar ni quitar PawnIO, porque ya estaba en el portátil y no se quiso alterar.
+- Al quitar PawnIO, su desinstalador dejó algunos archivos suyos en el equipo. No impidieron volver a instalarlo.
 - No se revisaron a la vista las pantallas del asistente.
-- Si se corta la energía durante la copia, hay que repetir la instalación.
+- Si se corta la energía durante la copia, hay que repetir la instalación. Se probó simulando el corte.
+- No se probó instalar desde un usuario normal con la contraseña de otra cuenta de administrador.
+- El aviso de que no se pudo borrar la configuración no se probó.
 - Al cerrar la barra se cierran también las que tengan abiertas otros usuarios del equipo.
 
 [Índice](../00-indice.md)
