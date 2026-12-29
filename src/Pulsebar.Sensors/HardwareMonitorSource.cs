@@ -21,7 +21,8 @@ public sealed class HardwareMonitorSource : IMeasurementSource, IDisposable
             .. computer.Hardware
                 .Select(LibreHardware.TryCreate)
                 .OfType<LibreHardware>()
-                .Where(hardware => kinds.Contains(hardware.Component.Kind)),
+                .Where(hardware => kinds.Contains(hardware.Component.Kind))
+                .OrderByDescending(hardware => hardware.IsIntegratedGpu),
         ];
     }
 

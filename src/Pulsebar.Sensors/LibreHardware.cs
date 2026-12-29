@@ -21,6 +21,8 @@ internal sealed class LibreHardware : IMonitoredHardware
 
     public string? DeviceId { get; }
 
+    public bool IsIntegratedGpu { get; private init; }
+
     public static LibreHardware? TryCreate(IHardware hardware)
     {
         var identifier = hardware.Identifier.ToString();
@@ -28,7 +30,7 @@ internal sealed class LibreHardware : IMonitoredHardware
         return hardware switch
         {
             GenericGpu gpu => CreateGpu(gpu, identifier),
-            { HardwareType: HardwareType.Cpu } => Create(hardware, ComponentKind.Cpu, identifier, "CPU"),
+            { HardwareType: HardwareType.Cpu } => Create(hardware, ComponentKind.Cpu, identifier, CpuName.Shorten(hardware.Name)),
             { HardwareType: HardwareType.Memory } when identifier == TotalMemoryIdentifier =>
                 Create(hardware, ComponentKind.Ram, identifier, "RAM"),
             _ => null,
@@ -45,7 +47,10 @@ internal sealed class LibreHardware : IMonitoredHardware
         var deviceId = GpuDeviceId.Normalize(gpu.DeviceId);
         var component = new Component(ComponentKind.Gpu, deviceId ?? identifier, GpuName.Shorten(gpu.Name));
 
-        return new LibreHardware(gpu, component, deviceId);
+        return new LibreHardware(gpu, component, deviceId)
+        {
+            IsIntegratedGpu = GpuType.IsIntegrated(identifier, gpu.Name),
+        };
     }
 
     private static LibreHardware Create(IHardware hardware, ComponentKind kind, string identifier, string name)
