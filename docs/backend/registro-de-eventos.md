@@ -31,6 +31,7 @@ flowchart TD
 | 302 | Error | El canal no es del servicio real. Lo anota la barra |
 | 400 | Error | Fallo inesperado de la barra |
 | 401 | Advertencia | El archivo de configuración tiene un problema |
+| 402 | Advertencia | Windows no aceptó el icono de la barra |
 
 ## 3. Reglas
 

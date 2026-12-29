@@ -49,7 +49,7 @@ sequenceDiagram
 
 - La barra aparece con la primera medición.
 - No toma el foco, no sale en la barra de tareas ni en Alt+Tab.
-- La posición inicial es la esquina inferior derecha del monitor principal, sobre la barra de tareas. Moverla llega con la fase de posición y monitores.
+- La posición inicial es la esquina inferior derecha del monitor principal, sobre la barra de tareas. Se mueve desde el [icono](icono-e-interaccion.md).
 
 ## 3. Dónde vive
 
@@ -79,7 +79,6 @@ En el portátil, sin el servicio instalado:
 
 ## 6. Riesgos que quedan
 
-- Todavía no hay icono: se cierra desde el Administrador de tareas.
 - No se probó sobre juegos ni con varios monitores.
 - No se probó junto con el servicio instalado. Cada parte se comprobó por separado.
 - Si una GPU se bloquea, aparecen con guion todas las GPU, porque se leen juntas. Lo mismo pasa con los discos.
