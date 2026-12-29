@@ -1,6 +1,8 @@
 using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Pulsebar.Core.Levels;
@@ -94,6 +96,65 @@ public class BarWindowTests
 
         Assert.All(edges, edge => Assert.Equal(edges[0], edge, tolerance: 1.5));
         Assert.All(edges, edge => Assert.InRange(edge, 0, SystemParameters.WorkArea.Right));
+    }
+
+    [Fact]
+    public void TheBarCanBeMovedOnlyInMoveMode()
+    {
+        var styles = RunWithWindow(window =>
+        {
+            var atStart = LetsClicksThrough(window);
+            window.SetMovable(true);
+            var moving = LetsClicksThrough(window);
+            window.SetMovable(false);
+
+            return (atStart, moving, LetsClicksThrough(window));
+        });
+
+        Assert.Equal((true, false, true), styles);
+    }
+
+    [Fact]
+    public void AMovedBarKeepsItsPlaceWhileItIsBeingMoved()
+    {
+        var left = RunWithWindow(window =>
+        {
+            window.SetMovable(true);
+            window.Left = 40;
+            window.Update(Segments);
+            FinishPendingWork(window);
+
+            return window.Left;
+        });
+
+        Assert.Equal(40, left);
+    }
+
+    [Fact]
+    public void AClickThatWasAlreadyReleasedDoesNotFail()
+    {
+        var (before, after) = RunWithWindow(window =>
+        {
+            window.SetMovable(true);
+            var left = window.Left;
+            window.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+            {
+                RoutedEvent = UIElement.MouseLeftButtonDownEvent,
+            });
+            window.SetMovable(false);
+            window.Update(Segments[..1]);
+            window.Update(Segments);
+            FinishPendingWork(window);
+
+            return (left, window.Left);
+        });
+
+        Assert.Equal(before, after, tolerance: 1.5);
+    }
+
+    private static bool LetsClicksThrough(BarWindow window)
+    {
+        return OverlayWindow.HasClicksThrough(new WindowInteropHelper(window).Handle);
     }
 
     private static void FinishPendingWork(BarWindow window)

@@ -4,6 +4,13 @@ namespace Pulsebar.Bar.Tests;
 
 internal sealed class FakeSource : IMeasurementSource, ITemperatureSource, IDisposable
 {
+    private int _readCount;
+    private int _finishedCount;
+
+    public int ReadCount => _readCount;
+
+    public int FinishedCount => _finishedCount;
+
     public bool FailsToClose { get; init; }
 
     public ManualResetEventSlim? Blocker { get; set; }
@@ -14,7 +21,9 @@ internal sealed class FakeSource : IMeasurementSource, ITemperatureSource, IDisp
 
     public IReadOnlyList<ComponentMeasurement> Read()
     {
+        Interlocked.Increment(ref _readCount);
         Blocker?.Wait(TimeSpan.FromSeconds(10));
+        Interlocked.Increment(ref _finishedCount);
 
         return Failure is not null
             ? throw Failure

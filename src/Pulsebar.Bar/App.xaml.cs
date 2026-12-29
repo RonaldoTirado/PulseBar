@@ -16,12 +16,13 @@ internal sealed partial class App : Application, IDisposable
     private readonly EventReporter _events = new(new WindowsEventWriter(), TimeProvider.System);
     private readonly CancellationTokenSource _stopping = new();
     private readonly Mutex _singleInstance = new(initiallyOwned: false, SingleInstanceName);
-    private BarSettings _settings = BarSettings.Default;
-    private BarWindow? _window;
+    private BarController? _controller;
+    private TrayIcon? _trayIcon;
     private Task _measuring = Task.CompletedTask;
 
     public void Dispose()
     {
+        _trayIcon?.Dispose();
         _stopping.Dispose();
         _singleInstance.Dispose();
     }
@@ -37,15 +38,20 @@ internal sealed partial class App : Application, IDisposable
             return;
         }
 
-        _settings = LoadSettings();
-        _window = new BarWindow(_settings.OpacityPercent);
-
+        var settings = LoadSettings();
         var sources = MeasurementSources.Create(_events);
         var loop = new MeasurementLoop(
             sources,
             PublishFromBackground,
             _events,
             MeasurementLoop.DefaultInterval);
+        var controller = new BarController(
+            new BarWindow(settings.OpacityPercent),
+            loop,
+            settings,
+            exit: Shutdown);
+        _controller = controller;
+        _trayIcon = new TrayIcon(() => BarMenu.GetCommands(controller.Mode), controller.Execute, _events);
         _measuring = Task.Run(() => MeasureAsync(sources, loop));
     }
 
@@ -100,7 +106,7 @@ internal sealed partial class App : Application, IDisposable
 
     private void PublishFromBackground(IReadOnlyList<ComponentMeasurement> measurements)
     {
-        Dispatcher.BeginInvoke(() => _window?.Update(BarContent.Create(measurements, _settings)));
+        Dispatcher.BeginInvoke(() => _controller?.Publish(measurements));
     }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

@@ -1,0 +1,138 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using Pulsebar.Events;
+
+namespace Pulsebar.Bar;
+
+internal sealed partial class TrayIcon : IDisposable
+{
+    private const string Tooltip = "pulsebar";
+    private const int IconId = 1;
+    private const nint ApplicationIconResource = 32512;
+    private const int CallbackMessage = 0x8001;
+    private const int ContextMenuEvent = 0x7B;
+    private const int SelectEvent = 0x400;
+    private const int KeyboardSelectEvent = 0x401;
+
+    private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
+
+    private readonly HwndSource _window;
+    private readonly nint _icon;
+    private readonly int _taskbarCreatedMessage;
+    private readonly Func<IReadOnlyList<BarCommand>> _getCommands;
+    private readonly Action<BarCommand> _execute;
+    private readonly EventReporter _events;
+    private readonly DispatcherTimer _retry;
+
+    public TrayIcon(Func<IReadOnlyList<BarCommand>> getCommands, Action<BarCommand> execute, EventReporter events)
+    {
+        _events = events;
+        _getCommands = getCommands;
+        _execute = execute;
+        _taskbarCreatedMessage = RegisterWindowMessageW("TaskbarCreated");
+        _icon = LoadApplicationIcon();
+        _window = new HwndSource(new HwndSourceParameters("pulsebar-tray") { WindowStyle = 0 });
+        _window.AddHook(HandleMessage);
+        _retry = new DispatcherTimer { Interval = RetryInterval };
+        _retry.Tick += (_, _) => Add();
+        Add();
+    }
+
+    public void Dispose()
+    {
+        _retry.Stop();
+        var data = CreateData();
+        Shell_NotifyIconW(NotifyDelete, ref data);
+        _window.Dispose();
+        DestroyIcon(_icon);
+    }
+
+    private static nint LoadApplicationIcon()
+    {
+        var size = GetSystemMetricsForDpi(SmallIconWidth, GetDpiForSystem());
+        var icon = LoadImageW(GetModuleHandleW(null), ApplicationIconResource, IconImage, size, size, 0);
+
+        return icon != 0 ? icon : throw new Win32Exception();
+    }
+
+    private void Add()
+    {
+        var data = CreateData();
+        var isAdded = Shell_NotifyIconW(NotifyAdd, ref data) || Shell_NotifyIconW(NotifyModify, ref data);
+
+        if (isAdded)
+        {
+            Shell_NotifyIconW(NotifySetVersion, ref data);
+            _retry.Stop();
+        }
+        else
+        {
+            _events.ReportMissingIcon();
+            _retry.Start();
+        }
+    }
+
+    private nint HandleMessage(nint window, int message, nint wParam, nint lParam, ref bool handled)
+    {
+        if (message == _taskbarCreatedMessage)
+        {
+            Add();
+        }
+        else if (message == CallbackMessage && IsMenuRequest((int)(lParam & 0xFFFF)))
+        {
+            handled = true;
+            ShowMenu(x: (short)(wParam & 0xFFFF), y: (short)((wParam >> 16) & 0xFFFF));
+        }
+
+        return 0;
+    }
+
+    private static bool IsMenuRequest(int notification)
+    {
+        return notification is ContextMenuEvent or SelectEvent or KeyboardSelectEvent;
+    }
+
+    private void ShowMenu(int x, int y)
+    {
+        var menu = CreatePopupMenu();
+
+        try
+        {
+            foreach (var command in _getCommands())
+            {
+                AppendMenuW(menu, 0, (nint)command, BarMenu.GetText(command));
+            }
+
+            SetForegroundWindow(_window.Handle);
+            var chosen = TrackPopupMenuEx(menu, MenuReturnsCommand | MenuAboveCursor, x, y, _window.Handle, 0);
+
+            if (chosen != 0)
+            {
+                _execute((BarCommand)chosen);
+            }
+        }
+        finally
+        {
+            DestroyMenu(menu);
+        }
+    }
+
+    private unsafe NotifyIconData CreateData()
+    {
+        var data = new NotifyIconData
+        {
+            Size = sizeof(NotifyIconData),
+            Window = _window.Handle,
+            Id = IconId,
+            Flags = HasMessage | HasIcon | HasTooltip | ShowsTooltip,
+            CallbackMessage = CallbackMessage,
+            Icon = _icon,
+            Version = NotifyVersion,
+        };
+        MemoryMarshal.Cast<char, ushort>(Tooltip.AsSpan()).CopyTo(new Span<ushort>(data.Tip, TipLength));
+
+        return data;
+    }
+}

@@ -97,6 +97,11 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
             $"The settings file has a problem and default values were used. Status: {status}."));
     }
 
+    public void ReportMissingIcon()
+    {
+        _failures.Write(new EventEntry(402, EventSeverity.Warning, "Windows did not accept the icon of the bar."));
+    }
+
     public void Flush()
     {
         _failures.Flush();

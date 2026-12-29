@@ -68,6 +68,23 @@ public sealed class GuardedSourceTests : IDisposable
     }
 
     [Fact]
+    public void AResultThatArrivesLateIsReplacedByAFreshOne()
+    {
+        using var blocker = new ManualResetEventSlim();
+        using var guarded = Guard(() => _source);
+        guarded.Read();
+        _source.Blocker = blocker;
+        AssertUnavailable(guarded.Read());
+        blocker.Set();
+        Assert.True(SpinWait.SpinUntil(() => _source.FinishedCount == 2, TimeSpan.FromSeconds(5)));
+        Thread.Sleep(50);
+
+        guarded.Read();
+
+        Assert.Equal(3, _source.FinishedCount);
+    }
+
+    [Fact]
     public void AFailureToCloseIsReported()
     {
         var guarded = Guard(() => new FakeSource { FailsToClose = true });

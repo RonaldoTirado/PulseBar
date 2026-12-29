@@ -32,4 +32,11 @@ public sealed record ComponentMeasurement
 
         return new ComponentMeasurement(gpu, isAsleep: true, Reading.Unavailable, Reading.Unavailable);
     }
+
+    public ComponentMeasurement WithoutValues()
+    {
+        var temperature = Temperature == Reading.Unsupported ? Reading.Unsupported : Reading.Unavailable;
+
+        return Active(Component, Reading.Unavailable, temperature);
+    }
 }

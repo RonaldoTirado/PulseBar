@@ -22,6 +22,7 @@ internal sealed class GuardedSource(
             return _unavailable;
         }
 
+        DiscardLateResult();
         var limit = _source is null ? timeouts.Open : timeouts.Read;
         _pending ??= Task.Run(OpenAndRead);
 
@@ -32,11 +33,7 @@ internal sealed class GuardedSource(
             return _unavailable;
         }
 
-        var finished = _pending;
-        _pending = null;
-        _isLate = false;
-
-        return Collect(finished);
+        return Collect();
     }
 
     public void Dispose()
@@ -56,6 +53,14 @@ internal sealed class GuardedSource(
         }
     }
 
+    private void DiscardLateResult()
+    {
+        if (_isLate && _pending is { IsCompleted: true })
+        {
+            Collect();
+        }
+    }
+
     private static bool HasFinished(Task task, TimeSpan limit)
     {
         return Task.WaitAny([task], limit) >= 0;
@@ -68,8 +73,11 @@ internal sealed class GuardedSource(
         return _source.Read();
     }
 
-    private IReadOnlyList<ComponentMeasurement> Collect(Task<IReadOnlyList<ComponentMeasurement>> finished)
+    private IReadOnlyList<ComponentMeasurement> Collect()
     {
+        var finished = _pending!;
+        _pending = null;
+        _isLate = false;
         _failedToOpenAt = _source is null ? clock.GetTimestamp() : null;
 
         if (finished.Exception is { } failure)
@@ -78,10 +86,7 @@ internal sealed class GuardedSource(
             return _unavailable;
         }
 
-        _unavailable = [.. finished.Result.Select(measurement => ComponentMeasurement.Active(
-            measurement.Component,
-            Reading.Unavailable,
-            Reading.Unavailable))];
+        _unavailable = [.. finished.Result.Select(measurement => measurement.WithoutValues())];
 
         return finished.Result;
     }

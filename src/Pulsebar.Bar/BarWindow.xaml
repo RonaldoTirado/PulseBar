@@ -82,16 +82,24 @@
             </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
-    <Border Padding="10,4" CornerRadius="6">
-        <Border.Background>
-            <SolidColorBrush x:Name="BackgroundBrush" Color="#141414" />
-        </Border.Background>
-        <ItemsControl x:Name="Segments" Focusable="False" ItemTemplate="{StaticResource SegmentTemplate}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-        </ItemsControl>
-    </Border>
+    <Grid>
+        <Border Padding="10,4" CornerRadius="6">
+            <Border.Background>
+                <SolidColorBrush x:Name="BackgroundBrush" Color="#141414" />
+            </Border.Background>
+            <ItemsControl x:Name="Segments" Focusable="False" ItemTemplate="{StaticResource SegmentTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Border>
+        <Border
+            x:Name="MoveOutline"
+            BorderBrush="#4CD98A"
+            BorderThickness="1.5"
+            CornerRadius="6"
+            Visibility="Collapsed" />
+    </Grid>
 </Window>
