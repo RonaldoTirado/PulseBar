@@ -72,7 +72,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             _events,
             MeasurementLoop.DefaultInterval);
         var controller = new BarController(
-            new BarWindow(loaded.Settings),
+            new BarWindow(loaded.Settings, OverlayWindow.FindPointer),
             loop,
             store,
             loaded,

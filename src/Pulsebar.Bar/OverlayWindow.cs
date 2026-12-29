@@ -49,6 +49,11 @@ internal static partial class OverlayWindow
         return GetWindowRect(window, out var bounds) ? bounds : null;
     }
 
+    public static ScreenPoint? FindPointer()
+    {
+        return GetCursorPos(out var point) ? point : null;
+    }
+
     private static uint GetOrderFlag()
     {
         var thread = new ThreadWindows { Size = Marshal.SizeOf<ThreadWindows>() };
@@ -74,6 +79,11 @@ internal static partial class OverlayWindow
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetWindowRect(nint window, out Bounds bounds);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetCursorPos(out ScreenPoint point);
 
     [LibraryImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

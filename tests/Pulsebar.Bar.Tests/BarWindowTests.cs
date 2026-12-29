@@ -203,6 +203,110 @@ public partial class BarWindowTests
         Assert.Equal(expectedTop, actualTop, tolerance: 1.5);
     }
 
+    [Fact]
+    public void TheWholeBarIsDimmedOnlyWhileThePointerIsOverIt()
+    {
+        ScreenPoint? pointer = null;
+
+        var opacities = RunWithWindow(
+            window =>
+            {
+                var bounds = GetBounds(window);
+                var away = CheckPointer(window);
+                pointer = new ScreenPoint(bounds.Left, bounds.Top);
+                var over = CheckPointer(window);
+                var isVisible = window.IsVisible;
+                var letsClicksThrough = LetsClicksThrough(window);
+                pointer = new ScreenPoint(bounds.Right, bounds.Top);
+
+                return (away, over, isVisible, letsClicksThrough, CheckPointer(window));
+            },
+            findPointer: () => pointer);
+
+        Assert.Equal((1, 0.15, true, true, 1), opacities);
+    }
+
+    [Fact]
+    public void ABarBeingMovedIsNeverDimmed()
+    {
+        ScreenPoint? pointer = null;
+
+        var opacities = RunWithWindow(
+            window =>
+            {
+                var bounds = GetBounds(window);
+                pointer = new ScreenPoint(bounds.Left, bounds.Top);
+                var beforeMoving = CheckPointer(window);
+                window.StartMoving();
+                var atOnce = window.Opacity;
+                var moving = CheckPointer(window);
+                window.StopMoving();
+
+                return (beforeMoving, atOnce, moving, CheckPointer(window));
+            },
+            findPointer: () => pointer);
+
+        Assert.Equal((0.15, 1, 1, 0.15), opacities);
+    }
+
+    [Fact]
+    public void AHiddenBarDoesNotAskForThePointer()
+    {
+        var count = 0;
+
+        var (visible, hidden) = RunWithWindow(
+            window =>
+            {
+                CheckPointer(window);
+                var whileVisible = count;
+                window.Hide();
+                count = 0;
+                CheckPointer(window);
+
+                return (whileVisible, count);
+            },
+            findPointer: () =>
+            {
+                count++;
+
+                return null;
+            });
+
+        Assert.NotEqual(0, visible);
+        Assert.Equal(0, hidden);
+    }
+
+    [Theory]
+    [InlineData(10, 20, true)]
+    [InlineData(29, 39, true)]
+    [InlineData(9, 20, false)]
+    [InlineData(10, 19, false)]
+    [InlineData(30, 39, false)]
+    [InlineData(29, 40, false)]
+    public void ThePointerIsOverTheBarOnlyInsideItsBounds(int x, int y, bool isInside)
+    {
+        Assert.Equal(isInside, new Bounds(10, 20, 30, 40).Contains(new ScreenPoint(x, y)));
+    }
+
+    private static Bounds GetBounds(BarWindow window)
+    {
+        FinishPendingWork(window);
+
+        return OverlayWindow.GetBounds(new WindowInteropHelper(window).Handle)!.Value;
+    }
+
+    private static double CheckPointer(BarWindow window)
+    {
+        var frame = new DispatcherFrame();
+        var wait = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        wait.Tick += (_, _) => frame.Continue = false;
+        wait.Start();
+        Dispatcher.PushFrame(frame);
+        wait.Stop();
+
+        return window.Opacity;
+    }
+
     private static Bounds ProposeMove(nint window, Bounds proposed)
     {
         const int MovingMessage = 0x216;
@@ -243,11 +347,14 @@ public partial class BarWindowTests
         return window.ActualWidth;
     }
 
-    private static T RunWithWindow<T>(Func<BarWindow, T> action, BarSettings? settings = null)
+    private static T RunWithWindow<T>(
+        Func<BarWindow, T> action,
+        BarSettings? settings = null,
+        Func<ScreenPoint?>? findPointer = null)
     {
         return StaThread.Run(() =>
         {
-            var window = new BarWindow(settings ?? BarSettings.Default);
+            var window = new BarWindow(settings ?? BarSettings.Default, findPointer ?? (() => null));
             window.Update(Segments);
             window.UpdateLayout();
             var result = action(window);

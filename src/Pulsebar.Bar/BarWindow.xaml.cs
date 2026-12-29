@@ -11,16 +11,25 @@ namespace Pulsebar.Bar;
 internal sealed partial class BarWindow : Window, IBarView
 {
     private const double FullPercent = 100;
+    private const double DimmedOpacity = 0.15;
     private const int MovingMessage = 0x216;
 
+    private static readonly TimeSpan PointerInterval = TimeSpan.FromMilliseconds(100);
+
     private readonly ObservableCollection<SegmentSlot> _slots = [];
+    private readonly Func<ScreenPoint?> _findPointer;
+    private readonly DispatcherTimer _pointerCheck;
     private BarPlacement _placement;
     private nint _handle;
     private bool _isMovable;
     private bool _wasMoved;
 
-    public BarWindow(BarSettings settings)
+    public BarWindow(BarSettings settings, Func<ScreenPoint?> findPointer)
     {
+        _findPointer = findPointer;
+        _pointerCheck = new DispatcherTimer { Interval = PointerInterval };
+        _pointerCheck.Tick += (_, _) => DimUnderPointer();
+        IsVisibleChanged += (_, _) => WatchPointer();
         InitializeComponent();
         SetOpacity(settings.OpacityPercent);
         Segments.ItemsSource = _slots;
@@ -97,11 +106,31 @@ internal sealed partial class BarWindow : Window, IBarView
         _isMovable = isMovable;
         Cursor = isMovable ? Cursors.SizeAll : null;
         MoveOutline.Visibility = isMovable ? Visibility.Visible : Visibility.Collapsed;
+        WatchPointer();
 
         if (_handle != 0)
         {
             OverlayWindow.SetClicksThrough(_handle, isEnabled: !isMovable);
         }
+    }
+
+    private void WatchPointer()
+    {
+        _pointerCheck.IsEnabled = IsVisible && !_isMovable;
+
+        if (!_pointerCheck.IsEnabled)
+        {
+            Opacity = 1;
+        }
+    }
+
+    private void DimUnderPointer()
+    {
+        var isUnderPointer = _findPointer() is { } pointer
+            && OverlayWindow.GetBounds(_handle) is { } bounds
+            && bounds.Contains(pointer);
+
+        Opacity = isUnderPointer ? DimmedOpacity : 1;
     }
 
     private static nint KeepOnScreenWhileMoving(nint window, int message, nint wParam, nint lParam, ref bool isHandled)
