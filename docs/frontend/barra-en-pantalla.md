@@ -49,7 +49,7 @@ sequenceDiagram
 
 - La barra aparece con la primera medición.
 - No toma el foco, no sale en la barra de tareas ni en Alt+Tab.
-- La posición inicial es la esquina inferior derecha del monitor principal, sobre la barra de tareas. Se mueve desde el [icono](icono-e-interaccion.md).
+- La posición inicial es la esquina inferior derecha del monitor principal, sobre la barra de tareas. Se mueve desde el [icono](icono-e-interaccion.md) y [recuerda su lugar](posicion-y-monitores.md).
 
 ## 3. Dónde vive
 

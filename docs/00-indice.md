@@ -28,5 +28,6 @@ pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Canal seguro](backend/canal-seguro.md): cómo llegan las temperaturas del servicio a la barra.
 - [Barra en pantalla](frontend/barra-en-pantalla.md): qué muestra, cómo se actualiza y cómo se mantiene encima.
 - [Icono e interacción](frontend/icono-e-interaccion.md): el menú, mover, ocultar y salir.
+- [Posición y monitores](frontend/posicion-y-monitores.md): dónde aparece la barra y cómo lo recuerda.
 
 [Siguiente: Flujo del negocio →](01-flujo-del-negocio.md)

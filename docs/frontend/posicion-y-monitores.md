@@ -1,0 +1,70 @@
+[Índice](../00-indice.md)
+
+# Posición y monitores
+
+La barra recuerda dónde la dejó el usuario en cada monitor. El motivo está en [una barra en el monitor elegido](../decisiones-tomadas.md#una-barra-en-el-monitor-elegido).
+
+## 1. Qué se construyó
+
+```mermaid
+flowchart TD
+    A{"¿Está conectado<br/>el monitor elegido?"} -->|"Sí"| B["Ese monitor"]
+    A -->|"No"| C["Monitor principal"]
+    B --> D{"¿Tiene posición<br/>guardada?"}
+    C --> D
+    D -->|"Sí"| E["Posición guardada"]
+    D -->|"No"| F["Esquina inferior derecha,<br/>sobre la barra de tareas"]
+    E --> G["Ajuste para que quede<br/>dentro de la pantalla"]
+    F --> G
+```
+
+| Pieza | Responsabilidad |
+| --- | --- |
+| `BarPlacement` y `BarPosition` | Monitor elegido y posición en cada uno. Viven en el núcleo |
+| `BarLocator` | Decide el lugar. No depende de Windows |
+| `MonitorList` | Pide a Windows los monitores conectados |
+| `BarController` | Guarda la posición al fijar la barra |
+
+## 2. Reglas
+
+- La posición se guarda al fijar la barra, solo si se arrastró. También al salir mientras se mueve.
+- El monitor es el que está bajo el centro de la barra.
+- La posición se mide desde la esquina superior izquierda del monitor, sin depender de su escala.
+- Los monitores se comprueban en cada actualización, cada 2 segundos.
+- Pasar al monitor principal no cambia la elección guardada. Al reconectar el elegido, la barra regresa.
+- La barra puede ponerse sobre la barra de tareas si el usuario la lleva ahí.
+- La esquina inicial deja libre la barra de tareas, aunque esté en ocultación automática.
+- Si no se puede guardar, se anota y la posición vale hasta cerrar la barra.
+
+## 3. Dónde vive
+
+- `src/Pulsebar.Core/Settings/` y `src/Pulsebar.Storage/`, para el [archivo de configuración](../base-de-datos/archivo-de-configuracion.md)
+- `src/Pulsebar.Bar/`
+- `tests/Pulsebar.Bar.Tests/` y `tests/Pulsebar.Storage.Tests/`
+
+## 4. Cómo se verifica
+
+`mise run test` simula dos monitores con distinta escala: elegir, desconectar, reconectar y soltar la barra entre ambos o fuera de ellos. También comprueba que se rechacen posiciones no válidas en el archivo.
+
+En el portátil, con un solo monitor:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Sin archivo | En la esquina, por encima de la barra de tareas |
+| Mover y fijar sin arrastrar | No se guarda nada |
+| Arrastrar, fijar y volver a abrir | El mismo lugar exacto |
+| Soltarla en parte fuera de la pantalla y salir | Al abrir, queda entera dentro |
+| Monitor elegido ausente | Pasa al principal y la elección guardada no cambia |
+
+## 5. Controles de seguridad
+
+- La posición leída del archivo se valida: tipo, rango y que el monitor elegido tenga posición. Si algo falla, se usa la inicial.
+- El identificador del monitor solo se compara. Nunca se usa como ruta ni como orden.
+- El identificador incluye el modelo del monitor. No es un dato personal y no sale del equipo.
+
+## 6. Riesgos que quedan
+
+- No se probó con dos monitores reales.
+- Si un monitor se conecta en otro puerto, Windows puede darle otro identificador. La barra lo trata como uno nuevo.
+
+[Índice](../00-indice.md)

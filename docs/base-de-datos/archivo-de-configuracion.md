@@ -30,11 +30,17 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
     "disk_temperature": { "high": 70, "critical": 80 }
   },
   "opacity_percent": 80,
-  "hidden_components": []
+  "hidden_components": [],
+  "placement": {
+    "monitor": "monitor-1",
+    "positions": {
+      "monitor-1": { "left": 650, "top": 454 }
+    }
+  }
 }
 ```
 
-Un campo ausente toma su valor inicial y uno desconocido se ignora. La posición y el inicio con Windows se agregan en sus fases.
+Un campo ausente toma su valor inicial y uno desconocido se ignora. `placement` aparece al [mover la barra](../frontend/posicion-y-monitores.md) por primera vez; sus claves son los identificadores que Windows da a cada monitor. El inicio con Windows se agrega en su fase.
 
 ## 3. Lectura
 
@@ -51,6 +57,8 @@ La lectura siempre devuelve una configuración y el estado, para que la barra lo
 ## 4. Escritura
 
 Se escribe una copia completa, se asegura en el disco y se cambia por el archivo en un solo paso. Si algo falla, se conserva el anterior, se borra la copia y se informa el error.
+
+Si el archivo tenía un problema al leerlo, antes de reemplazarlo se guarda el original en `settings.json.bak`. Si estaba bloqueado al iniciar, la barra lo vuelve a leer antes de guardar, para no perder los demás ajustes.
 
 ## 5. Dónde vive
 
@@ -71,7 +79,7 @@ Se escribe una copia completa, se asegura en el disco y se cambia por el archivo
 ## 8. Riesgos que quedan
 
 - No se probó un corte de energía real. Se probó una copia a medias y un reemplazo fallido.
-- Si el archivo está dañado o bloqueado al leerlo, el siguiente guardado lo reemplaza.
+- Si el archivo está dañado, el siguiente guardado lo reemplaza. Solo se conserva la copia más reciente del original.
 - Otro programa del usuario puede cambiar los ajustes.
 
 [Índice](../00-indice.md)

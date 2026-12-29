@@ -32,6 +32,7 @@ flowchart TD
 | 400 | Error | Fallo inesperado de la barra |
 | 401 | Advertencia | El archivo de configuración tiene un problema |
 | 402 | Advertencia | Windows no aceptó el icono de la barra |
+| 403 | Advertencia | No se pudo guardar la configuración |
 
 ## 3. Reglas
 

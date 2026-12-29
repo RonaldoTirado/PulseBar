@@ -123,8 +123,8 @@ Orden aprobado:
 7. Servicio lector (hecha): 7.1 lectura de sensores, 7.2 servicio con privilegios recortados, 7.3 registro de eventos
 8. Canal seguro (hecha): 8.1 formato y límites, 8.2 permisos de acceso, 8.3 comprobación del servicio real
 9. Barra en pantalla (hecha)
-10. Icono e interacción (hecha, a la espera de confirmación)
-11. Posición y monitores
+10. Icono e interacción (hecha)
+11. Posición y monitores (hecha, a la espera de confirmación)
 12. Ventana de configuración: 12.1 límites, 12.2 componentes y opacidad, 12.3 inicio con Windows
 13. Instalador
 14. Versiones

@@ -40,7 +40,7 @@ stateDiagram-v2
 - Al mostrarla aparecen guiones. La primera lectura se descarta, porque promediaría todo el tiempo oculto.
 - Mientras hay un menú abierto, la barra no se pone por delante, para no taparlo.
 - Si Windows no acepta el icono, se anota y se reintenta cada 5 segundos.
-- La posición elegida se conserva mientras la barra esté abierta. Guardarla llega con la fase de posición y monitores.
+- La posición elegida se guarda al fijar la barra, como explica [posición y monitores](posicion-y-monitores.md).
 
 ## 3. Dónde vive
 
@@ -68,7 +68,6 @@ En el portátil, con el icono real:
 
 ## 6. Riesgos que quedan
 
-- Con la barra de tareas en ocultación automática, la posición inicial queda sobre los iconos cuando esta aparece. Se corrige en la fase de posición y monitores.
 - Windows puede guardar el icono en el grupo de iconos ocultos. El usuario decide si dejarlo a la vista.
 - Si el Explorador de Windows se reinicia, el icono se vuelve a agregar. Ni eso ni el reintento se probaron en vivo.
 
