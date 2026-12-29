@@ -23,6 +23,7 @@ Los demás proyectos se crean en la fase que los necesite.
 | Ruta | Contenido |
 | --- | --- |
 | `src/` | Código del producto |
+| `installer/` | Guion y herramientas del instalador |
 | `tests/` | Pruebas, con un proyecto por cada proyecto de `src/` |
 | `mise.toml` y `mise.lock` | Herramientas y tareas |
 | `Directory.Build.props` | Reglas de compilación comunes |
@@ -44,6 +45,7 @@ Los demás proyectos se crean en la fase que los necesite.
 | `mise run secrets` | Busca secretos |
 | `mise run audit` | Busca dependencias con vulnerabilidades conocidas |
 | `mise run check` | Ejecuta todas las comprobaciones |
+| `mise run installer 1.2.3` | Genera el [instalador](../instalacion/instalador.md) |
 
 Al agregar o actualizar una dependencia hay que regenerar el bloqueo con `mise exec -- dotnet restore --force-evaluate`.
 

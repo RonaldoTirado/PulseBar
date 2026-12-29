@@ -53,11 +53,9 @@ flowchart TD
 
 Para verlo: Visor de eventos, Registros de Windows, Aplicación, origen `pulsebar`.
 
-## 6. Qué falta
+El [instalador](../instalacion/instalador.md) da de alta el origen y lo quita al desinstalar.
 
-- El instalador debe dar de alta el origen `pulsebar`.
-
-## 7. Riesgos que quedan
+## 6. Riesgos que quedan
 
 - Si el registro falla, el aviso se pierde sin dejar rastro.
 - Un cierre forzado pierde las cantidades omitidas que estuvieran pendientes.

@@ -75,12 +75,11 @@ En el portátil, sin el servicio instalado:
 
 - Corre con permisos normales y lo declara en su manifiesto.
 - La configuración se valida al leerla. Si tiene un problema, se usan los valores iniciales y se anota.
-- De un error se anotan su tipo y su código, nunca su texto. Hasta que el instalador dé de alta el origen de eventos, esos avisos se pierden.
+- De un error se anotan su tipo y su código, nunca su texto. Sin el [instalador](../instalacion/instalador.md), que da de alta el origen de eventos, esos avisos se pierden.
 
 ## 6. Riesgos que quedan
 
 - No se probó sobre juegos ni con varios monitores.
-- No se probó junto con el servicio instalado. Cada parte se comprobó por separado.
 - Si una GPU se bloquea, aparecen con guion todas las GPU, porque se leen juntas. Lo mismo pasa con los discos.
 - El cambio de escala de la pantalla se tuvo en cuenta, pero no se probó cambiándola en vivo.
 

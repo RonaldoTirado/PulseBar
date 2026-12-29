@@ -30,5 +30,6 @@ pulsebar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Icono e interacción](frontend/icono-e-interaccion.md): el menú, mover, ocultar y salir.
 - [Posición y monitores](frontend/posicion-y-monitores.md): dónde aparece la barra y cómo lo recuerda.
 - [Ventana de configuración](frontend/ventana-de-configuracion.md): límites, componentes, opacidad e inicio con Windows.
+- [Instalador](instalacion/instalador.md): instalar, actualizar y quitar pulsebar con un solo archivo.
 
 [Siguiente: Flujo del negocio →](01-flujo-del-negocio.md)

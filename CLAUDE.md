@@ -46,6 +46,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - Pruebas: `mise run test`
 - Lint: `mise run lint`
 - Formato: `mise run format`
+- Generar el instalador: `mise run installer 1.2.3`
 - Vulnerabilidades de dependencias: `mise run audit`
 - Regenerar el bloqueo tras cambiar dependencias: `mise exec -- dotnet restore --force-evaluate`
 
@@ -126,8 +127,8 @@ Orden aprobado:
 9. Barra en pantalla (hecha)
 10. Icono e interacción (hecha)
 11. Posición y monitores (hecha)
-12. Ventana de configuración (hecha, a la espera de confirmación): 12.1 límites, 12.2 componentes y opacidad, 12.3 inicio con Windows
-13. Instalador
+12. Ventana de configuración (hecha): 12.1 límites, 12.2 componentes y opacidad, 12.3 inicio con Windows
+13. Instalador (hecha, a la espera de confirmación)
 14. Versiones
 15. Verificación final
 

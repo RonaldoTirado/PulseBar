@@ -37,6 +37,8 @@ El ajuste vive solo en el Registro de Windows, no en el archivo. El motivo está
 | Se desactivó desde Windows | Sin marcar. Al marcarla se vuelve a activar |
 | El inicio apunta a otra ruta | Sin marcar. Al marcarla se corrige la ruta |
 
+El [instalador](../instalacion/instalador.md) lo deja activado en la primera instalación.
+
 ## 4. Dónde vive
 
 - `src/Pulsebar.Bar/`
@@ -54,11 +56,7 @@ En el portátil, con la ventana real, se cambió cada ajuste, se rechazó un lí
 - La ruta de inicio va entre comillas, para que Windows no pueda abrir otro programa por un espacio en la ruta.
 - La clave de inicio es del usuario y no da permisos de administrador.
 
-## 7. Qué falta
-
-- El instalador debe dejar activado el inicio con la sesión, en el Registro del usuario que usará la barra y no en el del administrador que instala.
-
-## 8. Riesgos que quedan
+## 7. Riesgos que quedan
 
 - No se probó cerrar y abrir la sesión de Windows.
 - La marca que deja Windows al desactivar un inicio no está documentada por Microsoft. Si cambiara, la casilla podría no reflejarla.

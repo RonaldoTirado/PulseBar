@@ -89,17 +89,18 @@ En el portátil se instaló de forma temporal en `Program Files`, junto con un s
 - Las funciones de Windows se cargan solo desde la carpeta del sistema.
 - Solo se abre la lectura de CPU y RAM.
 
-## 6. Qué debe hacer el instalador
+## 6. Cómo lo registra el instalador
 
-- Registrar el servicio con el único privilegio `SeChangeNotifyPrivilege`, para que Windows lo aplique antes de ejecutar el programa. Se probó y funciona.
-- Configurar el reinicio automático, también cuando el servicio termina con error.
-- Fijar la variable `DOTNET_EnableDiagnostics=0` solo para el servicio. .NET abre por defecto un canal de diagnóstico en cada proceso, y un programa con permisos altos no debe tenerlo. Se comprobó en el servicio que la variable lo cierra. No se puede hacer desde el archivo de configuración de .NET.
+El [instalador](../instalacion/instalador.md) aplica estas tres medidas:
+
+- Registra el servicio con el único privilegio `SeChangeNotifyPrivilege`, para que Windows lo aplique antes de ejecutar el programa. Se probó y funciona.
+- Configura el reinicio automático, también cuando el servicio termina con error.
+- Fija la variable `DOTNET_EnableDiagnostics=0` solo para el servicio. .NET abre por defecto un canal de diagnóstico en cada proceso, y un programa con permisos altos no debe tenerlo. Se comprobó en el servicio que la variable lo cierra. No se puede hacer desde el archivo de configuración de .NET.
 
 ## 7. Riesgos que quedan
 
 - La cuenta del sistema sigue siendo administradora aunque pierda sus privilegios. PawnIO lo exige.
 - Para detectar la RAM, la biblioteca envía órdenes a los módulos por su canal interno (SMBus). No cambia su contenido, pero no es una lectura pasiva.
-- Hasta que exista el instalador, el canal de diagnóstico de .NET queda abierto en el servicio. No se comprobó quién puede usarlo.
 - Si PawnIO se instala con el servicio en marcha, hay que reiniciar el servicio.
 - Las CPU AMD y la RAM con sensor se probaron solo con datos simulados.
 
