@@ -113,13 +113,16 @@ internal sealed class SettingsEditor : ObservableModel
             row.Refresh(Settings);
         }
 
+        var isMoving = _controller.Mode == BarMode.Moving;
+        var chosenAnchor = Settings.Placement.ChosenAnchor;
+
         foreach (var row in Anchors)
         {
-            row.Refresh(Settings.Placement);
+            row.Refresh(isMoving ? null : chosenAnchor);
         }
 
         RefreshComponents();
-        Set(ref _isPlacedByHand, Settings.Placement.ChosenAnchor is null, nameof(IsPlacedByHand));
+        Set(ref _isPlacedByHand, !isMoving && chosenAnchor is null, nameof(IsPlacedByHand));
         Set(ref _opacityPercent, Settings.OpacityPercent, nameof(OpacityPercent));
         Set(ref _hasUnsavedChanges, _controller.HasUnsavedChanges, nameof(HasUnsavedChanges));
     }

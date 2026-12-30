@@ -236,6 +236,31 @@ public class SettingsEditorTests
     }
 
     [Fact]
+    public void WhileMovingNoAnchorIsChosenSoThePreviousOneCanBePressed()
+    {
+        _controller.Execute(BarCommand.Move);
+
+        Assert.All(_editor.Anchors, row => Assert.False(row.IsChosen));
+        Assert.False(_editor.IsPlacedByHand);
+
+        _editor.Anchors[1].IsChosen = true;
+
+        Assert.False(_bar.IsMovable);
+        Assert.True(_editor.Anchors[1].IsChosen);
+        Assert.Equal(BarAnchor.TopCenter, _bar.Placement!.ChosenAnchor);
+    }
+
+    [Fact]
+    public void FixingWithoutDraggingChoosesThePreviousAnchorAgain()
+    {
+        _controller.Execute(BarCommand.Move);
+        _controller.Execute(BarCommand.Fix);
+
+        Assert.True(_editor.Anchors[1].IsChosen);
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
     public void TheWindowOffersTheAnchorsAndAppliesTheOneThatIsPressed()
     {
         var (names, chosen) = StaThread.Run(() =>

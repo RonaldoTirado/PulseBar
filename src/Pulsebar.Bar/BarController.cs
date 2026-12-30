@@ -106,6 +106,7 @@ internal sealed class BarController(
     {
         Mode = BarMode.Moving;
         view.StartMoving();
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void Fix()
@@ -116,6 +117,10 @@ internal sealed class BarController(
         {
             TryChange(settings =>
                 settings.WithPlacement(settings.Placement.With(chosen.MonitorId, chosen.Position)));
+        }
+        else
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
         }
     }
 

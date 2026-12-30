@@ -20,8 +20,8 @@ internal sealed class AnchorRow(BarAnchor anchor, string name, SettingsEditor ed
         }
     }
 
-    public void Refresh(BarPlacement placement)
+    public void Refresh(BarAnchor? chosen)
     {
-        Set(ref _isChosen, placement.ChosenAnchor == anchor, nameof(IsChosen));
+        Set(ref _isChosen, chosen == anchor, nameof(IsChosen));
     }
 }

@@ -22,7 +22,7 @@ flowchart TD
 - Los dos límites de una fila se validan juntos, al salir de la fila, al pulsar Intro o al cerrar la ventana.
 - Un límite no válido se rechaza: vuelve el anterior y se explica por qué.
 - El último componente visible no se puede ocultar: su casilla queda desactivada.
-- La posición ofrece tres [lugares predefinidos](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra). Si la barra se movió a mano, ninguno queda marcado y la ventana lo explica.
+- La posición ofrece tres [lugares predefinidos](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra). Si la barra se movió a mano, ninguno queda marcado y la ventana lo explica. Mientras se mueve tampoco hay ninguno marcado, para poder elegir cualquiera.
 - La lista de componentes se actualiza sola si aparece o desaparece uno.
 - Si no se puede guardar, la ventana lo avisa y el cambio vale hasta cerrar la barra.
 - Si el archivo estaba bloqueado al iniciar, los cambios hechos mientras tanto se aplican sobre su contenido cuando se libera.
