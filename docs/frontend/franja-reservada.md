@@ -71,6 +71,8 @@ En el portátil, con la reserva real y un monitor de 1920 × 1080:
 | Volver a la barra flotante | El mismo lugar exacto |
 | Terminar el proceso de golpe | Windows recuperó el espacio en unos segundos |
 
+El usuario probó la versión 1.6.0 instalada y confirmó que funciona bien con la opción del menú, un juego o un video en pantalla completa, un cambio de escala y un segundo monitor.
+
 ## 5. Controles de seguridad
 
 - Corre con permisos normales. El servicio lector no interviene.
@@ -79,9 +81,9 @@ En el portátil, con la reserva real y un monitor de 1920 × 1080:
 
 ## 6. Riesgos que quedan
 
-- No se probó en vivo con dos monitores, al cambiar la escala o la resolución, ni al reiniciar el Explorador de Windows.
+- No se probó en vivo al reiniciar el Explorador de Windows.
 - Guardar el lugar de la barra si la configuración se desbloquea mientras se arrastra no tiene prueba automática.
-- No se probó sobre un juego o un video en pantalla completa.
+- Un juego en pantalla completa exclusiva puede tapar la franja.
 - Con una barra de tareas arriba en ocultación automática, ambas pueden coincidir en el borde.
 
 [Índice](../00-indice.md)
