@@ -5,7 +5,7 @@ namespace Pulsebar.Bar;
 internal static class BarLocator
 {
     private const int StandardDpi = 96;
-    private const int CornerMargin = 8;
+    private const int TopMargin = 8;
 
     public static (int X, int Y)? Locate(BarPlacement placement, IReadOnlyList<ConnectedMonitor> monitors, Bounds bar)
     {
@@ -20,7 +20,7 @@ internal static class BarLocator
 
         var (x, y) = placement.Positions.TryGetValue(monitor.Id, out var position)
             ? GetSavedPoint(monitor, position)
-            : GetCorner(monitor, bar);
+            : GetTopCenter(monitor, bar);
 
         return KeepInside(monitor.Area, bar, x, y);
     }
@@ -64,11 +64,11 @@ internal static class BarLocator
             monitor.Area.Top + Scale(position.Top, StandardDpi, monitor.Dpi));
     }
 
-    private static (int X, int Y) GetCorner(ConnectedMonitor monitor, Bounds bar)
+    private static (int X, int Y) GetTopCenter(ConnectedMonitor monitor, Bounds bar)
     {
-        var margin = Scale(CornerMargin, StandardDpi, monitor.Dpi);
+        var margin = Scale(TopMargin, StandardDpi, monitor.Dpi);
 
-        return (monitor.FreeArea.Right - bar.Width - margin, monitor.FreeArea.Bottom - bar.Height - margin);
+        return (monitor.FreeArea.Left + ((monitor.FreeArea.Width - bar.Width) / 2), monitor.FreeArea.Top + margin);
     }
 
     private static (int X, int Y) KeepInside(Bounds area, Bounds bar, int x, int y)

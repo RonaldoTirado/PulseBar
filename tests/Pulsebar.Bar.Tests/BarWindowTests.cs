@@ -81,22 +81,21 @@ public partial class BarWindowTests
     [Fact]
     public void TheWholeBarStaysInsideTheScreenWhenItsComponentsChange()
     {
-        var edges = RunWithWindow(window =>
-        {
-            var measured = new List<double>();
+        var primary = MonitorList.GetConnected().Single(monitor => monitor.IsPrimary);
+        Assert.True(BarPosition.TryCreate(BarPosition.Maximum, 0, out var rightEdge));
+        var settings = BarSettings.Default.WithPlacement(BarPlacement.Initial.With(primary.Id, rightEdge));
 
-            foreach (var count in ComponentCounts)
-            {
-                window.Update(Segments[..count]);
-                FinishPendingWork(window);
-                measured.Add(window.Left + window.ActualWidth);
-            }
+        var edges = MeasureWithEachComponentCount(window => window.Left + window.ActualWidth, settings);
 
-            return measured;
-        });
+        Assert.All(edges, edge => Assert.Equal(SystemParameters.PrimaryScreenWidth, edge, tolerance: 1.5));
+    }
 
-        Assert.All(edges, edge => Assert.Equal(edges[0], edge, tolerance: 1.5));
-        Assert.All(edges, edge => Assert.InRange(edge, 0, SystemParameters.WorkArea.Right));
+    [Fact]
+    public void WithoutASavedPlaceTheBarStaysCenteredWhenItsComponentsChange()
+    {
+        var centers = MeasureWithEachComponentCount(window => window.Left + (window.ActualWidth / 2));
+
+        Assert.All(centers, center => Assert.Equal(centers[0], center, tolerance: 1.5));
     }
 
     [Fact]
@@ -179,6 +178,22 @@ public partial class BarWindowTests
         });
 
         Assert.Equal(before, after, tolerance: 1.5);
+    }
+
+    [Fact]
+    public void WithoutASavedPlaceTheBarOpensAtTheTopCenter()
+    {
+        var primary = MonitorList.GetConnected().Single(monitor => monitor.IsPrimary);
+
+        var bounds = RunWithWindow(window =>
+        {
+            FinishPendingWork(window);
+
+            return GetBounds(window);
+        });
+
+        Assert.Equal(BarLocator.Locate(BarPlacement.Initial, [primary], bounds), (bounds.Left, bounds.Top));
+        Assert.InRange(bounds.Top, primary.FreeArea.Top, primary.FreeArea.Top + bounds.Height);
     }
 
     [Theory]
@@ -345,6 +360,27 @@ public partial class BarWindowTests
         window.UpdateLayout();
 
         return window.ActualWidth;
+    }
+
+    private static List<double> MeasureWithEachComponentCount(
+        Func<BarWindow, double> measure,
+        BarSettings? settings = null)
+    {
+        return RunWithWindow(
+            window =>
+            {
+                var measured = new List<double>();
+
+                foreach (var count in ComponentCounts)
+                {
+                    window.Update(Segments[..count]);
+                    FinishPendingWork(window);
+                    measured.Add(measure(window));
+                }
+
+                return measured;
+            },
+            settings);
     }
 
     private static T RunWithWindow<T>(
