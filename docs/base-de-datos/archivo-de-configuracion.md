@@ -32,6 +32,7 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
   "opacity_percent": 80,
   "hidden_components": [],
   "placement": {
+    "anchor": "top_center",
     "monitor": "monitor-1",
     "positions": {
       "monitor-1": { "left": 650, "top": 454 }
@@ -40,7 +41,7 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
 }
 ```
 
-Un campo ausente toma su valor inicial y uno desconocido se ignora. `placement` aparece al [mover la barra](../frontend/posicion-y-monitores.md) por primera vez; sus claves son los identificadores que Windows da a cada monitor.
+Un campo ausente toma su valor inicial y uno desconocido se ignora. En `placement`, `anchor` es el [lugar predefinido](../frontend/posicion-y-monitores.md): `top_left`, `top_center` o `top_right`. `monitor` y `positions` se llenan al mover la barra a mano; las claves son los identificadores que Windows da a cada monitor.
 
 ## 3. Lectura
 

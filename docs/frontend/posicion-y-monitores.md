@@ -13,14 +13,14 @@ flowchart TD
     B --> D{"¿Tiene posición<br/>guardada?"}
     C --> D
     D -->|"Sí"| E["Posición guardada"]
-    D -->|"No"| F["Centro superior,<br/>sin tapar la barra de tareas"]
+    D -->|"No"| F["Lugar predefinido,<br/>sin tapar la barra de tareas"]
     E --> G["Ajuste para que quede<br/>dentro de la pantalla"]
     F --> G
 ```
 
 | Pieza | Responsabilidad |
 | --- | --- |
-| `BarPlacement` y `BarPosition` | Monitor elegido y posición en cada uno. Viven en el núcleo |
+| `BarPlacement`, `BarAnchor` y `BarPosition` | Monitor elegido, lugar predefinido y posición a mano en cada monitor. Viven en el núcleo |
 | `BarLocator` | Decide el lugar. No depende de Windows |
 | `MonitorList` | Pide a Windows los monitores conectados |
 | `BarController` | Guarda la posición al fijar la barra |
@@ -37,7 +37,8 @@ flowchart TD
 - Pasar al monitor principal no cambia la elección guardada. Al reconectar el elegido, la barra regresa.
 - La barra puede ponerse sobre la barra de tareas si el usuario la lleva ahí.
 - Sin posición guardada, la barra aparece en el [centro superior](../decisiones-tomadas.md#posición-inicial-en-el-centro-superior), pegada al borde, y sigue centrada aunque cambie su ancho.
-- El lugar inicial deja libre la barra de tareas, aunque esté en ocultación automática.
+- El [lugar predefinido](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra) puede ser izquierda, centro o derecha superior. Se elige en la [configuración](ventana-de-configuracion.md), conserva el monitor y olvida los lugares puestos a mano.
+- El lugar predefinido deja libre la barra de tareas, aunque esté en ocultación automática.
 - Si no se puede guardar, se anota y la posición vale hasta cerrar la barra.
 
 ## 3. Dónde vive
@@ -61,7 +62,7 @@ En el portátil, con un solo monitor:
 
 ## 5. Controles de seguridad
 
-- La posición leída del archivo se valida: tipo, rango y que el monitor elegido tenga posición. Si algo falla, se usa la inicial.
+- La posición leída del archivo se valida: tipo, rango, lugar predefinido conocido y que, si hay posiciones, el monitor elegido tenga la suya. Si algo falla, se usa la inicial.
 - El identificador del monitor solo se compara. Nunca se usa como ruta ni como orden.
 - El identificador incluye el modelo del monitor. No es un dato personal y no sale del equipo.
 

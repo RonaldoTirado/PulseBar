@@ -438,12 +438,21 @@ Mientras el puntero está sobre la barra fija, toda la barra baja a un 15 % de o
 
 ## Posición inicial en el centro superior
 
-Sin una posición guardada, la barra aparece centrada y pegada al borde superior del monitor, sin margen. Si la barra de tareas está arriba, queda justo debajo de ella. Si el usuario ya la movió, se respeta su lugar.
+Sin una posición elegida, la barra aparece centrada y pegada al borde superior del monitor, sin margen. Si la barra de tareas está arriba, queda justo debajo de ella. Si el usuario ya la movió, se respeta su lugar.
 
 - **Justificación:** es donde el usuario quiere verla al iniciar, sin tener que moverla en cada equipo.
 - **Descartado, la esquina inferior derecha:** era el lugar anterior y el usuario prefirió el centro superior.
 - **Descartado, dejar un margen arriba:** el usuario la quiere en el tope de la pantalla.
 - **Descartado, volver al centro en cada inicio:** se perdería el lugar elegido con el modo Mover.
 - **Consecuencia:** puede quedar sobre el título o las pestañas de una ventana maximizada. Los clics la atraviesan y [se atenúa bajo el puntero](#atenuar-la-barra-bajo-el-puntero).
+
+## Lugares predefinidos para la barra
+
+En la configuración se elige izquierda, centro o derecha superior. La barra queda pegada al borde superior y a ese lado, en el monitor donde ya estaba. Elegir uno olvida los lugares puestos a mano en todos los monitores. Mover la barra a mano deja sin marcar los tres.
+
+- **Justificación:** alinearla a mano es impreciso. Un lugar predefinido se mantiene aunque cambie el ancho de la barra o la resolución.
+- **Descartado, un lugar distinto por monitor:** agrega un ajuste por pantalla y solo se muestra una barra.
+- **Descartado, conservar los lugares puestos a mano:** al cambiar de monitor, la barra saltaría a un lugar viejo en vez del elegido.
+- **Consecuencia:** a la derecha puede quedar sobre los botones de una ventana maximizada. Elegir un lugar mientras se mueve la barra la fija ahí y descarta el arrastre.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)
