@@ -436,4 +436,13 @@ Mientras el puntero está sobre la barra fija, toda la barra baja a un 15 % de o
 - **Descartado, un porcentaje configurable:** agrega un ajuste que guardar y validar para algo que se cambiaría una sola vez.
 - **Consecuencia:** los valores casi no se leen con el puntero encima. Como la barra no recibe eventos del ratón, consulta la posición del puntero 10 veces por segundo; no lee clics ni teclas, ni guarda la posición. En movimiento no se atenúa, y oculta no consulta nada.
 
+## Posición inicial en el centro superior
+
+Sin una posición guardada, la barra aparece centrada en la parte superior del monitor, con un pequeño margen. Si el usuario ya la movió, se respeta su lugar.
+
+- **Justificación:** es donde el usuario quiere verla al iniciar, sin tener que moverla en cada equipo.
+- **Descartado, la esquina inferior derecha:** era el lugar anterior y el usuario prefirió el centro superior.
+- **Descartado, volver al centro en cada inicio:** se perdería el lugar elegido con el modo Mover.
+- **Consecuencia:** puede quedar sobre el título o las pestañas de una ventana maximizada. Los clics la atraviesan y [se atenúa bajo el puntero](#atenuar-la-barra-bajo-el-puntero).
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

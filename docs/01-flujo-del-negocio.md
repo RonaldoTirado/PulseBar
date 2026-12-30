@@ -53,6 +53,7 @@ sequenceDiagram
 - La información está siempre en pantalla, en una [barra compacta flotante](decisiones-tomadas.md#barra-compacta-flotante) de una sola línea, encima de las demás ventanas.
 - La barra está [fija por defecto](decisiones-tomadas.md#barra-fija-con-modo-para-moverla): los clics la atraviesan y llegan a la ventana de abajo.
 - Con el puntero encima, la barra fija [se atenúa sin ocultarse](decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero), para ver lo que hay debajo.
+- La primera vez aparece en el [centro superior](decisiones-tomadas.md#posición-inicial-en-el-centro-superior) del monitor principal.
 - Para moverla, el usuario activa "Mover" desde un icono junto al reloj de Windows, la arrastra y la vuelve a fijar. Mientras la arrastra, la barra no puede salirse de la pantalla. La posición se guarda para el siguiente inicio.
 - El usuario elige [qué componentes se ven y la opacidad](decisiones-tomadas.md#componentes-visibles-y-opacidad) de la barra. Al inicio se ven todos.
 - Cada componente [se oculta por separado](decisiones-tomadas.md#ocultar-cada-componente-por-separado). Uno nuevo aparece visible.

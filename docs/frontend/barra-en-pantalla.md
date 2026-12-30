@@ -31,7 +31,7 @@ sequenceDiagram
 | `MeasurementLoop` | Mide cada 2 segundos |
 | `BarContent` | Convierte las mediciones en textos y niveles |
 | `BarWindow` | Dibuja la barra. Cambia solo los valores, sin reconstruirla |
-| `OverlayWindow` | Pide a Windows que los clics la atraviesen, que siga encima y en su esquina |
+| `OverlayWindow` | Pide a Windows que los clics la atraviesen, que siga encima y en su lugar |
 | `App` | Arranque, configuración y cierre |
 
 ## 2. Reglas
@@ -49,7 +49,7 @@ sequenceDiagram
 
 - La barra aparece con la primera medición.
 - No toma el foco, no sale en la barra de tareas ni en Alt+Tab.
-- La posición inicial es la esquina inferior derecha del monitor principal, sobre la barra de tareas. Se mueve desde el [icono](icono-e-interaccion.md) y [recuerda su lugar](posicion-y-monitores.md).
+- La posición inicial es el [centro superior](../decisiones-tomadas.md#posición-inicial-en-el-centro-superior) del monitor principal. Se mueve desde el [icono](icono-e-interaccion.md) y [recuerda su lugar](posicion-y-monitores.md).
 
 ## 3. Dónde vive
 

@@ -13,7 +13,7 @@ flowchart TD
     B --> D{"¿Tiene posición<br/>guardada?"}
     C --> D
     D -->|"Sí"| E["Posición guardada"]
-    D -->|"No"| F["Esquina inferior derecha,<br/>sobre la barra de tareas"]
+    D -->|"No"| F["Centro superior,<br/>sin tapar la barra de tareas"]
     E --> G["Ajuste para que quede<br/>dentro de la pantalla"]
     F --> G
 ```
@@ -36,7 +36,8 @@ flowchart TD
 - Los monitores se comprueban en cada actualización, cada 2 segundos.
 - Pasar al monitor principal no cambia la elección guardada. Al reconectar el elegido, la barra regresa.
 - La barra puede ponerse sobre la barra de tareas si el usuario la lleva ahí.
-- La esquina inicial deja libre la barra de tareas, aunque esté en ocultación automática.
+- Sin posición guardada, la barra aparece en el [centro superior](../decisiones-tomadas.md#posición-inicial-en-el-centro-superior) y sigue centrada aunque cambie su ancho.
+- El lugar inicial deja libre la barra de tareas, aunque esté en ocultación automática.
 - Si no se puede guardar, se anota y la posición vale hasta cerrar la barra.
 
 ## 3. Dónde vive
@@ -47,13 +48,12 @@ flowchart TD
 
 ## 4. Cómo se verifica
 
-`mise run test` simula dos monitores con distinta escala: elegir, desconectar, reconectar y soltar la barra entre ambos o fuera de ellos. También comprueba que se rechacen posiciones no válidas en el archivo.
+`mise run test` simula dos monitores con distinta escala: elegir, desconectar, reconectar y soltar la barra entre ambos o fuera de ellos. También abre la barra sin posición guardada en el monitor real y comprueba que aparezca en el centro superior, y que se rechacen posiciones no válidas en el archivo.
 
 En el portátil, con un solo monitor:
 
 | Comprobación | Resultado |
 | --- | --- |
-| Sin archivo | En la esquina, por encima de la barra de tareas |
 | Mover y fijar sin arrastrar | No se guarda nada |
 | Arrastrar, fijar y volver a abrir | El mismo lugar exacto |
 | Arrastrarla contra los cuatro bordes | Nunca salió de la pantalla |
