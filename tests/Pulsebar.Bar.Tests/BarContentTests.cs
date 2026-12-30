@@ -21,16 +21,17 @@ public class BarContentTests
     }
 
     [Theory]
-    [InlineData(ComponentKind.Cpu, 80)]
-    [InlineData(ComponentKind.Gpu, 75)]
-    [InlineData(ComponentKind.Ram, 60)]
-    [InlineData(ComponentKind.Disk, 70)]
-    public void EachKindUsesItsOwnTemperatureThresholds(ComponentKind kind, int high)
+    [InlineData(ComponentKind.Cpu, Metric.CpuTemperature)]
+    [InlineData(ComponentKind.Gpu, Metric.GpuTemperature)]
+    [InlineData(ComponentKind.Ram, Metric.RamTemperature)]
+    [InlineData(ComponentKind.Disk, Metric.DiskTemperature)]
+    public void EachKindUsesItsOwnTemperatureThresholds(ComponentKind kind, Metric metric)
     {
         var component = new Component(kind, "id", "Name");
+        Assert.True(BarSettings.Default.TryWithThresholds(metric, 30, 40, out var settings));
 
-        Assert.Equal(Level.High, Create(Measure(component, 10, high)).Temperature!.Level);
-        Assert.Equal(Level.Normal, Create(Measure(component, 10, high - 1)).Temperature!.Level);
+        Assert.Equal(Level.High, Create(Measure(component, 10, 30), settings).Temperature!.Level);
+        Assert.Equal(Level.Normal, Create(Measure(component, 10, 29), settings).Temperature!.Level);
     }
 
     [Fact]
@@ -68,9 +69,9 @@ public class BarContentTests
         Assert.Equal(["CPU", "SSD"], segments.Select(segment => segment.Name));
     }
 
-    private static BarSegment Create(ComponentMeasurement measurement)
+    private static BarSegment Create(ComponentMeasurement measurement, BarSettings? settings = null)
     {
-        return Assert.Single(BarContent.Create([measurement], BarSettings.Default));
+        return Assert.Single(BarContent.Create([measurement], settings ?? BarSettings.Default));
     }
 
     private static ComponentMeasurement Measure(Component component, int usage, int celsius)

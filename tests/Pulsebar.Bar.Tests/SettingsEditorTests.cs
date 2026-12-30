@@ -59,7 +59,7 @@ public class SettingsEditorTests
         WriteUsage(high, critical);
 
         var row = _editor.Thresholds[0];
-        Assert.Equal(("80", "95"), (row.HighText, row.CriticalText));
+        Assert.Equal(("60", "80"), (row.HighText, row.CriticalText));
         Assert.Contains("del 1 al 100", row.Error, StringComparison.Ordinal);
         Assert.Empty(_store.Saved);
     }
@@ -140,7 +140,7 @@ public class SettingsEditorTests
         _editor.OpacityPercent = 50;
         _editor.CommitThresholds();
 
-        Assert.Equal(new Thresholds(30, 95), _store.Saved[^1].GetThresholds(Metric.Usage));
+        Assert.Equal(new Thresholds(30, 80), _store.Saved[^1].GetThresholds(Metric.Usage));
         Assert.Equal(50, _store.Saved[^1].OpacityPercent);
     }
 

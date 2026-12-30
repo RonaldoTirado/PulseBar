@@ -30,11 +30,11 @@ public sealed class BarSettings
     public static BarSettings Default { get; } = new(
         new Dictionary<Metric, Thresholds>
         {
-            [Metric.Usage] = new(high: 80, critical: 95),
-            [Metric.CpuTemperature] = new(high: 80, critical: 95),
-            [Metric.GpuTemperature] = new(high: 75, critical: 85),
+            [Metric.Usage] = new(high: 60, critical: 80),
+            [Metric.CpuTemperature] = new(high: 60, critical: 80),
+            [Metric.GpuTemperature] = new(high: 60, critical: 80),
             [Metric.RamTemperature] = new(high: 60, critical: 80),
-            [Metric.DiskTemperature] = new(high: 70, critical: 80),
+            [Metric.DiskTemperature] = new(high: 60, critical: 80),
         }.ToImmutableDictionary(),
         DefaultOpacityPercent,
         ComponentVisibility.AllVisible,

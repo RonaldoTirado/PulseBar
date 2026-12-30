@@ -7,11 +7,11 @@ namespace Pulsebar.Core.Tests.Settings;
 public class BarSettingsTests
 {
     [Theory]
-    [InlineData(Metric.Usage, 80, 95)]
-    [InlineData(Metric.CpuTemperature, 80, 95)]
-    [InlineData(Metric.GpuTemperature, 75, 85)]
+    [InlineData(Metric.Usage, 60, 80)]
+    [InlineData(Metric.CpuTemperature, 60, 80)]
+    [InlineData(Metric.GpuTemperature, 60, 80)]
     [InlineData(Metric.RamTemperature, 60, 80)]
-    [InlineData(Metric.DiskTemperature, 70, 80)]
+    [InlineData(Metric.DiskTemperature, 60, 80)]
     public void DefaultThresholdsMatchTheDesign(Metric metric, int high, int critical)
     {
         Assert.Equal(new Thresholds(high, critical), BarSettings.Default.GetThresholds(metric));
@@ -90,6 +90,6 @@ public class BarSettingsTests
         Assert.Same(visibility, updated.Visibility);
         Assert.Equal(new Thresholds(10, 20), updated.GetThresholds(Metric.Usage));
         Assert.Equal(80, BarSettings.Default.OpacityPercent);
-        Assert.Equal(new Thresholds(80, 95), BarSettings.Default.GetThresholds(Metric.Usage));
+        Assert.Equal(new Thresholds(60, 80), BarSettings.Default.GetThresholds(Metric.Usage));
     }
 }

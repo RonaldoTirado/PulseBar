@@ -23,11 +23,11 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
 ```json
 {
   "thresholds": {
-    "usage": { "high": 80, "critical": 95 },
-    "cpu_temperature": { "high": 80, "critical": 95 },
-    "gpu_temperature": { "high": 75, "critical": 85 },
+    "usage": { "high": 60, "critical": 80 },
+    "cpu_temperature": { "high": 60, "critical": 80 },
+    "gpu_temperature": { "high": 60, "critical": 80 },
     "ram_temperature": { "high": 60, "critical": 80 },
-    "disk_temperature": { "high": 70, "critical": 80 }
+    "disk_temperature": { "high": 60, "critical": 80 }
   },
   "opacity_percent": 80,
   "hidden_components": [],

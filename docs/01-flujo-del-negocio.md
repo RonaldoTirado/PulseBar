@@ -74,11 +74,11 @@ Límites iniciales, que el usuario [puede cambiar](decisiones-tomadas.md#límite
 
 | Medición | Alto desde | Crítico desde |
 | --- | --- | --- |
-| Temperatura de CPU | 80 °C | 95 °C |
-| Temperatura de GPU | 75 °C | 85 °C |
-| Temperatura de disco | 70 °C | 80 °C |
+| Temperatura de CPU | 60 °C | 80 °C |
+| Temperatura de GPU | 60 °C | 80 °C |
+| Temperatura de disco | 60 °C | 80 °C |
 | Temperatura de RAM | 60 °C | 80 °C |
-| Uso de cualquier componente | 80 % | 95 % |
+| Uso de cualquier componente | 60 % | 80 % |
 
 ## 4. Estados y transiciones
 

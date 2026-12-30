@@ -278,12 +278,12 @@ Al ocultar la barra se dejan de tomar mediciones, y se reanudan al mostrarla. Ha
 
 ## Límites iniciales del disco
 
-La temperatura del disco es alta desde 70 °C y crítica desde 80 °C. Reemplaza los valores orientativos anteriores, 60 y 70 °C.
+La temperatura del disco es alta desde 60 °C y crítica desde 80 °C, como en las [demás mediciones](#mismos-límites-iniciales-para-todo). El límite alto reemplaza al anterior, 70 °C.
 
-- **Justificación:** el SSD del portátil declara 84 °C como advertencia y 88 °C como crítico. Los nuevos límites avisan antes, sin saltar por una carga normal.
-- **Descartado, mantener 60 y 70 °C:** marcaría crítico cuando aún faltan 14 °C para la advertencia del propio disco.
+- **Justificación:** el SSD del portátil declara 84 °C como advertencia y 88 °C como crítico. El límite crítico avisa antes que el propio disco.
+- **Descartado, crítico desde 70 °C:** marcaría crítico cuando aún faltan 14 °C para la advertencia del propio disco.
 - **Descartado, usar los límites de cada disco:** avisa más tarde y contradice los [límites iniciales configurables](#límites-iniciales-configurables).
-- **Consecuencia:** otros discos pueden declarar límites más bajos; el usuario puede ajustarlos.
+- **Consecuencia:** el color de alto puede aparecer con una carga normal. Otros discos pueden declarar límites más bajos; el usuario puede ajustarlos.
 
 ## WPF para la interfaz
 
@@ -463,5 +463,13 @@ El menú del icono tiene "Acerca de", entre "Configuración" y "Salir". Abre una
 - **Descartado, una sección dentro de la configuración:** ahí solo hay ajustes que se cambian.
 - **Descartado, buscar versiones nuevas:** el producto [no se conecta a internet](#sin-conexión-a-internet).
 - **Consecuencia:** como la configuración, no se ofrece mientras se mueve la barra.
+
+## Mismos límites iniciales para todo
+
+El uso y las temperaturas son altos desde 60 y críticos desde 80, en % o en °C.
+
+- **Justificación:** lo pidió el usuario, y son los valores que ya usa en su equipo. Una sola regla es fácil de recordar.
+- **Descartado, límites distintos por medición:** eran los anteriores, por ejemplo 80 y 95 °C para la CPU, y el usuario los cambió.
+- **Consecuencia:** los colores aparecen antes, y una CPU o una GPU con carga puede llegar a crítico sin estar en riesgo. Una configuración ya guardada conserva sus límites.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

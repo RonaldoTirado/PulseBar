@@ -26,7 +26,7 @@ La configuración es inmutable (immutable): un cambio crea una nueva y nunca alt
 
 | Ajuste | Se acepta | Valor inicial |
 | --- | --- | --- |
-| Límites de uso | De 1 % a 100 %, con el alto menor que el crítico | 80 % y 95 % |
+| Límites de uso | De 1 % a 100 %, con el alto menor que el crítico | 60 % y 80 % |
 | Límites de temperatura | De 1 °C a 150 °C, con el alto menor que el crítico | Los de las [reglas del negocio](../01-flujo-del-negocio.md#3-reglas-del-negocio) |
 | Opacidad | De 30 % a 100 % | 80 % |
 | Componentes | Al menos uno visible | Todos visibles |
