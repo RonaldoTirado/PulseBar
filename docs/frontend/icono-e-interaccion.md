@@ -2,7 +2,7 @@
 
 # Icono e interacción
 
-El icono junto al reloj abre un menú para mover, ocultar, mostrar, [configurar](ventana-de-configuracion.md) y cerrar la barra. El motivo está en [barra fija con modo para moverla](../decisiones-tomadas.md#barra-fija-con-modo-para-moverla).
+El icono junto al reloj abre un menú para mover, ocultar, mostrar, [configurar](ventana-de-configuracion.md) y cerrar la barra, y para ver información de PulseBar. El motivo está en [barra fija con modo para moverla](../decisiones-tomadas.md#barra-fija-con-modo-para-moverla).
 
 ## 1. Qué se construyó
 
@@ -20,6 +20,8 @@ stateDiagram-v2
 
 | Pieza | Responsabilidad |
 | --- | --- |
+| `AboutWindow` | Muestra la versión y qué es PulseBar |
+| `AppVersion` | Separa el número de versión del commit |
 | `TrayIcon` | Muestra el icono y el menú con funciones de Windows |
 | `BarMenu` | Decide qué opciones hay en cada estado |
 | `BarController` | Cambia de estado y coordina la ventana con las mediciones |
@@ -31,11 +33,12 @@ stateDiagram-v2
 
 | Estado | Opciones |
 | --- | --- |
-| Fija | Mover, Ocultar, Configuración, Salir |
+| Fija | Mover, Ocultar, Configuración, Acerca de, Salir |
 | En movimiento | Fijar, Salir |
-| Oculta | Mostrar, Configuración, Salir |
+| Oculta | Mostrar, Configuración, Acerca de, Salir |
 
 - El menú se abre con cualquiera de los dos botones del ratón o con el teclado.
+- "Acerca de" muestra la versión, el commit con el que se compiló, qué hace PulseBar y qué piezas ajenas usa para leer sensores. El motivo está en [ventana con información](../decisiones-tomadas.md#ventana-con-información-de-pulsebar).
 - Al pasar el ratón por el icono se ve la versión instalada.
 - En movimiento, la barra tiene un borde verde y recibe los clics.
 - Fija y con el puntero encima, toda la barra [se atenúa a un 15 %](../decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero). En movimiento no se atenúa.

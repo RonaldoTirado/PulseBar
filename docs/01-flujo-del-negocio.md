@@ -63,6 +63,7 @@ sequenceDiagram
 - Mientras la barra está oculta [no se mide nada](decisiones-tomadas.md#sin-medir-con-la-barra-oculta). Al mostrarla, cada valor aparece como un guion hasta que llega el primero.
 - Hay una sola barra, en [el monitor que el usuario elija](decisiones-tomadas.md#una-barra-en-el-monitor-elegido) al arrastrarla.
 - El producto [se inicia al iniciar sesión](decisiones-tomadas.md#inicio-con-windows) en Windows. El usuario puede desactivarlo y abrirlo a mano.
+- Desde el icono también se ve [información de PulseBar](decisiones-tomadas.md#ventana-con-información-de-pulsebar), como su versión.
 - Se cierra con "Salir" desde el icono.
 - Al iniciar, la barra aparece siempre visible, aunque antes estuviera oculta.
 - La barra funciona con permisos normales. Solo una [parte separada](decisiones-tomadas.md#lectura-de-sensores-con-privilegios-separados) usa permisos de administrador, y solo para leer sensores.

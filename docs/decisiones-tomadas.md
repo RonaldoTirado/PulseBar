@@ -455,4 +455,13 @@ En la configuración se elige izquierda, centro o derecha superior. La barra que
 - **Descartado, conservar los lugares puestos a mano:** al cambiar de monitor, la barra saltaría a un lugar viejo en vez del elegido.
 - **Consecuencia:** a la derecha puede quedar sobre los botones de una ventana maximizada. Elegir un lugar mientras se mueve la barra la fija ahí y descarta el arrastre.
 
+## Ventana con información de PulseBar
+
+El menú del icono tiene "Acerca de", entre "Configuración" y "Salir". Abre una ventana pequeña con la versión, el commit, qué hace PulseBar y qué piezas ajenas usa para leer sensores.
+
+- **Justificación:** el usuario quiere consultar esos datos desde el mismo menú. El commit permite saber qué código exacto está instalado.
+- **Descartado, una sección dentro de la configuración:** ahí solo hay ajustes que se cambian.
+- **Descartado, buscar versiones nuevas:** el producto [no se conecta a internet](#sin-conexión-a-internet).
+- **Consecuencia:** como la configuración, no se ofrece mientras se mueve la barra.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

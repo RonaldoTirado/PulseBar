@@ -8,7 +8,7 @@ Es todo lo que ve el usuario: la barra, el icono junto al reloj y la configuraci
 
 ```mermaid
 flowchart TD
-    W["WPF"]:::tec --> P["Barra transparente y siempre encima<br/>Icono junto al reloj<br/>Ventana de configuración"]:::alc
+    W["WPF"]:::tec --> P["Barra transparente y siempre encima<br/>Icono junto al reloj<br/>Ventana de configuración<br/>Ventana con información"]:::alc
     classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
