@@ -19,7 +19,7 @@ internal static class BarLocator
 
         var (x, y) = placement.Positions.TryGetValue(monitor.Id, out var position)
             ? GetSavedPoint(monitor, position)
-            : GetTopCenter(monitor, bar);
+            : GetAnchoredPoint(monitor, bar, placement.Anchor);
 
         return KeepInside(monitor.Area, bar, x, y);
     }
@@ -63,9 +63,17 @@ internal static class BarLocator
             monitor.Area.Top + Scale(position.Top, StandardDpi, monitor.Dpi));
     }
 
-    private static (int X, int Y) GetTopCenter(ConnectedMonitor monitor, Bounds bar)
+    private static (int X, int Y) GetAnchoredPoint(ConnectedMonitor monitor, Bounds bar, BarAnchor anchor)
     {
-        return (monitor.FreeArea.Left + ((monitor.FreeArea.Width - bar.Width) / 2), monitor.FreeArea.Top);
+        var area = monitor.FreeArea;
+        var x = anchor switch
+        {
+            BarAnchor.TopLeft => area.Left,
+            BarAnchor.TopRight => area.Right - bar.Width,
+            _ => area.Left + ((area.Width - bar.Width) / 2),
+        };
+
+        return (x, area.Top);
     }
 
     private static (int X, int Y) KeepInside(Bounds area, Bounds bar, int x, int y)

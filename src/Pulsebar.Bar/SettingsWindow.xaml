@@ -77,6 +77,12 @@
                 IsChecked="{Binding IsVisible}"
                 IsEnabled="{Binding CanChange}" />
         </DataTemplate>
+        <DataTemplate x:Key="AnchorTemplate">
+            <RadioButton
+                Content="{Binding Name}"
+                GroupName="Anchor"
+                IsChecked="{Binding IsChosen}" />
+        </DataTemplate>
     </Window.Resources>
     <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="20,16">
@@ -99,6 +105,22 @@
                 Focusable="False"
                 ItemTemplate="{StaticResource ComponentTemplate}"
                 ItemsSource="{Binding Components}" />
+            <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Posición" />
+            <ItemsControl
+                Focusable="False"
+                ItemTemplate="{StaticResource AnchorTemplate}"
+                ItemsSource="{Binding Anchors}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock
+                Margin="0,6,0,0"
+                Text="Ahora está donde la dejaste con Mover."
+                TextWrapping="Wrap"
+                Visibility="{Binding IsPlacedByHand, Converter={StaticResource VisibleWhenTrue}}" />
             <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Opacidad del fondo" />
             <DockPanel>
                 <TextBlock

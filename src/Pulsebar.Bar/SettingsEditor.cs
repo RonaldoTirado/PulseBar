@@ -11,6 +11,7 @@ internal sealed class SettingsEditor : ObservableModel
     private int _opacityPercent;
     private bool _hasUnsavedChanges;
     private bool _hasStartupFailure;
+    private bool _isPlacedByHand;
 
     public SettingsEditor(BarController controller, IStartup startup)
     {
@@ -24,12 +25,22 @@ internal sealed class SettingsEditor : ObservableModel
             new ThresholdRow(Metric.RamTemperature, "Temperatura de RAM (°C)", this),
             new ThresholdRow(Metric.DiskTemperature, "Temperatura de disco (°C)", this),
         ];
+        Anchors =
+        [
+            new AnchorRow(BarAnchor.TopLeft, "Izquierda superior", this),
+            new AnchorRow(BarAnchor.TopCenter, "Centro superior", this),
+            new AnchorRow(BarAnchor.TopRight, "Derecha superior", this),
+        ];
         Refresh();
     }
 
     public BarSettings Settings => _controller.Settings;
 
     public IReadOnlyList<ThresholdRow> Thresholds { get; }
+
+    public IReadOnlyList<AnchorRow> Anchors { get; }
+
+    public bool IsPlacedByHand => _isPlacedByHand;
 
     public IReadOnlyList<ComponentRow> Components
     {
@@ -77,6 +88,11 @@ internal sealed class SettingsEditor : ObservableModel
         TryChange(settings => ChangeVisibility(settings, component, isVisible));
     }
 
+    public void ChooseAnchor(BarAnchor anchor)
+    {
+        _controller.AnchorAt(anchor);
+    }
+
     public void CommitThresholds()
     {
         foreach (var row in Thresholds)
@@ -97,7 +113,13 @@ internal sealed class SettingsEditor : ObservableModel
             row.Refresh(Settings);
         }
 
+        foreach (var row in Anchors)
+        {
+            row.Refresh(Settings.Placement);
+        }
+
         RefreshComponents();
+        Set(ref _isPlacedByHand, Settings.Placement.ChosenAnchor is null, nameof(IsPlacedByHand));
         Set(ref _opacityPercent, Settings.OpacityPercent, nameof(OpacityPercent));
         Set(ref _hasUnsavedChanges, _controller.HasUnsavedChanges, nameof(HasUnsavedChanges));
     }

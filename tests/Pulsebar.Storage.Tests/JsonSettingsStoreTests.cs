@@ -41,6 +41,37 @@ public sealed class JsonSettingsStoreTests : IDisposable
             metric => Assert.Equal(settings.GetThresholds(metric), loaded.Settings.GetThresholds(metric)));
     }
 
+    [Theory]
+    [InlineData(BarAnchor.TopLeft)]
+    [InlineData(BarAnchor.TopCenter)]
+    [InlineData(BarAnchor.TopRight)]
+    public void AnAnchorIsLoadedBackWithAndWithoutAMonitor(BarAnchor anchor)
+    {
+        foreach (var settings in new[] { BarSettings.Default, CreateCustomSettings() })
+        {
+            var placement = settings.Placement.AnchoredAt(anchor);
+            _store.Save(settings.WithPlacement(placement));
+
+            var loaded = _store.Load();
+
+            Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+            Assert.Equal(anchor, loaded.Settings.Placement.ChosenAnchor);
+            Assert.Equal(placement.MonitorId, loaded.Settings.Placement.MonitorId);
+        }
+    }
+
+    [Fact]
+    public void APlaceSavedBeforeTheAnchorsExistedIsKept()
+    {
+        WriteFile("{ \"placement\": { \"monitor\": \"a\", \"positions\": { \"a\": { \"left\": 650, \"top\": 0 } } } }");
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal(650, loaded.Settings.Placement.Positions["a"].Left);
+        Assert.Equal(BarAnchor.TopCenter, loaded.Settings.Placement.Anchor);
+    }
+
     [Fact]
     public void SavingReplacesTheFileAndLeavesNoTemporaryCopy()
     {
@@ -178,7 +209,11 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [InlineData("{ \"hidden_components\": [\"cpu\", \" \"] }")]
     [InlineData("{ \"placement\": 5 }")]
     [InlineData("{ \"placement\": { \"monitor\": \"a\" } }")]
-    [InlineData("{ \"placement\": { \"monitor\": \"a\", \"positions\": {} } }")]
+    [InlineData("{ \"placement\": { \"anchor\": \"bottom\", \"positions\": {} } }")]
+    [InlineData("{ \"placement\": { \"anchor\": 1, \"positions\": {} } }")]
+    [InlineData("{ \"placement\": { \"anchor\": null, \"positions\": {} } }")]
+    [InlineData("{ \"placement\": { \"monitor\": \" \", \"positions\": {} } }")]
+    [InlineData("{ \"placement\": { \"positions\": { \"a\": { \"left\": 1, \"top\": 1 } } } }")]
     [InlineData("{ \"placement\": { \"monitor\": 1, \"positions\": { \"a\": { \"left\": 1, \"top\": 1 } } } }")]
     [InlineData("{ \"placement\": { \"monitor\": \"b\", \"positions\": { \"a\": { \"left\": 1, \"top\": 1 } } } }")]
     [InlineData("{ \"placement\": { \"monitor\": \"a\", \"positions\": { \"a\": { \"left\": -1, \"top\": 1 } } } }")]

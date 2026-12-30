@@ -1,4 +1,7 @@
 using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using Pulsebar.Core.Levels;
 using Pulsebar.Core.Measurements;
 using Pulsebar.Core.Settings;
@@ -201,6 +204,63 @@ public class SettingsEditorTests
         Assert.Equal(45, Assert.Single(_store.Saved).OpacityPercent);
     }
 
+    [Fact]
+    public void ChoosingAnAnchorIsAppliedAndSavedOnce()
+    {
+        Assert.Equal([false, true, false], _editor.Anchors.Select(row => row.IsChosen));
+
+        _editor.Anchors[2].IsChosen = true;
+        _editor.Anchors[2].IsChosen = true;
+        _editor.Anchors[1].IsChosen = false;
+
+        Assert.Equal([false, false, true], _editor.Anchors.Select(row => row.IsChosen));
+        Assert.Equal(BarAnchor.TopRight, Assert.Single(_store.Saved).Placement.ChosenAnchor);
+        Assert.Equal(BarAnchor.TopRight, _bar.Placement!.ChosenAnchor);
+    }
+
+    [Fact]
+    public void NoAnchorIsChosenAfterMovingTheBarByHand()
+    {
+        Assert.True(BarPosition.TryCreate(5, 6, out var position));
+        _bar.Dropped = new ChosenPlace("monitor-1", position);
+        _controller.Execute(BarCommand.Move);
+        _controller.Execute(BarCommand.Fix);
+
+        Assert.True(_editor.IsPlacedByHand);
+        Assert.All(_editor.Anchors, row => Assert.False(row.IsChosen));
+
+        _editor.Anchors[1].IsChosen = true;
+
+        Assert.False(_editor.IsPlacedByHand);
+        Assert.Empty(_store.Saved[^1].Placement.Positions);
+    }
+
+    [Fact]
+    public void TheWindowOffersTheAnchorsAndAppliesTheOneThatIsPressed()
+    {
+        var (names, chosen) = StaThread.Run(() =>
+        {
+            var window = new SettingsWindow(_controller, _startup) { ShowActivated = false };
+            window.Show();
+            window.UpdateLayout();
+            var buttons = FindRadioButtons(window).ToList();
+            buttons[0].IsChecked = true;
+            buttons[2].IsChecked = true;
+            var result = (
+                buttons.Select(button => (string)button.Content).ToList(),
+                buttons.Select(button => button.IsChecked == true).ToList());
+            window.Close();
+
+            return result;
+        });
+
+        Assert.Equal(["Izquierda superior", "Centro superior", "Derecha superior"], names);
+        Assert.Equal([false, false, true], chosen);
+        Assert.Equal(
+            [BarAnchor.TopLeft, BarAnchor.TopRight],
+            _store.Saved.Select(settings => settings.Placement.Anchor));
+    }
+
     [Theory]
     [InlineData(29)]
     [InlineData(101)]
@@ -268,6 +328,24 @@ public class SettingsEditorTests
 
         Assert.Equal(30, _controller.Settings.GetThresholds(Metric.Usage).High);
         Assert.Equal(55, _store.Saved[^1].OpacityPercent);
+    }
+
+    private static IEnumerable<RadioButton> FindRadioButtons(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+
+            if (child is RadioButton button)
+            {
+                yield return button;
+            }
+
+            foreach (var nested in FindRadioButtons(child))
+            {
+                yield return nested;
+            }
+        }
     }
 
     private void WriteUsage(string high, string critical)

@@ -81,6 +81,20 @@ public class BarControllerTests
     }
 
     [Fact]
+    public void AnchoringWhileMovingFixesTheBarAndIgnoresTheDrag()
+    {
+        _bar.Dropped = CreatePlace("monitor-1", 1, 2);
+        _controller.Execute(BarCommand.Move);
+
+        _controller.AnchorAt(BarAnchor.TopLeft);
+
+        Assert.False(_bar.IsMovable);
+        Assert.Equal(BarMode.Fixed, _controller.Mode);
+        Assert.Equal(BarAnchor.TopLeft, Assert.Single(_store.Saved).Placement.ChosenAnchor);
+        Assert.Same(_store.Saved[0].Placement, _bar.Placement);
+    }
+
+    [Fact]
     public void AFailedSaveIsReportedAndTheBarKeepsItsPlace()
     {
         _store.Failure = new IOException();

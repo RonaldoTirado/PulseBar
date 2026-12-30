@@ -60,6 +60,17 @@ internal sealed class BarController(
         return true;
     }
 
+    public void AnchorAt(BarAnchor anchor)
+    {
+        if (Mode == BarMode.Moving)
+        {
+            Mode = BarMode.Fixed;
+            view.StopMoving();
+        }
+
+        TryChange(settings => settings.WithPlacement(settings.Placement.AnchoredAt(anchor)));
+    }
+
     public void Execute(BarCommand command)
     {
         if (!BarMenu.GetCommands(Mode).Contains(command))

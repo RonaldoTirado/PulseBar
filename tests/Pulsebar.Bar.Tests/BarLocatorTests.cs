@@ -26,12 +26,24 @@ public class BarLocatorTests
         Assert.Equal((610, 0), BarLocator.Locate(BarPlacement.Initial, [Left, Primary], Bar));
     }
 
-    [Fact]
-    public void TheInitialPlaceLeavesATaskbarAtTheTopOrTheSideFree()
+    [Theory]
+    [InlineData(BarAnchor.TopLeft, 100)]
+    [InlineData(BarAnchor.TopCenter, 610)]
+    [InlineData(BarAnchor.TopRight, 1120)]
+    public void AnAnchoredBarTouchesTheTopAndLeavesTheTaskbarFree(BarAnchor anchor, int expectedX)
     {
-        var monitor = Primary with { FreeArea = new Bounds(100, 60, 1920, 1080) };
+        var monitor = Primary with { FreeArea = new Bounds(100, 60, 1820, 1080) };
 
-        Assert.Equal((660, 60), BarLocator.Locate(BarPlacement.Initial, [monitor], Bar));
+        Assert.Equal((expectedX, 60), BarLocator.Locate(BarPlacement.Initial.AnchoredAt(anchor), [monitor], Bar));
+    }
+
+    [Fact]
+    public void AnchoringKeepsTheChosenMonitor()
+    {
+        var placement = BarPlacement.Initial.With("left", At(100, 50)).AnchoredAt(BarAnchor.TopRight);
+
+        Assert.Equal((-700, -200), BarLocator.Locate(placement, [Primary, Left], Bar));
+        Assert.Equal((1220, 0), BarLocator.Locate(placement, [Primary], Bar));
     }
 
     [Fact]

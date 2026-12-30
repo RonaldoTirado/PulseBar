@@ -110,32 +110,76 @@ internal sealed class SettingsJsonReader
     private static BarPlacement? TryReadPlacement(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.Object
-            || !element.TryGetProperty(SettingsFields.Monitor, out var monitor)
-            || !IsText(monitor)
-            || !element.TryGetProperty(SettingsFields.Positions, out var positions)
-            || positions.ValueKind != JsonValueKind.Object)
+            || !TryReadAnchor(element, out var anchor)
+            || !TryReadMonitor(element, out var monitorId)
+            || !element.TryGetProperty(SettingsFields.Positions, out var elements)
+            || elements.ValueKind != JsonValueKind.Object)
         {
             return null;
         }
 
-        var placement = BarPlacement.Initial;
+        var positions = new Dictionary<string, BarPosition>(StringComparer.Ordinal);
 
-        foreach (var pair in positions.EnumerateObject())
+        foreach (var pair in elements.EnumerateObject())
         {
-            if (string.IsNullOrWhiteSpace(pair.Name)
-                || !TryGetInteger(pair.Value, SettingsFields.Left, out var left)
+            if (!TryGetInteger(pair.Value, SettingsFields.Left, out var left)
                 || !TryGetInteger(pair.Value, SettingsFields.Top, out var top)
                 || !BarPosition.TryCreate(left, top, out var position))
             {
                 return null;
             }
 
-            placement = placement.With(pair.Name, position);
+            positions[pair.Name] = position;
         }
 
-        var monitorId = monitor.GetString()!;
+        return BarPlacement.TryCreate(anchor, monitorId, positions, out var placement) ? placement : null;
+    }
 
-        return placement.Positions.TryGetValue(monitorId, out var chosen) ? placement.With(monitorId, chosen) : null;
+    private static bool TryReadAnchor(JsonElement placement, out BarAnchor anchor)
+    {
+        anchor = BarPlacement.Initial.Anchor;
+
+        if (!placement.TryGetProperty(SettingsFields.Anchor, out var element))
+        {
+            return true;
+        }
+
+        if (element.ValueKind != JsonValueKind.String)
+        {
+            return false;
+        }
+
+        var name = element.GetString();
+
+        foreach (var pair in SettingsFields.Anchors)
+        {
+            if (pair.Value == name)
+            {
+                anchor = pair.Key;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryReadMonitor(JsonElement placement, out string? monitorId)
+    {
+        monitorId = null;
+
+        if (!placement.TryGetProperty(SettingsFields.Monitor, out var element))
+        {
+            return true;
+        }
+
+        if (!IsText(element))
+        {
+            return false;
+        }
+
+        monitorId = element.GetString();
+
+        return true;
     }
 
     private static ComponentVisibility ReadVisibility(JsonElement components)

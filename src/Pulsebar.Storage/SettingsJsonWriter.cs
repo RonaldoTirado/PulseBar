@@ -38,13 +38,16 @@ internal static class SettingsJsonWriter
 
     private static void WritePlacement(Utf8JsonWriter writer, BarPlacement placement)
     {
-        if (placement.MonitorId is null)
+        writer.WriteStartObject(SettingsFields.Placement);
+        writer.WriteString(
+            SettingsFields.Anchor,
+            SettingsFields.Anchors.Single(pair => pair.Key == placement.Anchor).Value);
+
+        if (placement.MonitorId is not null)
         {
-            return;
+            writer.WriteString(SettingsFields.Monitor, placement.MonitorId);
         }
 
-        writer.WriteStartObject(SettingsFields.Placement);
-        writer.WriteString(SettingsFields.Monitor, placement.MonitorId);
         writer.WriteStartObject(SettingsFields.Positions);
 
         foreach (var (monitorId, position) in placement.Positions.OrderBy(pair => pair.Key, StringComparer.Ordinal))

@@ -1,4 +1,5 @@
 using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Storage;
 
@@ -10,6 +11,7 @@ internal static class SettingsFields
     public const string OpacityPercent = "opacity_percent";
     public const string HiddenComponents = "hidden_components";
     public const string Placement = "placement";
+    public const string Anchor = "anchor";
     public const string Monitor = "monitor";
     public const string Positions = "positions";
     public const string Left = "left";
@@ -22,5 +24,12 @@ internal static class SettingsFields
         new(Metric.GpuTemperature, "gpu_temperature"),
         new(Metric.RamTemperature, "ram_temperature"),
         new(Metric.DiskTemperature, "disk_temperature"),
+    ];
+
+    public static IReadOnlyList<KeyValuePair<BarAnchor, string>> Anchors { get; } =
+    [
+        new(BarAnchor.TopLeft, "top_left"),
+        new(BarAnchor.TopCenter, "top_center"),
+        new(BarAnchor.TopRight, "top_right"),
     ];
 }
