@@ -8,7 +8,7 @@ PulseBar no usa un motor de base de datos. Lo único que guarda es la configurac
 
 ```mermaid
 flowchart TD
-    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Lugar predefinido y posición por monitor<br/>Componentes visibles<br/>Opacidad"]:::alc
+    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Lugar predefinido y posición por monitor<br/>Franja reservada, activada o no<br/>Componentes visibles<br/>Opacidad"]:::alc
     classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```

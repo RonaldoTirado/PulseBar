@@ -10,7 +10,7 @@ Privilegios: la barra corre con permisos normales. Solo una parte separada, que 
 
 Datos: nunca se conecta a internet. Solo guarda la configuración, no las mediciones.
 
-Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
+Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
 
 - [Decisiones tomadas](docs/decisiones-tomadas.md)
 - [Preguntas abiertas](docs/preguntas-abiertas.md)
@@ -27,6 +27,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - La barra le pide las temperaturas por un [canal con nombre](docs/03-backend.md#4-comunicación-entre-la-barra-y-el-servicio), con una única petición posible.
 - [WPF](docs/04-frontend.md#1-tecnología) para la barra, el icono y la configuración.
 - La barra es [texto compacto con etiquetas](docs/04-frontend.md#2-aspecto-de-la-barra). Fija, [se atenúa bajo el puntero](docs/decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero).
+- Como opción, la barra es una [franja reservada](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) en el borde superior.
 - Se instala con un [instalador de Inno Setup](docs/03-backend.md#6-instalación) que incluye .NET y PawnIO.
 - [Amenazas y controles](docs/05-seguridad-e-integraciones.md#3-amenazas-y-controles). Verificación con ASVS 5.0, nivel 2 en lo que aplique.
 - Errores y rechazos en el [registro de eventos de Windows](docs/03-backend.md#7-registro-de-eventos).
@@ -131,6 +132,7 @@ Orden aprobado:
 13. Instalador (hecha)
 14. Versiones (hecha)
 15. Verificación final (hecha)
+16. Franja reservada (hecha): 16.1 modo guardado, 16.2 franja en pantalla
 
 Las fases 7, 8, 13 y 15 instalan cosas como administrador: pedir autorización en cada una.
 

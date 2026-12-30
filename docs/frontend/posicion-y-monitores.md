@@ -39,6 +39,7 @@ flowchart TD
 - Sin posición guardada, la barra aparece en el [centro superior](../decisiones-tomadas.md#posición-inicial-en-el-centro-superior), pegada al borde, y sigue centrada aunque cambie su ancho.
 - El [lugar predefinido](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra) puede ser izquierda, centro o derecha superior. Se elige en la [configuración](ventana-de-configuracion.md), conserva el monitor y olvida los lugares puestos a mano.
 - El lugar predefinido deja libre la barra de tareas en cualquier borde del monitor principal, aunque esté en ocultación automática.
+- La [franja reservada](franja-reservada.md) usa el mismo monitor y no cambia la posición guardada.
 - Si no se puede guardar, se anota y la posición vale hasta cerrar la barra.
 
 ## 3. Dónde vive

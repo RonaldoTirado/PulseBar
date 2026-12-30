@@ -51,6 +51,9 @@ sequenceDiagram
 - Se muestran [solo los valores actuales](decisiones-tomadas.md#solo-valores-actuales). Las mediciones no se guardan.
 - Cada valor cambia de [color según su nivel](decisiones-tomadas.md#aviso-solo-con-color): normal, alto o crítico. No hay notificaciones ni sonidos.
 - La información está siempre en pantalla, en una [barra compacta flotante](decisiones-tomadas.md#barra-compacta-flotante) de una sola línea, encima de las demás ventanas.
+- Desde el icono, el usuario puede cambiar a mano a una [franja reservada en el borde superior](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), que las ventanas maximizadas no tapan ni ocupan. Al inicio está desactivada, y el modo elegido se guarda.
+- La franja usa el monitor de la barra flotante y alinea los valores según el lugar predefinido, o al centro si la barra se colocó a mano. Mientras está activa no se puede mover.
+- Al ocultar la barra o salir, el espacio de la franja se libera. Al mostrarla, se reserva otra vez.
 - La barra está [fija por defecto](decisiones-tomadas.md#barra-fija-con-modo-para-moverla): los clics la atraviesan y llegan a la ventana de abajo.
 - Con el puntero encima, la barra fija [se atenúa sin ocultarse](decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero), para ver lo que hay debajo.
 - La primera vez aparece en el [centro superior](decisiones-tomadas.md#posición-inicial-en-el-centro-superior) del monitor principal.
@@ -130,12 +133,18 @@ Interacción con la barra:
 stateDiagram-v2
     state "Fija: los clics la atraviesan" as F
     state "En movimiento: se puede arrastrar" as M
+    state "Franja reservada: no se mueve" as R
     state "Oculta" as O
-    [*] --> F
+    [*] --> F: Modo guardado flotante
+    [*] --> R: Modo guardado franja
+    F --> R: El usuario activa la franja y se reserva el espacio
+    R --> F: El usuario la desactiva y se libera el espacio
+    R --> O: El usuario la oculta y se libera el espacio
+    O --> R: El usuario la muestra en modo franja
     F --> M: El usuario activa Mover
     M --> F: El usuario la fija y se guarda la posición
     F --> O: El usuario la oculta y se deja de medir
-    O --> F: El usuario la muestra y se vuelve a medir
+    O --> F: El usuario la muestra en modo flotante
 ```
 
 ## 5. Dinero
@@ -150,7 +159,7 @@ No se tratan datos de terceros.
 | --- | --- |
 | Uso de los componentes | Baja: describe el equipo, no a la persona |
 | Temperatura de los componentes | Baja: describe el equipo, no a la persona |
-| Límites, posición, componentes visibles, opacidad e inicio con Windows | Baja: son preferencias del usuario |
+| Límites, posición, franja reservada, componentes visibles, opacidad e inicio con Windows | Baja: son preferencias del usuario |
 
 Solo se guarda la configuración. Las mediciones se descartan al llegar las siguientes.
 
@@ -163,6 +172,7 @@ Ningún dato sale del equipo.
 - Se desconecta el monitor donde está la barra: pasa al monitor principal y regresa a su lugar cuando se reconecta.
 - El usuario escribe un límite no válido, como un texto o un valor alto que no sea menor que el crítico: se rechaza y se conserva el anterior.
 - Un juego usa pantalla completa exclusiva: puede tapar la barra. Se evita configurando el juego en ventana sin bordes.
+- Una aplicación pasa a pantalla completa con la franja activa: la franja tapa su borde superior. Se evita cambiando antes a la barra flotante.
 - Desaparece el único componente visible, por ejemplo al quitar un disco: se muestran todos los detectados.
 - El usuario intenta ocultar el último componente visible o bajar la opacidad del mínimo: no se permite.
 - Un sensor entrega un valor imposible, como un uso mayor que 100 % o una temperatura de 0 °C: se trata como no disponible.

@@ -43,7 +43,7 @@ El producto es una barra de una sola línea con los cuatro componentes, siempre 
 
 - **Justificación:** cumple la visibilidad permanente y ocupa muy poco.
 - **Descartado, tarjeta flotante:** es más legible, pero tapa más contenido.
-- **Descartado, barra acoplada a un borde:** no tapa nada, pero quita una franja de pantalla de forma permanente y no se ubica libremente.
+- **Descartado, barra acoplada a un borde como única forma:** no tapa nada, pero quita una franja de pantalla de forma permanente y no se ubica libremente. Después se agregó como opción: [franja reservada](#franja-reservada-en-el-borde-superior).
 - **Descartado, panel de widgets de Windows:** se abre y se cierra, así que no está siempre visible.
 - **Consecuencia:** tapa una franja pequeña de la ventana que tenga debajo y deja poco lugar para detalles.
 
@@ -471,5 +471,27 @@ El uso y las temperaturas son altos desde 60 y críticos desde 80, en % o en °C
 - **Justificación:** lo pidió el usuario, y son los valores que ya usa en su equipo. Una sola regla es fácil de recordar.
 - **Descartado, límites distintos por medición:** eran los anteriores, por ejemplo 80 y 95 °C para la CPU, y el usuario los cambió.
 - **Consecuencia:** los colores aparecen antes, y una CPU o una GPU con carga puede llegar a crítico sin estar en riesgo. Una configuración ya guardada conserva sus límites.
+
+## Franja reservada en el borde superior
+
+El usuario puede cambiar entre la barra flotante y una franja que ocupa todo el borde superior del monitor. Las ventanas maximizadas no usan ese espacio, como ocurre con la barra de tareas. La franja es opaca y no se atenúa bajo el puntero. Está desactivada al inicio. El cambio siempre es manual, desde el menú del icono, con una opción que queda marcada mientras la franja está activa. El modo elegido se guarda para el siguiente inicio.
+
+Aparece en el monitor donde está la barra flotante. Los valores se alinean según el [lugar predefinido](#lugares-predefinidos-para-la-barra): izquierda, centro o derecha. Si la barra se colocó a mano, van al centro. Con la franja activa no se ofrece "Mover", y la barra flotante conserva su lugar.
+
+Al ocultar la barra o salir, el espacio se libera. Al mostrarla, se reserva otra vez.
+
+- **Justificación:** el usuario quiere que la barra no tape las ventanas. Como opción, cada equipo conserva la barra flotante si le conviene, y actualizar no cambia nada por sí solo.
+- **Cambia una decisión anterior:** la barra acoplada a un borde se había descartado en [barra compacta flotante](#barra-compacta-flotante).
+- **Descartado, activarla al inicio:** al actualizar, las ventanas maximizadas perderían altura sin que el usuario lo pida.
+- **Descartado, reemplazar la barra flotante:** se perdería la ubicación libre.
+- **Descartado, volver sola a la barra flotante en pantalla completa:** obliga a detectar la pantalla completa y el usuario prefiere hacer el cambio a mano.
+- **Descartado, cambiarla desde la configuración:** obliga a abrir una ventana en cada cambio.
+- **Descartado, cambiarla desde los dos sitios:** hay que mantener y probar el mismo ajuste en dos lugares.
+- **Descartado, monitor y alineación propios:** son dos ajustes más que guardar, validar y probar.
+- **Descartado, siempre centrada en el monitor principal:** impide dejarla en una pantalla secundaria.
+- **Descartado, mantener el espacio al ocultar la barra:** deja una franja vacía que no sirve para nada.
+- **Consecuencia:** las ventanas maximizadas cambian de alto al activar, ocultar o mostrar la franja.
+- **Consecuencia:** para cambiarla de monitor hay que volver a la barra flotante, moverla y activar la franja de nuevo.
+- **Consecuencia:** se pierde una franja de pantalla mientras está activa. En pantalla completa Windows no respeta la reserva: la franja tapa el borde superior del juego o del video, salvo que el usuario cambie antes a la barra flotante.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

@@ -33,12 +33,14 @@ stateDiagram-v2
 
 | Estado | Opciones |
 | --- | --- |
-| Fija | Mover, Ocultar, Configuración, Acerca de, Salir |
+| Fija | Mover, Reservar espacio, Ocultar, Configuración, Acerca de, Salir |
+| Con la franja reservada | Reservar espacio (marcada), Ocultar, Configuración, Acerca de, Salir |
 | En movimiento | Fijar, Salir |
 | Oculta | Mostrar, Configuración, Acerca de, Salir |
 
 - El menú se abre con cualquiera de los dos botones del ratón o con el teclado.
 - "Acerca de" muestra la versión, el commit con el que se compiló, qué hace PulseBar y qué piezas ajenas usa para leer sensores. El motivo está en [ventana con información](../decisiones-tomadas.md#ventana-con-información-de-pulsebar).
+- "Reservar espacio" cambia entre la barra flotante y la [franja reservada](franja-reservada.md).
 - Al pasar el ratón por el icono se ve la versión instalada.
 - En movimiento, la barra tiene un borde verde y recibe los clics.
 - Fija y con el puntero encima, toda la barra [se atenúa a un 15 %](../decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero). En movimiento no se atenúa.
