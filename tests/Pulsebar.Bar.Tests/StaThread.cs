@@ -4,6 +4,8 @@ namespace Pulsebar.Bar.Tests;
 
 internal static class StaThread
 {
+    private static readonly Lock OneAtATime = new();
+
     public static T Run<T>(Func<T> action)
     {
         T result = default!;
@@ -20,8 +22,12 @@ internal static class StaThread
             }
         });
         thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
+
+        lock (OneAtATime)
+        {
+            thread.Start();
+            thread.Join();
+        }
 
         if (failure is not null)
         {
