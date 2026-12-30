@@ -20,6 +20,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     private BarController? _controller;
     private TrayIcon? _trayIcon;
     private SettingsWindow? _settingsWindow;
+    private AboutWindow? _aboutWindow;
     private Task _measuring = Task.CompletedTask;
 
     public void Dispose()
@@ -39,6 +40,18 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         }
 
         _settingsWindow.Activate();
+    }
+
+    void IBarShell.OpenAbout()
+    {
+        if (_aboutWindow is null)
+        {
+            _aboutWindow = new AboutWindow(AppVersion.Current);
+            _aboutWindow.Closed += (_, _) => _aboutWindow = null;
+            _aboutWindow.Show();
+        }
+
+        _aboutWindow.Activate();
     }
 
     void IBarShell.Exit()

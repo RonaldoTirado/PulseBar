@@ -4,5 +4,7 @@ internal interface IBarShell
 {
     void OpenSettings();
 
+    void OpenAbout();
+
     void Exit();
 }

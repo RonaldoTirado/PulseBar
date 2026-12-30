@@ -32,14 +32,27 @@ public class BarControllerTests
     [Fact]
     public void TheMenuDependsOnTheMode()
     {
-        Assert.Equal(["Mover", "Ocultar", "Configuración", "Salir"], GetMenu());
+        Assert.Equal(["Mover", "Ocultar", "Configuración", "Acerca de", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(["Fijar", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Fix);
         _controller.Execute(BarCommand.Hide);
-        Assert.Equal(["Mostrar", "Configuración", "Salir"], GetMenu());
+        Assert.Equal(["Mostrar", "Configuración", "Acerca de", "Salir"], GetMenu());
+    }
+
+    [Fact]
+    public void TheInformationOpensUnlessTheBarIsBeingMoved()
+    {
+        _controller.Execute(BarCommand.Move);
+        _controller.Execute(BarCommand.About);
+        Assert.False(_bar.HasOpenAbout);
+
+        _controller.Execute(BarCommand.Fix);
+        _controller.Execute(BarCommand.About);
+        Assert.True(_bar.HasOpenAbout);
+        Assert.Equal(BarMode.Fixed, _controller.Mode);
     }
 
     [Fact]

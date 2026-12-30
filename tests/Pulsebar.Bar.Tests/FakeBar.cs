@@ -16,6 +16,8 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
 
     public bool HasOpenSettings { get; private set; }
 
+    public bool HasOpenAbout { get; private set; }
+
     public bool HasExited { get; private set; }
 
     public bool IsPaused { get; private set; }
@@ -50,6 +52,11 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
     public void OpenSettings()
     {
         HasOpenSettings = true;
+    }
+
+    public void OpenAbout()
+    {
+        HasOpenAbout = true;
     }
 
     public void Exit()

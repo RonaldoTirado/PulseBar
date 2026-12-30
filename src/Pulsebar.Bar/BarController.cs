@@ -96,6 +96,9 @@ internal sealed class BarController(
                 ReadPendingSettings();
                 shell.OpenSettings();
                 break;
+            case BarCommand.About:
+                shell.OpenAbout();
+                break;
             case BarCommand.Exit:
                 Exit();
                 break;

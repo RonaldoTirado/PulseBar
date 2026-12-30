@@ -7,8 +7,8 @@ internal static class BarMenu
         return mode switch
         {
             BarMode.Moving => [BarCommand.Fix, BarCommand.Exit],
-            BarMode.Hidden => [BarCommand.Show, BarCommand.Configure, BarCommand.Exit],
-            _ => [BarCommand.Move, BarCommand.Hide, BarCommand.Configure, BarCommand.Exit],
+            BarMode.Hidden => [BarCommand.Show, BarCommand.Configure, BarCommand.About, BarCommand.Exit],
+            _ => [BarCommand.Move, BarCommand.Hide, BarCommand.Configure, BarCommand.About, BarCommand.Exit],
         };
     }
 
@@ -21,6 +21,7 @@ internal static class BarMenu
             BarCommand.Hide => "Ocultar",
             BarCommand.Show => "Mostrar",
             BarCommand.Configure => "Configuración",
+            BarCommand.About => "Acerca de",
             BarCommand.Exit => "Salir",
             _ => throw new ArgumentOutOfRangeException(nameof(command)),
         };
