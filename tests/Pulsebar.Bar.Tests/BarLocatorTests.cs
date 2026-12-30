@@ -37,6 +37,35 @@ public class BarLocatorTests
         Assert.Equal((expectedX, 60), BarLocator.Locate(BarPlacement.Initial.AnchoredAt(anchor), [monitor], Bar));
     }
 
+    [Theory]
+    [InlineData(0, -58, 1920, 2, 0, 60, 1920, 1080)]
+    [InlineData(0, 1078, 1920, 1138, 0, 0, 1920, 1020)]
+    [InlineData(-58, 0, 2, 1080, 60, 0, 1920, 1080)]
+    [InlineData(1918, 0, 1978, 1080, 0, 0, 1860, 1080)]
+    [InlineData(0, 0, 0, 0, 0, 0, 1920, 1080)]
+    public void AHiddenTaskbarKeepsItsSpaceOnItsOwnEdge(
+        int left,
+        int top,
+        int right,
+        int bottom,
+        int freeLeft,
+        int freeTop,
+        int freeRight,
+        int freeBottom)
+    {
+        var free = MonitorList.ExcludeTaskbar(Primary.Area, Primary.Area, new Bounds(left, top, right, bottom));
+
+        Assert.Equal(new Bounds(freeLeft, freeTop, freeRight, freeBottom), free);
+    }
+
+    [Fact]
+    public void AVisibleTaskbarIsNotDiscountedTwice()
+    {
+        var workArea = new Bounds(0, 60, 1920, 1080);
+
+        Assert.Equal(workArea, MonitorList.ExcludeTaskbar(workArea, Primary.Area, new Bounds(0, 0, 1920, 60)));
+    }
+
     [Fact]
     public void AnchoringKeepsTheChosenMonitor()
     {

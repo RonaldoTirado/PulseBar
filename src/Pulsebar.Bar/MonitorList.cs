@@ -28,6 +28,20 @@ internal static partial class MonitorList
         return [.. handles.Select(Describe).OfType<ConnectedMonitor>()];
     }
 
+    internal static Bounds ExcludeTaskbar(Bounds workArea, Bounds area, Bounds taskbar)
+    {
+        if (taskbar.Width > taskbar.Height)
+        {
+            return taskbar.Top + taskbar.Bottom < area.Top + area.Bottom
+                ? workArea with { Top = Math.Max(workArea.Top, area.Top + taskbar.Height) }
+                : workArea with { Bottom = Math.Min(workArea.Bottom, area.Bottom - taskbar.Height) };
+        }
+
+        return taskbar.Left + taskbar.Right < area.Left + area.Right
+            ? workArea with { Left = Math.Max(workArea.Left, area.Left + taskbar.Width) }
+            : workArea with { Right = Math.Min(workArea.Right, area.Right - taskbar.Width) };
+    }
+
     [UnmanagedCallersOnly]
     private static int Collect(nint monitor, nint deviceContext, nint area, nint list)
     {
@@ -76,15 +90,9 @@ internal static partial class MonitorList
     {
         var taskbar = FindWindowW("Shell_TrayWnd", null);
 
-        if (taskbar == 0 || !GetWindowRect(taskbar, out var bounds) || bounds.Height >= bounds.Width)
-        {
-            return monitor.WorkArea;
-        }
-
-        return monitor.WorkArea with
-        {
-            Bottom = Math.Min(monitor.WorkArea.Bottom, monitor.Area.Bottom - bounds.Height),
-        };
+        return taskbar != 0 && GetWindowRect(taskbar, out var bounds)
+            ? ExcludeTaskbar(monitor.WorkArea, monitor.Area, bounds)
+            : monitor.WorkArea;
     }
 
     [LibraryImport("user32.dll")]

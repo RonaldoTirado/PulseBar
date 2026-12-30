@@ -38,7 +38,7 @@ flowchart TD
 - La barra puede ponerse sobre la barra de tareas si el usuario la lleva ahí.
 - Sin posición guardada, la barra aparece en el [centro superior](../decisiones-tomadas.md#posición-inicial-en-el-centro-superior), pegada al borde, y sigue centrada aunque cambie su ancho.
 - El [lugar predefinido](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra) puede ser izquierda, centro o derecha superior. Se elige en la [configuración](ventana-de-configuracion.md), conserva el monitor y olvida los lugares puestos a mano.
-- El lugar predefinido deja libre la barra de tareas, aunque esté en ocultación automática.
+- El lugar predefinido deja libre la barra de tareas en cualquier borde del monitor principal, aunque esté en ocultación automática.
 - Si no se puede guardar, se anota y la posición vale hasta cerrar la barra.
 
 ## 3. Dónde vive
@@ -69,6 +69,7 @@ En el portátil, con un solo monitor:
 ## 6. Riesgos que quedan
 
 - No se probó con dos monitores reales.
+- La barra de tareas oculta arriba o a los lados se probó con medidas simuladas, no en Windows.
 - Si un monitor se conecta en otro puerto, Windows puede darle otro identificador. La barra lo trata como uno nuevo.
 
 [Índice](../00-indice.md)
