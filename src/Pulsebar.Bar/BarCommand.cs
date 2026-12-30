@@ -4,6 +4,7 @@ internal enum BarCommand
 {
     Move = 1,
     Fix,
+    ReserveSpace,
     Hide,
     Show,
     Configure,

@@ -303,6 +303,187 @@ public partial class BarWindowTests
         Assert.Equal(isInside, new Bounds(10, 20, 30, 40).Contains(new ScreenPoint(x, y)));
     }
 
+    [Fact]
+    public void TheStripFillsTheTopEdgeAndReservesExactlyItsSize()
+    {
+        var area = GetPrimary().Area;
+        var reservation = new FakeReservation();
+
+        var (bounds, reserved, floatingHeight) = RunWithWindow(
+            window =>
+            {
+                var strip = GetBounds(window);
+                var space = reservation.Reserved;
+                window.SetReservedSpace(false);
+
+                return (strip, space, GetBounds(window).Height);
+            },
+            BarSettings.Default.WithReservedSpace(true),
+            reservation: reservation);
+
+        Assert.Equal((area.Left, area.Top, area.Right), (bounds.Left, bounds.Top, bounds.Right));
+        Assert.Equal(floatingHeight, bounds.Height);
+        Assert.Equal(bounds, reserved);
+    }
+
+    [Fact]
+    public void TheStripGoesBelowTheSpaceTakenByOthers()
+    {
+        var bounds = RunWithWindow(
+            GetBounds,
+            BarSettings.Default.WithReservedSpace(true),
+            reservation: new FakeReservation { OccupiedByOthers = 60 });
+
+        Assert.Equal(GetPrimary().Area.Top + 60, bounds.Top);
+    }
+
+    [Fact]
+    public void TheFloatingBarNeverReservesSpaceAndReturnsAsItWas()
+    {
+        var reservation = new FakeReservation();
+
+        var (before, spaceBefore, after, spaceAfter) = RunWithWindow(
+            window =>
+            {
+                var floating = GetBounds(window);
+                var space = reservation.Reserved;
+                window.SetReservedSpace(true);
+                GetBounds(window);
+                window.SetReservedSpace(false);
+
+                return (floating, space, GetBounds(window), reservation.Reserved);
+            },
+            reservation: reservation);
+
+        Assert.Equal(before, after);
+        Assert.Null(spaceBefore);
+        Assert.Null(spaceAfter);
+    }
+
+    [Fact]
+    public void HidingOrClosingTheStripReleasesTheSpaceAndShowingReservesItAgain()
+    {
+        var reservation = new FakeReservation();
+
+        var (hidden, changedWhileHidden, shown) = RunWithWindow(
+            window =>
+            {
+                window.Hide();
+                var whenHidden = reservation.Reserved;
+                window.PlaceAt(BarPlacement.Initial.AnchoredAt(BarAnchor.TopLeft));
+                var whenChanged = reservation.Reserved;
+                window.Update(Segments);
+
+                return (whenHidden, whenChanged, reservation.Reserved);
+            },
+            BarSettings.Default.WithReservedSpace(true),
+            reservation: reservation);
+
+        Assert.Null(hidden);
+        Assert.Null(changedWhileHidden);
+        Assert.NotNull(shown);
+        Assert.Null(reservation.Reserved);
+    }
+
+    [Fact]
+    public void TheStripIsOpaqueLetsClicksThroughAndIsNotDimmed()
+    {
+        ScreenPoint? pointer = null;
+
+        var result = RunWithWindow(
+            window =>
+            {
+                var bounds = GetBounds(window);
+                pointer = new ScreenPoint(bounds.Left, bounds.Top);
+                window.SetOpacity(40);
+                var strip = (CheckPointer(window), window.BackgroundBrush.Opacity, LetsClicksThrough(window));
+                window.SetReservedSpace(false);
+
+                return (strip, window.BackgroundBrush.Opacity);
+            },
+            BarSettings.Default.WithReservedSpace(true),
+            () => pointer);
+
+        Assert.Equal(((1, 1, true), 0.4), result);
+    }
+
+    [Theory]
+    [InlineData(BarAnchor.TopLeft, 0)]
+    [InlineData(BarAnchor.TopCenter, 0.5)]
+    [InlineData(BarAnchor.TopRight, 1)]
+    [InlineData(null, 0.5)]
+    public void TheStripAlignsItsValuesWithTheChosenPlace(BarAnchor? anchor, double expected)
+    {
+        Assert.True(BarPosition.TryCreate(5, 5, out var position));
+        var placement = anchor is { } chosen
+            ? BarPlacement.Initial.AnchoredAt(chosen)
+            : BarPlacement.Initial.AnchoredAt(BarAnchor.TopLeft).With(GetPrimary().Id, position);
+
+        var share = RunWithWindow(
+            window =>
+            {
+                window.PlaceAt(placement);
+                FinishPendingWork(window);
+                var margin = window.Panel.Padding.Left;
+                var left = window.Segments.TranslatePoint(default, window).X - margin;
+                var free = window.ActualWidth - (2 * margin) - window.Segments.ActualWidth;
+
+                return left / free;
+            },
+            BarSettings.Default.WithReservedSpace(true));
+
+        Assert.Equal(expected, share, tolerance: 0.01);
+    }
+
+    [Fact]
+    public void AStripWithMoreComponentsThanFitShowsThemAllSmaller()
+    {
+        var many = Enumerable.Repeat(Segments[0] with { Name = "Component with a long name" }, 40).ToArray();
+
+        var (start, end, width, strip) = RunWithWindow(
+            window =>
+            {
+                window.Update(many);
+                var bounds = GetBounds(window);
+                var first = window.Segments.TranslatePoint(default, window).X;
+                var last = window.Segments.TranslatePoint(new Point(window.Segments.ActualWidth, 0), window).X;
+
+                return (first, last, window.ActualWidth, bounds);
+            },
+            BarSettings.Default.WithReservedSpace(true));
+
+        Assert.InRange(start, 0, width);
+        Assert.InRange(end, start, width);
+        Assert.Equal(GetPrimary().Area.Width, strip.Width);
+    }
+
+    [Fact]
+    public void TheStripMovesWhenWindowsSaysTheEdgeChanged()
+    {
+        const int NotificationMessage = 0x8002;
+        const int PositionChanged = 1;
+        var reservation = new FakeReservation();
+
+        var bounds = RunWithWindow(
+            window =>
+            {
+                reservation.OccupiedByOthers = 40;
+                _ = SendMessageW(new WindowInteropHelper(window).Handle, NotificationMessage, PositionChanged, 0);
+
+                return GetBounds(window);
+            },
+            BarSettings.Default.WithReservedSpace(true),
+            reservation: reservation);
+
+        Assert.Equal(1, reservation.Rechecks);
+        Assert.Equal(GetPrimary().Area.Top + 40, bounds.Top);
+    }
+
+    private static ConnectedMonitor GetPrimary()
+    {
+        return MonitorList.GetConnected().Single(monitor => monitor.IsPrimary);
+    }
+
     private static Bounds GetBounds(BarWindow window)
     {
         FinishPendingWork(window);
@@ -386,11 +567,15 @@ public partial class BarWindowTests
     private static T RunWithWindow<T>(
         Func<BarWindow, T> action,
         BarSettings? settings = null,
-        Func<ScreenPoint?>? findPointer = null)
+        Func<ScreenPoint?>? findPointer = null,
+        FakeReservation? reservation = null)
     {
         return StaThread.Run(() =>
         {
-            var window = new BarWindow(settings ?? BarSettings.Default, findPointer ?? (() => null));
+            var window = new BarWindow(
+                settings ?? BarSettings.Default,
+                findPointer ?? (() => null),
+                reservation ?? new FakeReservation());
             window.Update(Segments);
             window.UpdateLayout();
             var result = action(window);

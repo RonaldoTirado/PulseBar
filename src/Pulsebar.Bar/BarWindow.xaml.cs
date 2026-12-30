@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Pulsebar.Core.Settings;
 
@@ -12,6 +14,7 @@ internal sealed partial class BarWindow : Window, IBarView
 {
     private const double FullPercent = 100;
     private const double DimmedOpacity = 0.15;
+    private const double FloatingCornerRadius = 6;
     private const int MovingMessage = 0x216;
 
     private static readonly TimeSpan PointerInterval = TimeSpan.FromMilliseconds(100);
@@ -19,22 +22,30 @@ internal sealed partial class BarWindow : Window, IBarView
     private readonly ObservableCollection<SegmentSlot> _slots = [];
     private readonly Func<ScreenPoint?> _findPointer;
     private readonly DispatcherTimer _pointerCheck;
+    private readonly ISpaceReservation _reservation;
     private BarPlacement _placement;
     private nint _handle;
+    private int _opacityPercent;
+    private bool _reservesSpace;
     private bool _isMovable;
     private bool _wasMoved;
 
-    public BarWindow(BarSettings settings, Func<ScreenPoint?> findPointer)
+    public BarWindow(BarSettings settings, Func<ScreenPoint?> findPointer, ISpaceReservation reservation)
     {
+        _reservation = reservation;
         _findPointer = findPointer;
         _pointerCheck = new DispatcherTimer { Interval = PointerInterval };
         _pointerCheck.Tick += (_, _) => DimUnderPointer();
-        IsVisibleChanged += (_, _) => WatchPointer();
+        IsVisibleChanged += (_, _) => OnVisibilityChanged();
         InitializeComponent();
-        SetOpacity(settings.OpacityPercent);
         Segments.ItemsSource = _slots;
         _placement = settings.Placement;
+        _opacityPercent = settings.OpacityPercent;
+        _reservesSpace = settings.ReservesSpace;
+        ApplyShape();
     }
+
+    private bool IsStrip => _reservesSpace && !_isMovable;
 
     public void Update(IReadOnlyList<BarSegment> segments)
     {
@@ -57,21 +68,33 @@ internal sealed partial class BarWindow : Window, IBarView
 
     public ChosenPlace? StopMoving()
     {
-        SetMovable(false);
-
-        return _wasMoved && OverlayWindow.GetBounds(_handle) is { } bounds
+        var chosen = _wasMoved && OverlayWindow.GetBounds(_handle) is { } bounds
             ? BarLocator.Describe(MonitorList.GetConnected(), bounds)
             : null;
+        SetMovable(false);
+
+        return chosen;
     }
 
     public void SetOpacity(int percent)
     {
-        BackgroundBrush.Opacity = percent / FullPercent;
+        _opacityPercent = percent;
+        ApplyLook();
+    }
+
+    public void SetReservedSpace(bool reservesSpace)
+    {
+        if (_reservesSpace != reservesSpace)
+        {
+            _reservesSpace = reservesSpace;
+            ApplyShape();
+        }
     }
 
     public void PlaceAt(BarPlacement placement)
     {
         _placement = placement;
+        ApplyLook();
         Place();
     }
 
@@ -79,8 +102,14 @@ internal sealed partial class BarWindow : Window, IBarView
     {
         base.OnSourceInitialized(e);
         _handle = new WindowInteropHelper(this).Handle;
-        HwndSource.FromHwnd(_handle).AddHook(KeepOnScreenWhileMoving);
+        HwndSource.FromHwnd(_handle).AddHook(HandleMessage);
         OverlayWindow.SetClicksThrough(_handle, isEnabled: !_isMovable);
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        _reservation.Release();
     }
 
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
@@ -108,15 +137,65 @@ internal sealed partial class BarWindow : Window, IBarView
         MoveOutline.Visibility = isMovable ? Visibility.Visible : Visibility.Collapsed;
         WatchPointer();
 
+        if (_reservesSpace)
+        {
+            ApplyShape();
+        }
+
         if (_handle != 0)
         {
             OverlayWindow.SetClicksThrough(_handle, isEnabled: !isMovable);
         }
     }
 
+    private void ApplyShape()
+    {
+        ApplyLook();
+        FitToContent();
+        WatchPointer();
+
+        if (!IsStrip)
+        {
+            _reservation.Release();
+        }
+
+        if (IsVisible)
+        {
+            UpdateLayout();
+            Place();
+        }
+    }
+
+    private void ApplyLook()
+    {
+        BackgroundBrush.Opacity = IsStrip ? 1 : _opacityPercent / FullPercent;
+        Panel.CornerRadius = new CornerRadius(IsStrip ? 0 : FloatingCornerRadius);
+        SegmentsFit.HorizontalAlignment = IsStrip ? GetStripAlignment() : HorizontalAlignment.Stretch;
+    }
+
+    private HorizontalAlignment GetStripAlignment()
+    {
+        return _placement.ChosenAnchor switch
+        {
+            BarAnchor.TopLeft => HorizontalAlignment.Left,
+            BarAnchor.TopRight => HorizontalAlignment.Right,
+            _ => HorizontalAlignment.Center,
+        };
+    }
+
+    private void OnVisibilityChanged()
+    {
+        WatchPointer();
+
+        if (!IsVisible)
+        {
+            _reservation.Release();
+        }
+    }
+
     private void WatchPointer()
     {
-        _pointerCheck.IsEnabled = IsVisible && !_isMovable;
+        _pointerCheck.IsEnabled = IsVisible && !_isMovable && !IsStrip;
 
         if (!_pointerCheck.IsEnabled)
         {
@@ -133,21 +212,37 @@ internal sealed partial class BarWindow : Window, IBarView
         Opacity = isUnderPointer ? DimmedOpacity : 1;
     }
 
-    private static nint KeepOnScreenWhileMoving(nint window, int message, nint wParam, nint lParam, ref bool isHandled)
+    private nint HandleMessage(nint window, int message, nint wParam, nint lParam, ref bool isHandled)
     {
-        if (message != MovingMessage)
+        if (message == MovingMessage)
         {
-            return 0;
+            isHandled = true;
+            KeepOnScreen(lParam);
+
+            return 1;
         }
 
+        if (TopEdgeReservation.IsTaskbarRestart(message))
+        {
+            _reservation.Release();
+            Dispatcher.BeginInvoke(Place);
+        }
+        else if (TopEdgeReservation.IsEdgeChange(message, wParam))
+        {
+            _reservation.Recheck();
+            Dispatcher.BeginInvoke(Place);
+        }
+
+        return 0;
+    }
+
+    private static void KeepOnScreen(nint lParam)
+    {
         var proposed = Marshal.PtrToStructure<Bounds>(lParam);
         Marshal.StructureToPtr(
             BarLocator.KeepOnScreen(MonitorList.GetConnected(), proposed),
             lParam,
             fDeleteOld: false);
-        isHandled = true;
-
-        return 1;
     }
 
     private (int X, int Y)? FindPlace()
@@ -171,7 +266,11 @@ internal sealed partial class BarWindow : Window, IBarView
 
     private void Place()
     {
-        if (FindPlace() is { } point)
+        if (IsStrip)
+        {
+            PlaceStrip();
+        }
+        else if (FindPlace() is { } point)
         {
             OverlayWindow.KeepOnTopAt(_handle, point.X, point.Y);
         }
@@ -181,11 +280,51 @@ internal sealed partial class BarWindow : Window, IBarView
         }
     }
 
+    private void PlaceStrip()
+    {
+        if (!IsVisible || BarLocator.FindMonitor(_placement, MonitorList.GetConnected()) is not { Area: var area })
+        {
+            return;
+        }
+
+        FillWidth(area);
+
+        if (OverlayWindow.GetBounds(_handle) is not { } bounds)
+        {
+            return;
+        }
+
+        var strip = _reservation.Reserve(_handle, area with { Bottom = area.Top + bounds.Height });
+
+        FillWidth(strip);
+        OverlayWindow.KeepOnTopAt(_handle, strip.Left, strip.Top);
+    }
+
+    private void FillWidth(Bounds area)
+    {
+        Width = area.Width / VisualTreeHelper.GetDpi(this).DpiScaleX;
+        UpdateLayout();
+    }
+
     private void ShowFittedToContent()
     {
         Show();
+        FitToContent();
+    }
+
+    private void FitToContent()
+    {
         SizeToContent = SizeToContent.Manual;
-        SizeToContent = SizeToContent.WidthAndHeight;
+
+        if (IsStrip)
+        {
+            SizeToContent = SizeToContent.Height;
+        }
+        else
+        {
+            ClearValue(WidthProperty);
+            SizeToContent = SizeToContent.WidthAndHeight;
+        }
     }
 
     private void UpdateSlots(IReadOnlyList<BarSegment> segments)

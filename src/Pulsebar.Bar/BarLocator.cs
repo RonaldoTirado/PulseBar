@@ -8,20 +8,23 @@ internal static class BarLocator
 
     public static (int X, int Y)? Locate(BarPlacement placement, IReadOnlyList<ConnectedMonitor> monitors, Bounds bar)
     {
-        if (monitors.Count == 0)
+        if (FindMonitor(placement, monitors) is not { } monitor)
         {
             return null;
         }
-
-        var monitor = monitors.FirstOrDefault(monitor => monitor.Id == placement.MonitorId)
-            ?? monitors.FirstOrDefault(monitor => monitor.IsPrimary)
-            ?? monitors[0];
 
         var (x, y) = placement.Positions.TryGetValue(monitor.Id, out var position)
             ? GetSavedPoint(monitor, position)
             : GetAnchoredPoint(monitor, bar, placement.Anchor);
 
         return KeepInside(monitor.Area, bar, x, y);
+    }
+
+    public static ConnectedMonitor? FindMonitor(BarPlacement placement, IReadOnlyList<ConnectedMonitor> monitors)
+    {
+        return monitors.FirstOrDefault(monitor => monitor.Id == placement.MonitorId)
+            ?? monitors.FirstOrDefault(monitor => monitor.IsPrimary)
+            ?? (monitors.Count > 0 ? monitors[0] : null);
     }
 
     public static Bounds KeepOnScreen(IReadOnlyList<ConnectedMonitor> monitors, Bounds bar)

@@ -14,5 +14,7 @@ internal interface IBarView
 
     void SetOpacity(int percent);
 
+    void SetReservedSpace(bool reservesSpace);
+
     void PlaceAt(BarPlacement placement);
 }

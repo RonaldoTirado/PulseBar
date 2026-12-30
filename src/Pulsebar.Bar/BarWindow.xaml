@@ -83,17 +83,19 @@
         </DataTemplate>
     </Window.Resources>
     <Grid>
-        <Border Padding="10,4" CornerRadius="6">
+        <Border x:Name="Panel" Padding="10,4">
             <Border.Background>
                 <SolidColorBrush x:Name="BackgroundBrush" Color="#141414" />
             </Border.Background>
-            <ItemsControl x:Name="Segments" Focusable="False" ItemTemplate="{StaticResource SegmentTemplate}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
+            <Viewbox x:Name="SegmentsFit" StretchDirection="DownOnly">
+                <ItemsControl x:Name="Segments" Focusable="False" ItemTemplate="{StaticResource SegmentTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </Viewbox>
         </Border>
         <Border
             x:Name="MoveOutline"

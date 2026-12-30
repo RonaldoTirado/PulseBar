@@ -32,7 +32,7 @@ public class BarControllerTests
     [Fact]
     public void TheMenuDependsOnTheMode()
     {
-        Assert.Equal(["Mover", "Ocultar", "Configuración", "Acerca de", "Salir"], GetMenu());
+        Assert.Equal(["Mover", "Reservar espacio", "Ocultar", "Configuración", "Acerca de", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(["Fijar", "Salir"], GetMenu());
@@ -53,6 +53,73 @@ public class BarControllerTests
         _controller.Execute(BarCommand.About);
         Assert.True(_bar.HasOpenAbout);
         Assert.Equal(BarMode.Fixed, _controller.Mode);
+    }
+
+    [Fact]
+    public void ReservingSpaceIsSavedCheckedAndPreventsMoving()
+    {
+        _controller.Execute(BarCommand.ReserveSpace);
+
+        Assert.True(_bar.ReservesSpace);
+        Assert.True(Assert.Single(_store.Saved).ReservesSpace);
+        Assert.True(_controller.IsChecked(BarCommand.ReserveSpace));
+        Assert.Equal(["Reservar espacio", "Ocultar", "Configuración", "Acerca de", "Salir"], GetMenu());
+
+        _controller.Execute(BarCommand.Move);
+        Assert.Equal(BarMode.Fixed, _controller.Mode);
+        Assert.False(_bar.IsMovable);
+    }
+
+    [Fact]
+    public void TheFloatingBarReturnsToItsPlace()
+    {
+        _bar.Dropped = CreatePlace("monitor-2", 10, 20);
+        _controller.Execute(BarCommand.Move);
+        _controller.Execute(BarCommand.Fix);
+        var placement = _bar.Placement;
+
+        _controller.Execute(BarCommand.ReserveSpace);
+        _controller.Execute(BarCommand.ReserveSpace);
+
+        Assert.False(_bar.ReservesSpace);
+        Assert.False(_store.Saved[^1].ReservesSpace);
+        Assert.Same(placement, _bar.Placement);
+        Assert.DoesNotContain(Enum.GetValues<BarCommand>(), _controller.IsChecked);
+    }
+
+    [Theory]
+    [InlineData(BarCommand.Move)]
+    [InlineData(BarCommand.Hide)]
+    public void SpaceCannotBeReservedWhileMovingOrHidden(object previous)
+    {
+        _controller.Execute((BarCommand)previous);
+
+        _controller.Execute(BarCommand.ReserveSpace);
+
+        Assert.False(_bar.ReservesSpace);
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void HidingAndShowingKeepsTheReservedSpaceChosen()
+    {
+        _controller.Execute(BarCommand.ReserveSpace);
+        _controller.Execute(BarCommand.Hide);
+        _controller.Execute(BarCommand.Show);
+
+        Assert.True(_controller.Settings.ReservesSpace);
+        Assert.True(_controller.IsChecked(BarCommand.ReserveSpace));
+    }
+
+    [Fact]
+    public void ReservingSpaceWithUnreadSettingsKeepsWhatTheUserAskedFor()
+    {
+        var controller = CreateController(new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable));
+        _store.Current = new LoadedSettings(BarSettings.Default.WithReservedSpace(true), SettingsLoadStatus.Loaded);
+
+        controller.Execute(BarCommand.ReserveSpace);
+
+        Assert.True(controller.Settings.ReservesSpace);
     }
 
     [Fact]
@@ -228,6 +295,6 @@ public class BarControllerTests
 
     private IEnumerable<string> GetMenu()
     {
-        return BarMenu.GetCommands(_controller.Mode).Select(BarMenu.GetText);
+        return _controller.Commands.Select(BarMenu.GetText);
     }
 }

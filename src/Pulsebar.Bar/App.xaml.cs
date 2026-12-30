@@ -85,14 +85,14 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             _events,
             MeasurementLoop.DefaultInterval);
         var controller = new BarController(
-            new BarWindow(loaded.Settings, OverlayWindow.FindPointer),
+            new BarWindow(loaded.Settings, OverlayWindow.FindPointer, new TopEdgeReservation()),
             loop,
             store,
             loaded,
             _events,
             shell: this);
         _controller = controller;
-        _trayIcon = new TrayIcon(() => BarMenu.GetCommands(controller.Mode), controller.Execute, _events);
+        _trayIcon = new TrayIcon(() => controller.Commands, controller.IsChecked, controller.Execute, _events);
         _measuring = Task.Run(() => MeasureAsync(sources, loop));
     }
 

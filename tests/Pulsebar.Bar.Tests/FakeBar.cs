@@ -12,6 +12,8 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
 
     public BarPlacement? Placement { get; private set; }
 
+    public bool ReservesSpace { get; private set; }
+
     public int? OpacityPercent { get; private set; }
 
     public bool HasOpenSettings { get; private set; }
@@ -47,6 +49,11 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
     public void SetOpacity(int percent)
     {
         OpacityPercent = percent;
+    }
+
+    public void SetReservedSpace(bool reservesSpace)
+    {
+        ReservesSpace = reservesSpace;
     }
 
     public void OpenSettings()

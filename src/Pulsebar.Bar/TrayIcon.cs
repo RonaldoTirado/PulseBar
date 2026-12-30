@@ -24,14 +24,20 @@ internal sealed partial class TrayIcon : IDisposable
     private readonly nint _icon;
     private readonly int _taskbarCreatedMessage;
     private readonly Func<IReadOnlyList<BarCommand>> _getCommands;
+    private readonly Func<BarCommand, bool> _isChecked;
     private readonly Action<BarCommand> _execute;
     private readonly EventReporter _events;
     private readonly DispatcherTimer _retry;
 
-    public TrayIcon(Func<IReadOnlyList<BarCommand>> getCommands, Action<BarCommand> execute, EventReporter events)
+    public TrayIcon(
+        Func<IReadOnlyList<BarCommand>> getCommands,
+        Func<BarCommand, bool> isChecked,
+        Action<BarCommand> execute,
+        EventReporter events)
     {
         _events = events;
         _getCommands = getCommands;
+        _isChecked = isChecked;
         _execute = execute;
         _taskbarCreatedMessage = RegisterWindowMessageW("TaskbarCreated");
         _icon = LoadApplicationIcon();
@@ -109,7 +115,7 @@ internal sealed partial class TrayIcon : IDisposable
         {
             foreach (var command in _getCommands())
             {
-                AppendMenuW(menu, 0, (nint)command, BarMenu.GetText(command));
+                AppendMenuW(menu, _isChecked(command) ? MenuItemChecked : 0, (nint)command, BarMenu.GetText(command));
             }
 
             SetForegroundWindow(_window.Handle);

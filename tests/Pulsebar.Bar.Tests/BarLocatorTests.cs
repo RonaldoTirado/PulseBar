@@ -119,6 +119,17 @@ public class BarLocatorTests
     {
         Assert.Null(BarLocator.Locate(BarPlacement.Initial, [], Bar));
         Assert.Null(BarLocator.Describe([], Bar));
+        Assert.Null(BarLocator.FindMonitor(BarPlacement.Initial, []));
+    }
+
+    [Fact]
+    public void TheMonitorIsTheChosenOneOrThePrimaryWhileItIsDisconnected()
+    {
+        var placement = BarPlacement.Initial.With("left", At(100, 50));
+
+        Assert.Same(Left, BarLocator.FindMonitor(placement, [Primary, Left]));
+        Assert.Same(Primary, BarLocator.FindMonitor(placement, [Primary]));
+        Assert.Same(Primary, BarLocator.FindMonitor(BarPlacement.Initial, [Left, Primary]));
     }
 
     [Theory]

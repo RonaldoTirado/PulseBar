@@ -27,6 +27,13 @@ internal sealed class BarController(
 
     public bool HasUnsavedChanges { get; private set; }
 
+    public IReadOnlyList<BarCommand> Commands => BarMenu.GetCommands(Mode, Settings.ReservesSpace);
+
+    public bool IsChecked(BarCommand command)
+    {
+        return command == BarCommand.ReserveSpace && Settings.ReservesSpace;
+    }
+
     public void Publish(IReadOnlyList<ComponentMeasurement> measurements)
     {
         if (Mode == BarMode.Hidden)
@@ -73,7 +80,7 @@ internal sealed class BarController(
 
     public void Execute(BarCommand command)
     {
-        if (!BarMenu.GetCommands(Mode).Contains(command))
+        if (!Commands.Contains(command))
         {
             return;
         }
@@ -85,6 +92,9 @@ internal sealed class BarController(
                 break;
             case BarCommand.Fix:
                 Fix();
+                break;
+            case BarCommand.ReserveSpace:
+                ToggleReservedSpace();
                 break;
             case BarCommand.Hide:
                 Hide();
@@ -127,6 +137,13 @@ internal sealed class BarController(
         }
     }
 
+    private void ToggleReservedSpace()
+    {
+        var reservesSpace = !Settings.ReservesSpace;
+
+        TryChange(settings => settings.WithReservedSpace(reservesSpace));
+    }
+
     private void ReadPendingSettings()
     {
         if (!_isUnread || store.Load() is not { Status: not SettingsLoadStatus.Unreadable } current)
@@ -152,6 +169,7 @@ internal sealed class BarController(
     private void ShowSettings()
     {
         view.SetOpacity(Settings.OpacityPercent);
+        view.SetReservedSpace(Settings.ReservesSpace);
         view.PlaceAt(Settings.Placement);
 
         if (Mode != BarMode.Hidden && _latest.Count > 0)
