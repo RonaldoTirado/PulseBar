@@ -36,7 +36,7 @@ flowchart TD
 - Los monitores se comprueban en cada actualización, cada 2 segundos.
 - Pasar al monitor principal no cambia la elección guardada. Al reconectar el elegido, la barra regresa.
 - La barra puede ponerse sobre la barra de tareas si el usuario la lleva ahí.
-- Sin posición guardada, la barra aparece en el [centro superior](../decisiones-tomadas.md#posición-inicial-en-el-centro-superior) y sigue centrada aunque cambie su ancho.
+- Sin posición guardada, la barra aparece en el [centro superior](../decisiones-tomadas.md#posición-inicial-en-el-centro-superior), pegada al borde, y sigue centrada aunque cambie su ancho.
 - El lugar inicial deja libre la barra de tareas, aunque esté en ocultación automática.
 - Si no se puede guardar, se anota y la posición vale hasta cerrar la barra.
 
