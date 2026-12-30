@@ -193,7 +193,7 @@ public partial class BarWindowTests
         });
 
         Assert.Equal(BarLocator.Locate(BarPlacement.Initial, [primary], bounds), (bounds.Left, bounds.Top));
-        Assert.InRange(bounds.Top, primary.FreeArea.Top, primary.FreeArea.Top + bounds.Height);
+        Assert.Equal(primary.FreeArea.Top, bounds.Top);
     }
 
     [Theory]

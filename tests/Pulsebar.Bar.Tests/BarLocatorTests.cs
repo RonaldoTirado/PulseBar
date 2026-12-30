@@ -23,7 +23,7 @@ public class BarLocatorTests
     [Fact]
     public void WithoutASavedPlaceItGoesToTheTopCenterOfThePrimaryMonitor()
     {
-        Assert.Equal((610, 10), BarLocator.Locate(BarPlacement.Initial, [Left, Primary], Bar));
+        Assert.Equal((610, 0), BarLocator.Locate(BarPlacement.Initial, [Left, Primary], Bar));
     }
 
     [Fact]
@@ -31,13 +31,13 @@ public class BarLocatorTests
     {
         var monitor = Primary with { FreeArea = new Bounds(100, 60, 1920, 1080) };
 
-        Assert.Equal((660, 70), BarLocator.Locate(BarPlacement.Initial, [monitor], Bar));
+        Assert.Equal((660, 60), BarLocator.Locate(BarPlacement.Initial, [monitor], Bar));
     }
 
     [Fact]
     public void WithoutASavedPlaceABarWiderThanTheScreenShowsItsStart()
     {
-        Assert.Equal((0, 10), BarLocator.Locate(BarPlacement.Initial, [Primary], Bar with { Right = 3000 }));
+        Assert.Equal((0, 0), BarLocator.Locate(BarPlacement.Initial, [Primary], Bar with { Right = 3000 }));
     }
 
     [Fact]
