@@ -79,6 +79,47 @@ public class BarSettingsTests
     }
 
     [Fact]
+    public void SpaceIsNotReservedUntilTheUserAsksForIt()
+    {
+        var updated = BarSettings.Default.WithReservedSpace(true);
+
+        Assert.False(BarSettings.Default.ReservesSpace);
+        Assert.True(updated.ReservesSpace);
+        Assert.False(updated.WithReservedSpace(false).ReservesSpace);
+    }
+
+    [Fact]
+    public void OtherChangesKeepTheReservedSpace()
+    {
+        var settings = BarSettings.Default.WithReservedSpace(true);
+
+        Assert.True(settings.TryWithOpacity(50, out var withOpacity));
+        Assert.True(settings.TryWithThresholds(Metric.Usage, 10, 20, out var withThresholds));
+
+        Assert.True(withOpacity.ReservesSpace);
+        Assert.True(withThresholds.ReservesSpace);
+        Assert.True(settings.WithVisibility(ComponentVisibility.AllVisible).ReservesSpace);
+        Assert.True(settings.WithPlacement(BarPlacement.Initial).ReservesSpace);
+    }
+
+    [Fact]
+    public void ReservingSpaceKeepsTheOtherSettings()
+    {
+        Assert.True(BarPosition.TryCreate(300, 20, out var position));
+        Assert.True(BarSettings.Default.TryWithOpacity(50, out var settings));
+        settings = settings
+            .WithVisibility(ComponentVisibility.FromHiddenIds(["gpu-2"]))
+            .WithPlacement(BarPlacement.Initial.With("monitor-2", position));
+
+        var updated = settings.WithReservedSpace(true);
+
+        Assert.Equal(50, updated.OpacityPercent);
+        Assert.Same(settings.Visibility, updated.Visibility);
+        Assert.Same(settings.Placement, updated.Placement);
+        Assert.Equal(settings.GetThresholds(Metric.Usage), updated.GetThresholds(Metric.Usage));
+    }
+
+    [Fact]
     public void ChangesAccumulateWithoutModifyingTheOriginal()
     {
         var visibility = ComponentVisibility.FromHiddenIds(["gpu-2"]);

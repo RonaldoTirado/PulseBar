@@ -32,6 +32,7 @@ internal sealed class SettingsJsonReader
         reader.ReadThresholds(document.RootElement);
         reader.ReadOpacity(document.RootElement);
         reader.ReadHiddenComponents(document.RootElement);
+        reader.ReadReservedSpace(document.RootElement);
         reader.ReadPlacement(document.RootElement);
 
         return new LoadedSettings(
@@ -95,6 +96,16 @@ internal sealed class SettingsJsonReader
             && components.EnumerateArray().All(IsText);
 
         Apply(isValid, isValid ? _settings.WithVisibility(ReadVisibility(components)) : null);
+    }
+
+    private void ReadReservedSpace(JsonElement root)
+    {
+        if (root.TryGetProperty(SettingsFields.ReservesSpace, out var element))
+        {
+            var isValid = element.ValueKind is JsonValueKind.True or JsonValueKind.False;
+
+            Apply(isValid, isValid ? _settings.WithReservedSpace(element.GetBoolean()) : null);
+        }
     }
 
     private void ReadPlacement(JsonElement root)

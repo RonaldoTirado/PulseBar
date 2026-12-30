@@ -72,6 +72,32 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal(BarAnchor.TopCenter, loaded.Settings.Placement.Anchor);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheReservedSpaceIsLoadedBack(bool reservesSpace)
+    {
+        _store.Save(CreateCustomSettings().WithReservedSpace(reservesSpace));
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal(reservesSpace, loaded.Settings.ReservesSpace);
+    }
+
+    [Fact]
+    public void AFileSavedBeforeTheReservedSpaceExistedKeepsTheFloatingBar()
+    {
+        WriteFile("{ \"opacity_percent\": 50, \"placement\": { \"anchor\": \"top_left\", \"positions\": {} } }");
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.False(loaded.Settings.ReservesSpace);
+        Assert.Equal(50, loaded.Settings.OpacityPercent);
+        Assert.Equal(BarAnchor.TopLeft, loaded.Settings.Placement.Anchor);
+    }
+
     [Fact]
     public void SavingReplacesTheFileAndLeavesNoTemporaryCopy()
     {
@@ -207,6 +233,10 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [InlineData("{ \"hidden_components\": \"cpu\" }")]
     [InlineData("{ \"hidden_components\": [\"cpu\", 5] }")]
     [InlineData("{ \"hidden_components\": [\"cpu\", \" \"] }")]
+    [InlineData("{ \"reserves_space\": 1 }")]
+    [InlineData("{ \"reserves_space\": \"true\" }")]
+    [InlineData("{ \"reserves_space\": null }")]
+    [InlineData("{ \"reserves_space\": [true] }")]
     [InlineData("{ \"placement\": 5 }")]
     [InlineData("{ \"placement\": { \"monitor\": \"a\" } }")]
     [InlineData("{ \"placement\": { \"anchor\": \"bottom\", \"positions\": {} } }")]

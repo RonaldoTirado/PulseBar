@@ -15,7 +15,7 @@ flowchart TD
 
 | Pieza | Responsabilidad |
 | --- | --- |
-| `BarSettings` | Límites, opacidad y visibilidad, con sus valores iniciales |
+| `BarSettings` | Límites, opacidad, visibilidad y franja reservada, con sus valores iniciales |
 | `ComponentVisibility` | Qué componentes se ven y cuáles se pueden ocultar |
 | `Component` | Un componente detectado, con su identificador y su nombre |
 | `Metric` | Cada medición que tiene límites propios |
@@ -30,6 +30,7 @@ La configuración es inmutable (immutable): un cambio crea una nueva y nunca alt
 | Límites de temperatura | De 1 °C a 150 °C, con el alto menor que el crítico | Los de las [reglas del negocio](../01-flujo-del-negocio.md#3-reglas-del-negocio) |
 | Opacidad | De 30 % a 100 % | 80 % |
 | Componentes | Al menos uno visible | Todos visibles |
+| Franja reservada | Activada o desactivada | Desactivada |
 
 Visibilidad:
 

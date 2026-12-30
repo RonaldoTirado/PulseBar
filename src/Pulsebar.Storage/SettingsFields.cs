@@ -10,6 +10,7 @@ internal static class SettingsFields
     public const string Critical = "critical";
     public const string OpacityPercent = "opacity_percent";
     public const string HiddenComponents = "hidden_components";
+    public const string ReservesSpace = "reserves_space";
     public const string Placement = "placement";
     public const string Anchor = "anchor";
     public const string Monitor = "monitor";
