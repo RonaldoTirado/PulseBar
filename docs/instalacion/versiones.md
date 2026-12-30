@@ -21,14 +21,37 @@ flowchart TD
 
 ## 2. Cómo publicar una versión
 
-Con todos los commits hechos:
+Con todos los commits hechos, en este orden. `v1.4.2` es un ejemplo: el número se elige según las [reglas de versiones](../03-backend.md#61-versiones).
+
+### 2.1 Etiquetar y generar
 
 ```bash
-git tag v1.0.0
+git tag v1.4.2
 mise run release
 ```
 
-Después se sube la etiqueta y se adjuntan a GitHub Releases los dos archivos de `artifacts/`.
+En `artifacts/` quedan `pulsebar-setup-1.4.2.exe` y `pulsebar-setup-1.4.2.exe.sha256`. Antes de publicar, conviene instalarlo y probarlo.
+
+Si se detiene y hace falta otro commit, la etiqueta queda en el anterior. Mientras no se haya subido, se borra con `git tag -d v1.4.2` y se crea de nuevo.
+
+### 2.2 Subir a GitHub
+
+```bash
+git push origin develop
+git push origin v1.4.2
+```
+
+Las etiquetas no se suben con los commits: hay que subirlas aparte.
+
+### 2.3 Crear la publicación (release)
+
+1. En el repositorio de GitHub, abrir **Releases** y pulsar **Draft a new release**.
+2. Elegir la etiqueta `v1.4.2`, que ya existe.
+3. Poner de título `PulseBar 1.4.2` y, en la descripción, los cambios que nota el usuario.
+4. Adjuntar los dos archivos de `artifacts/` y esperar a que terminen de subir.
+5. Dejar marcado **Set as the latest release** y pulsar **Publish release**.
+
+La versión aparece en la sección **Releases** del repositorio. Como es privado, solo la ve quien tenga acceso.
 
 ## 3. Reglas
 
