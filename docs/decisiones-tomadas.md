@@ -440,7 +440,7 @@ Mientras el puntero está sobre la barra fija, toda la barra baja a un 15 % de o
 - **Justificación:** los clics ya la atraviesan, pero tapaba lo que se quería pulsar. Así se ve lo de abajo sin perder de vista dónde está la barra.
 - **Descartado, atenuar solo el fondo:** los números seguirían encima de lo que se quiere pulsar.
 - **Descartado, un porcentaje configurable:** agrega un ajuste que guardar y validar para algo que se cambiaría una sola vez.
-- **Consecuencia:** los valores casi no se leen con el puntero encima. Como la barra no recibe eventos del ratón, consulta la posición del puntero 10 veces por segundo; no lee clics ni teclas, ni guarda la posición. En movimiento no se atenúa, y oculta no consulta nada.
+- **Consecuencia:** los valores casi no se leen con el puntero encima. Como la barra no recibe eventos del ratón, consulta la posición del puntero 10 veces por segundo; para eso no lee clics ni teclas, ni guarda la posición. En movimiento no se atenúa, y oculta no consulta nada.
 
 ## Posición inicial en el centro superior
 
@@ -674,5 +674,60 @@ La barra no muestra el nombre de la cuenta de Windows ni ofrece una casilla para
 - **Descartado, dejar la casilla desmarcada:** mantiene un ajuste que no se usa.
 - **Consecuencia:** los valores iniciales no cambian lo que ya esté guardado.
 - **Consecuencia:** el ajuste del nombre que haya en un archivo guardado se ignora y desaparece al guardar de nuevo.
+
+## Centrar la ventana en uso con Shift
+
+Al pulsar Shift tres veces, la ventana en uso se mueve al centro del escritorio de su monitor, sin cambiar de tamaño. La opción está en la configuración y empieza activada, también al actualizar desde una versión anterior.
+
+El escritorio es el espacio libre: no cuenta la barra de tareas ni la [franja reservada](#franja-reservada-en-el-borde-superior). El monitor es el que contiene la mayor parte de la ventana. Si la ventana es más grande que el escritorio, se alinea con su borde superior o izquierdo para no perder el título.
+
+- **Justificación:** es la preferencia del usuario.
+- **Descartado, centrar en el monitor completo:** la barra de tareas o la franja taparían parte de la ventana.
+- **Consecuencia:** PulseBar pasa a detectar el teclado, algo que antes no hacía.
+- **Consecuencia:** las ventanas abiertas como administrador no se centran, porque la barra corre con permisos normales.
+- **Consecuencia:** no choca con las teclas especiales de Windows, que se activan con cinco toques de Shift.
+
+## Ventana maximizada sin centrar
+
+Al pulsar Shift tres veces, una ventana maximizada se queda como está.
+
+- **Justificación:** ya ocupa todo el escritorio, y un toque accidental nunca le cambia el tamaño.
+- **Descartado, restaurarla y centrarla:** funciona siempre con un solo gesto, pero un toque accidental quita la ventana maximizada.
+- **Consecuencia:** para centrarla, el usuario tiene que restaurarla antes.
+
+## Tres toques de Shift en un segundo
+
+El gesto para centrar una ventana son tres toques de Shift en un segundo como máximo. Vale cualquiera de los dos Shift. Pulsar otra tecla o hacer clic entre medias reinicia la cuenta. Mantener Shift pulsado no cuenta como varios toques.
+
+- **Justificación:** es un gesto rápido y deliberado, difícil de hacer por accidente al escribir.
+- **Descartado, hasta un segundo entre un toque y otro:** es más cómodo, pero es más fácil activarlo sin querer.
+- **Consecuencia:** si se hace despacio, no responde.
+- **Consecuencia:** el segundo es un valor de partida, sin medir con la forma de teclear del usuario.
+
+## Sin centrar en pantalla completa
+
+Los tres toques de Shift no hacen nada si la ventana en uso está en pantalla completa, como un juego o un video.
+
+- **Justificación:** ya ocupa todo el monitor, y en muchos juegos Shift se pulsa varias veces seguidas. Es coherente con la [ventana maximizada](#ventana-maximizada-sin-centrar).
+- **Descartado, poder excluir programas:** cubre también los juegos en ventana, pero agrega una lista que hay que mantener, guardar y validar.
+- **Consecuencia:** un juego en modo ventana sí se centra con el gesto. Para evitarlo hay que desactivar la opción.
+
+## Funciones de Windows con la barra oculta
+
+Ocultar la barra no detiene ni el gesto para centrar ventanas ni el [fondo de la barra de tareas](#fondo-de-la-barra-de-tareas-de-windows). Cada uno depende solo de su propio ajuste.
+
+- **Justificación:** ninguno de los dos depende de ver la barra.
+- **Descartado, detenerlos al ocultarla:** dejarían de funcionar sin un motivo evidente.
+- **Consecuencia:** con la barra oculta [no se mide nada](#sin-medir-con-la-barra-oculta), pero PulseBar sigue pendiente de Shift y del fondo.
+- **Consecuencia:** al salir de PulseBar, el gesto deja de funcionar y el fondo [vuelve al normal](#fondo-normal-al-salir-de-pulsebar).
+
+## Teclado recibido como copia
+
+La barra detecta Shift con Raw Input, una función de Windows que le entrega una copia de las pulsaciones. De cada una solo mira si es Shift u otra tecla, y la descarta al momento. No guarda, registra ni envía ninguna. Con la opción desactivada no recibe nada.
+
+- **Justificación:** PulseBar no está en el camino del teclado, así que no puede retrasar ni bloquear lo que se escribe.
+- **Descartado, interceptar el teclado (low-level hook):** tiene menos código, pero cada tecla espera a PulseBar y Windows puede quitar la intercepción sin avisar.
+- **Descartado, consultar cada poco solo el estado de Shift:** es lo más privado, pero se pierde toques rápidos y no sabe si se pulsó otra tecla entre medias.
+- **Consecuencia:** Windows entrega todas las teclas, no solo Shift. Que se descarten depende del código de PulseBar.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

@@ -16,6 +16,7 @@ flowchart TD
 - El icono y los clics que atraviesan la barra usan funciones propias de Windows.
 - El menú del icono tiene un [submenú "Barra de tareas"](decisiones-tomadas.md#submenú-para-el-fondo-de-la-barra-de-tareas) con "Normal", "Transparente" y "Negra".
 - La configuración se aplica [con un botón](decisiones-tomadas.md#aplicar-la-configuración-con-un-botón), no al momento.
+- La configuración tiene la casilla ["Centrar la ventana al pulsar Shift tres veces"](decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift), marcada al inicio.
 - La interfaz depende del núcleo, nunca al revés.
 - El motivo está en [WPF para la interfaz](decisiones-tomadas.md#wpf-para-la-interfaz).
 

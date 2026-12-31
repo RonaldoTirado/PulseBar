@@ -8,7 +8,7 @@ PulseBar no usa un motor de base de datos. Lo único que guarda es la configurac
 
 ```mermaid
 flowchart TD
-    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Lugar predefinido y posición por monitor<br/>Franja reservada, activada o no<br/>Componentes visibles<br/>Internet visible o no<br/>Fecha con hora visible o no<br/>Opacidad<br/>Fondo de la barra de tareas"]:::alc
+    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Lugar predefinido y posición por monitor<br/>Franja reservada, activada o no<br/>Componentes visibles<br/>Internet visible o no<br/>Fecha con hora visible o no<br/>Opacidad<br/>Fondo de la barra de tareas<br/>Centrar con Shift, activado o no"]:::alc
     classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
@@ -19,6 +19,7 @@ flowchart TD
 - Las mediciones no se guardan.
 - Si faltan los ajustes de [internet y de la fecha con la hora](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora), como al actualizar, ambos se ven.
 - El [fondo de la barra de tareas](decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) es normal, transparente o negro. Si falta, es normal.
+- Si falta el ajuste de [centrar con Shift](decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift), está activado.
 - El inicio con Windows no está en el archivo: vive en [el Registro](decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario).
 
 ## 2. Lectura
@@ -60,6 +61,6 @@ Un corte de energía deja el archivo anterior o el nuevo, nunca uno a medias.
 - El archivo no contiene secretos ni datos personales.
 - Se trata como una entrada no confiable: se valida tipo, formato, tamaño y valores permitidos.
 - El lector de sensores nunca lee este archivo. Cualquier programa del usuario puede modificarlo, y así no puede influir en la parte con privilegios.
-- Riesgo que queda: otro programa del usuario puede cambiar los ajustes. El efecto se limita a la apariencia de la barra, sus colores y el fondo de la barra de tareas.
+- Riesgo que queda: otro programa del usuario puede cambiar los ajustes. El efecto se limita a la apariencia de la barra, sus colores, el fondo de la barra de tareas y el gesto para centrar ventanas.
 
 [← Anterior: Flujo del negocio](01-flujo-del-negocio.md) · [Índice](00-indice.md) · [Siguiente: Backend →](03-backend.md)

@@ -187,4 +187,30 @@ Como administrador, con PawnIO instalado:
 
 Desde un servicio de Windows, con la cuenta del sistema y un solo privilegio, el resultado es el mismo. Los datos están en [servicio lector](backend/servicio-lector.md#4-cómo-se-verifica).
 
+## 9. Centrar la ventana en uso
+
+```mermaid
+sequenceDiagram
+    actor U as "Usuario"
+    participant W as "Windows"
+    participant B as "Barra"
+    participant K as "Núcleo (core)"
+    U->>W: Pulsa una tecla
+    W-->>B: Copia de la pulsación (Raw Input)
+    B->>K: Solo si es Shift u otra tecla
+    K->>K: Cuenta los toques
+    opt Tres toques de Shift en un segundo
+        B->>W: Pide la ventana en uso y su monitor
+        alt Se puede centrar
+            B->>W: La mueve al centro del escritorio
+        else Maximizada, en pantalla completa o de administrador
+            B->>B: No hace nada
+        end
+    end
+```
+
+- Lo hace la barra, con permisos normales. El servicio no interviene.
+- Ninguna tecla se guarda ni se registra. Con la opción desactivada, la barra no recibe pulsaciones.
+- El motivo está en [teclado recibido como copia](decisiones-tomadas.md#teclado-recibido-como-copia).
+
 [← Anterior: Base de datos](02-base-de-datos.md) · [Índice](00-indice.md) · [Siguiente: Frontend →](04-frontend.md)

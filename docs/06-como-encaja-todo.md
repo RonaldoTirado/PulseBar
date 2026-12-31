@@ -16,9 +16,11 @@ flowchart TD
         S["Servicio lector<br/>servicio de Windows"]
         P["PawnIO<br/>controlador (driver)"]
     end
+    V["Teclado y ventana en uso"]
     H["Equipo<br/>CPU, GPU, RAM, discos y estado de la red"]
     B --> J
     B -->|"fondo de la barra de tareas"| X
+    B -->|"detecta Shift y centra"| V
     B -->|"usos, GPU, discos y estado de internet"| H
     B -->|"canal con nombre (named pipe)"| S
     S --> P
@@ -64,6 +66,7 @@ sequenceDiagram
 | Configuración guardada | [Base de datos](02-base-de-datos.md) |
 | Lectura de sensores | [Quién lee cada medición](03-backend.md#5-quién-lee-cada-medición) |
 | Canal entre las dos piezas | [Comunicación entre la barra y el servicio](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) |
+| Centrar ventanas | [Centrar la ventana en uso](03-backend.md#9-centrar-la-ventana-en-uso) |
 | Instalación | [Instalación](03-backend.md#6-instalación) |
 | Aspecto | [Aspecto de la barra](04-frontend.md#2-aspecto-de-la-barra) |
 | Amenazas | [Amenazas y controles](05-seguridad-e-integraciones.md#3-amenazas-y-controles) |
@@ -76,6 +79,7 @@ sequenceDiagram
 | Una GPU o un disco no responde | Ese valor aparece como no disponible |
 | Windows no entrega el estado de internet | Aparece un guion; lo demás sigue |
 | El archivo de configuración | Se usan los valores iniciales en lo que falle |
+| Windows no permite mover una ventana | Se queda donde está; lo demás sigue |
 | La barra | El servicio queda en reposo y la barra de tareas vuelve a su fondo normal |
 | El Explorador, con el fondo cambiado | Se aplica de nuevo; si se repite en menos de un minuto, queda normal |
 

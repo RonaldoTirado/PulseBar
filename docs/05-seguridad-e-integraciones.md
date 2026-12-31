@@ -11,7 +11,8 @@ Resume las amenazas y los controles decididos en cada capa. Son controles de dis
 | Control del equipo | El servicio y PawnIO tienen los permisos más altos |
 | Disponibilidad del equipo | Un fallo del controlador (driver) puede detener Windows |
 | Estabilidad del Explorador | Un fallo de la biblioteca nativa puede cerrarlo |
-| Configuración | Poco sensible: solo afecta a la apariencia |
+| Configuración | Poco sensible: solo afecta a la apariencia y al gesto para centrar ventanas |
+| Teclas pulsadas | Muy sensibles: pueden incluir contraseñas |
 | Mediciones | Poco sensibles y no se guardan |
 
 El producto no trata datos de terceros ni guarda secretos.
@@ -46,7 +47,7 @@ El límite de confianza (trust boundary) principal es el canal. Los otros puntos
 | Elevación de privilegios por el canal | [Petición única, sin parámetros, con acceso y tamaño limitados](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Fallo en el código que recibe la petición |
 | Elevación de privilegios por PawnIO | [Acceso solo para administradores y versión actual](03-backend.md#2-lectura-de-la-temperatura-de-la-cpu) | Fallo desconocido del controlador |
 | Alteración del servicio o de la barra | [Instalación en `Program Files`](03-backend.md#3-ejecución-del-lector-de-sensores) | Quien ya sea administrador puede cambiarlos |
-| Alteración de la configuración | [Validación al leer; el servicio nunca la lee](02-base-de-datos.md#4-seguridad) | Cambios en la apariencia de la barra |
+| Alteración de la configuración | [Validación al leer; el servicio nunca la lee](02-base-de-datos.md#4-seguridad) | Cambios en la apariencia de la barra o en el gesto para centrar |
 | Alteración de la biblioteca nativa | Instalada en `Program Files` y cargada solo desde ahí, por su ruta completa | Quien ya sea administrador puede cambiarla |
 | Valores inesperados hacia el Explorador | La biblioteca solo acepta tres valores: normal, transparente y negro | Fallo en esa comprobación |
 | Cierre repetido del Explorador | [Se aplica de nuevo una vez y luego pasa a normal](decisiones-tomadas.md#sin-insistir-si-el-explorador-se-cierra) | Un fallo propio puede cerrarlo dos veces |
@@ -57,6 +58,7 @@ El límite de confianza (trust boundary) principal es el canal. Los otros puntos
 | Denegación de servicio en el canal | [Límites de tiempo, tamaño y conexiones](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Otro programa del usuario puede ocupar las conexiones |
 | Divulgación de información | [Solo salen temperaturas, sin conexión a internet](decisiones-tomadas.md#sin-conexión-a-internet) | Otro programa del usuario puede leer las temperaturas |
 | Divulgación de la red del usuario | [No se lee, guarda ni registra el nombre de la red](decisiones-tomadas.md#internet-como-icono-con-barras) | Quien vea la pantalla sabe si hay conexión |
+| Divulgación de lo que se escribe | [Solo se distingue Shift de las demás teclas; nada se guarda, registra ni envía](decisiones-tomadas.md#teclado-recibido-como-copia) | Las teclas pasan un instante por la memoria de la barra |
 | Repudio: abusos sin rastro | [Registro de las peticiones rechazadas](03-backend.md#7-registro-de-eventos) | Un administrador puede borrar el registro |
 | Dependencias con fallos conocidos | Versiones exactas y análisis al cerrar cada fase | Sin avisos entre una versión y otra |
 

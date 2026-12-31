@@ -68,6 +68,8 @@ sequenceDiagram
 - El estado de internet, y la fecha con la hora, [se pueden ocultar](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora). Al inicio se ven. El icono y el nombre de PulseBar se ven siempre.
 - Si internet está oculto, su estado no se consulta.
 - Siempre queda al menos un componente visible, y la opacidad del fondo va de 0 % a 100 %.
+- La ventana en uso [se centra en el escritorio de su monitor](decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift), sin cambiar de tamaño, con [tres toques de Shift en un segundo](decisiones-tomadas.md#tres-toques-de-shift-en-un-segundo). No se centra si está [maximizada](decisiones-tomadas.md#ventana-maximizada-sin-centrar) o en [pantalla completa](decisiones-tomadas.md#sin-centrar-en-pantalla-completa).
+- Ocultar la barra [no detiene](decisiones-tomadas.md#funciones-de-windows-con-la-barra-oculta) ese gesto, que está activado al inicio y se puede desactivar, ni el fondo elegido para la barra de tareas.
 - La barra [sigue visible en pantalla completa](decisiones-tomadas.md#visible-en-pantalla-completa). El usuario puede ocultarla y mostrarla desde el icono.
 - Mientras la barra está oculta [no se mide nada](decisiones-tomadas.md#sin-medir-con-la-barra-oculta). Al mostrarla, cada valor aparece como un guion hasta que llega el primero.
 - Hay una sola barra, en [el monitor que el usuario elija](decisiones-tomadas.md#una-barra-en-el-monitor-elegido) al arrastrarla.
@@ -167,7 +169,8 @@ No se tratan datos de terceros.
 | Uso de los componentes | Baja: describe el equipo, no a la persona |
 | Temperatura de los componentes | Baja: describe el equipo, no a la persona |
 | Tipo de conexión, señal y acceso a internet | Baja: no se lee el nombre de la red. No se guarda |
-| Límites, posición, franja reservada, componentes visibles, internet y fecha visibles, opacidad e inicio con Windows | Baja: son preferencias del usuario |
+| Teclas pulsadas | Alta: pueden revelar lo que se escribe. Solo se distingue Shift de las demás; no se guardan ni se registran |
+| Límites, posición, franja reservada, componentes visibles, internet y fecha visibles, opacidad, centrar con Shift e inicio con Windows | Baja: son preferencias del usuario |
 
 Solo se guarda la configuración. Las mediciones se descartan al llegar las siguientes.
 
@@ -183,6 +186,9 @@ Ningún dato sale del equipo.
 - Una aplicación pasa a pantalla completa con la franja activa: la franja tapa su borde superior. Se evita cambiando antes a la barra flotante.
 - Desaparece el único componente visible, por ejemplo al quitar un disco: se muestran todos los detectados.
 - El usuario intenta ocultar el último componente visible: no se permite.
+- La ventana en uso es más grande que el escritorio: se alinea con su borde superior o izquierdo.
+- No hay ventana en uso, o es el escritorio, la barra de tareas o la propia barra: el gesto no hace nada.
+- La ventana en uso se abrió como administrador: no se centra.
 - Un sensor entrega un valor imposible, como un uso mayor que 100 % o una temperatura de 0 °C: se trata como no disponible.
 - Windows no entrega el estado de internet: su símbolo se cambia por un guion y lo demás sigue.
 - La parte que lee los sensores no responde: la barra sigue mostrando el uso, y las temperaturas que dependen de ella aparecen como no disponibles.
