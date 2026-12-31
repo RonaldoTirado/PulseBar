@@ -2,7 +2,7 @@ using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar.Tests;
 
-internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar
+internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar, ICentering
 {
     public IReadOnlyList<BarSegment>? Shown { get; private set; }
 
@@ -29,6 +29,8 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar
     public bool IsPaused { get; private set; }
 
     public TaskbarBackground TaskbarBackground { get; private set; }
+
+    public bool? CentersWindow { get; private set; }
 
     public void Update(IReadOnlyList<BarSegment> segments, BarStatus status)
     {
@@ -91,6 +93,11 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar
     public void SetBackground(TaskbarBackground background)
     {
         TaskbarBackground = background;
+    }
+
+    public void SetEnabled(bool isEnabled)
+    {
+        CentersWindow = isEnabled;
     }
 
     public void Pause()

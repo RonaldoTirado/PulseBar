@@ -13,6 +13,7 @@ internal static class SettingsFields
     public const string ReservesSpace = "reserves_space";
     public const string ShowsInternet = "shows_internet";
     public const string ShowsDateTime = "shows_date_time";
+    public const string CentersWindow = "centers_window";
     public const string TaskbarBackground = "taskbar_background";
     public const string Placement = "placement";
     public const string Anchor = "anchor";

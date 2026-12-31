@@ -111,6 +111,27 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal((showsInternet, showsDateTime), (loaded.Settings.ShowsInternet, loaded.Settings.ShowsDateTime));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WindowCenteringIsLoadedBack(bool isEnabled)
+    {
+        _store.Save(CreateCustomSettings().WithWindowCentering(isEnabled));
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal(isEnabled, loaded.Settings.CentersWindow);
+    }
+
+    [Fact]
+    public void AFileSavedBeforeWindowCenteringExistedTurnsItOn()
+    {
+        WriteFile("{ \"shows_internet\": false }");
+
+        Assert.True(_store.Load().Settings.CentersWindow);
+    }
+
     [Fact]
     public void TheRetiredUserNameFieldIsIgnoredAndNotSavedAgain()
     {
@@ -308,6 +329,9 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [InlineData("{ \"shows_date_time\": 0 }")]
     [InlineData("{ \"shows_date_time\": \"false\" }")]
     [InlineData("{ \"shows_date_time\": null }")]
+    [InlineData("{ \"centers_window\": 0 }")]
+    [InlineData("{ \"centers_window\": \"false\" }")]
+    [InlineData("{ \"centers_window\": null }")]
     [InlineData("{ \"taskbar_background\": \"red\" }")]
     [InlineData("{ \"taskbar_background\": \"Black\" }")]
     [InlineData("{ \"taskbar_background\": \"\" }")]

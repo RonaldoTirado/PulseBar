@@ -32,6 +32,7 @@ public class SettingsEditorTests
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
             _bar,
             _bar,
+            _bar,
             () => "now");
         Publish(Cpu, Ram);
         _editor = new SettingsEditor(_controller, _startup);
@@ -114,6 +115,7 @@ public class SettingsEditorTests
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
             _bar,
             _bar,
+            _bar,
             () => "now");
         _store.Current = new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
         _store.Failure = new IOException();
@@ -139,6 +141,7 @@ public class SettingsEditorTests
             _store,
             new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable),
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
+            _bar,
             _bar,
             _bar,
             () => "now");
@@ -183,6 +186,7 @@ public class SettingsEditorTests
             () => _editor.OpacityPercent = 50,
             () => _editor.ShowsInternet = false,
             () => _editor.ShowsDateTime = false,
+            () => _editor.CentersWindow = false,
             () => _editor.Components[0].IsVisible = false,
             () => _editor.Anchors[0].IsChosen = true,
             () => _editor.StartsWithWindows = true,
@@ -193,6 +197,7 @@ public class SettingsEditorTests
             () => _editor.OpacityPercent = 100,
             () => _editor.ShowsInternet = true,
             () => _editor.ShowsDateTime = true,
+            () => _editor.CentersWindow = true,
             () => _editor.Components[0].IsVisible = true,
             () => _editor.Anchors[1].IsChosen = true,
             () => _editor.StartsWithWindows = false,
@@ -285,6 +290,19 @@ public class SettingsEditorTests
         Assert.Equal(new BarStatus(null, null), _bar.Status);
         Assert.Equal((false, false), (_store.Saved[^1].ShowsInternet, _store.Saved[^1].ShowsDateTime));
         Assert.Equal(2, _bar.Shown!.Count);
+    }
+
+    [Fact]
+    public void CenteringIsOnUntilItIsTurnedOffAndApplied()
+    {
+        Assert.True(_editor.CentersWindow);
+
+        _editor.CentersWindow = false;
+        Assert.Null(_bar.CentersWindow);
+
+        _editor.Apply();
+        Assert.False(_bar.CentersWindow);
+        Assert.False(Assert.Single(_store.Saved).CentersWindow);
     }
 
     [Fact]

@@ -21,6 +21,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     private readonly Mutex _singleInstance = new(initiallyOwned: false, SingleInstanceName);
     private BarController? _controller;
     private TrayIcon? _trayIcon;
+    private ShiftGesture? _gesture;
     private SettingsWindow? _settingsWindow;
     private AboutWindow? _aboutWindow;
     private Task _measuring = Task.CompletedTask;
@@ -28,6 +29,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     public void Dispose()
     {
         _trayIcon?.Dispose();
+        _gesture?.Dispose();
         _stopping.Dispose();
         _explorer.Dispose();
         _singleInstance.Dispose();
@@ -90,6 +92,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             MeasurementLoop.DefaultInterval);
         loop.ReadInternet(loaded.Settings.ShowsInternet);
         var taskbar = new TaskbarKeeper(_explorer, _events, TimeProvider.System, Task.Delay, RestoreTaskbar);
+        _gesture = new ShiftGesture(ActiveWindow.Center, _events, TimeProvider.System);
         var controller = new BarController(
             new BarWindow(loaded.Settings, OverlayWindow.FindPointer, new TopEdgeReservation()),
             loop,
@@ -98,6 +101,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             _events,
             shell: this,
             taskbar,
+            _gesture,
             WindowsClock.Read);
         _controller = controller;
         _trayIcon = new TrayIcon(
@@ -107,6 +111,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             taskbar.Recheck,
             _events);
         taskbar.SetBackground(loaded.Settings.TaskbarBackground);
+        _gesture.SetEnabled(loaded.Status != SettingsLoadStatus.Unreadable && loaded.Settings.CentersWindow);
         _clock.Tick += (_, _) => controller.RefreshDateTime();
         _clock.Start();
         _measuring = Task.Run(() => MeasureAsync(sources, loop));

@@ -2,7 +2,7 @@
 
 # Ventana de configuración
 
-Permite cambiar los límites, los componentes visibles, si se ven internet y la fecha con la hora, la posición, la opacidad y el inicio con Windows. Se abre con "Configuración" desde el [icono](icono-e-interaccion.md).
+Permite cambiar los límites, los componentes visibles, si se ven internet y la fecha con la hora, la posición, la opacidad, si la ventana en uso se centra con Shift y el inicio con Windows. Se abre con "Configuración" desde el [icono](icono-e-interaccion.md).
 
 ## 1. Qué se construyó
 
@@ -25,6 +25,7 @@ flowchart TD
 - Un cambio hecho desde el menú del icono no borra lo pendiente en la ventana.
 - El último componente visible no se puede ocultar: su casilla queda desactivada.
 - Internet, y la fecha con la hora, tienen [una casilla cada uno](icono-internet-fecha-y-hora.md) y se pueden ocultar los dos.
+- [Centrar la ventana con Shift](centrar-ventana-con-shift.md) tiene su casilla, marcada al inicio.
 - La posición ofrece tres [lugares predefinidos](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra). Si la barra se movió a mano, ninguno queda marcado y la ventana lo explica. Mientras se mueve tampoco hay ninguno marcado, para poder elegir cualquiera.
 - Con la [franja reservada](franja-reservada.md), el lugar predefinido alinea sus valores. La opacidad se aplica igual en los dos modos.
 - La lista de componentes se actualiza sola si aparece o desaparece uno.

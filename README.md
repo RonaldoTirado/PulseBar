@@ -13,6 +13,7 @@ Ejemplo con valores inventados:
 - Se actualiza cada 2 segundos. Cada número cambia de color si su nivel es alto o crítico.
 - La temperatura aparece solo donde exista un sensor.
 - Muestra también el estado de internet, con la señal del Wi-Fi por colores, la fecha y la hora.
+- Al pulsar Shift tres veces seguidas, centra la ventana en uso en su monitor. Se puede desactivar en Configuración.
 - Nunca se conecta a internet ni guarda las mediciones.
 
 ## Instalar

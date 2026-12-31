@@ -33,6 +33,7 @@ PulseBar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Ventana de configuración](frontend/ventana-de-configuracion.md): límites, componentes, opacidad e inicio con Windows.
 - [Franja reservada](frontend/franja-reservada.md): ocupar el borde superior sin tapar las ventanas maximizadas.
 - [Icono, internet, fecha y hora](frontend/icono-internet-fecha-y-hora.md): los elementos de los extremos de la barra.
+- [Centrar la ventana con Shift](frontend/centrar-ventana-con-shift.md): el gesto, qué ventanas mueve y cómo trata las teclas.
 - [Instalador](instalacion/instalador.md): instalar, actualizar y quitar PulseBar con un solo archivo.
 - [Versiones](instalacion/versiones.md): cómo se numera, se genera y se publica cada una.
 - [Verificación final](seguridad/verificacion-final.md): ataques probados, ASVS y lo que queda sin probar.

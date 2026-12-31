@@ -133,6 +133,16 @@ public class BarSettingsTests
     }
 
     [Fact]
+    public void WindowCenteringIsOnUntilTheUserTurnsItOff()
+    {
+        var withoutCentering = BarSettings.Default.WithWindowCentering(false);
+
+        Assert.True(BarSettings.Default.CentersWindow);
+        Assert.False(withoutCentering.CentersWindow);
+        Assert.False(withoutCentering.WithReservedSpace(true).CentersWindow);
+    }
+
+    [Fact]
     public void TheTaskbarKeepsItsNormalBackgroundUntilTheUserChoosesAnother()
     {
         var updated = BarSettings.Default.WithTaskbarBackground(TaskbarBackground.Black);

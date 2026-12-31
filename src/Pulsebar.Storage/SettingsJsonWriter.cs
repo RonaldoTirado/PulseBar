@@ -18,6 +18,7 @@ internal static class SettingsJsonWriter
         writer.WriteBoolean(SettingsFields.ReservesSpace, settings.ReservesSpace);
         writer.WriteBoolean(SettingsFields.ShowsInternet, settings.ShowsInternet);
         writer.WriteBoolean(SettingsFields.ShowsDateTime, settings.ShowsDateTime);
+        writer.WriteBoolean(SettingsFields.CentersWindow, settings.CentersWindow);
         writer.WriteString(
             SettingsFields.TaskbarBackground,
             SettingsFields.TaskbarBackgrounds.Single(pair => pair.Key == settings.TaskbarBackground).Value);

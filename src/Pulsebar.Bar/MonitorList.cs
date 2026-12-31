@@ -10,6 +10,7 @@ internal static partial class MonitorList
     private const int InterfaceName = 1;
     private const int EffectiveDpi = 0;
     private const int StandardDpi = 96;
+    private const int NearestMonitor = 2;
 
     public static unsafe IReadOnlyList<ConnectedMonitor> GetConnected()
     {
@@ -26,6 +27,11 @@ internal static partial class MonitorList
         }
 
         return [.. handles.Select(Describe).OfType<ConnectedMonitor>()];
+    }
+
+    public static ConnectedMonitor? FindFor(nint window)
+    {
+        return Describe(MonitorFromWindow(window, NearestMonitor));
     }
 
     internal static Bounds ExcludeTaskbar(Bounds workArea, Bounds area, Bounds taskbar)
@@ -113,6 +119,10 @@ internal static partial class MonitorList
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static unsafe partial bool EnumDisplayDevicesW(char* adapter, int index, ref DisplayDevice device, int flags);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial nint MonitorFromWindow(nint window, int fallback);
 
     [LibraryImport("shcore.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

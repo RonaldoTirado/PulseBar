@@ -10,7 +10,7 @@ Privilegios: la barra corre con permisos normales. Solo una parte separada, que 
 
 Datos: nunca se conecta a internet. Solo guarda la configuración, no las mediciones.
 
-Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El [fondo de la barra de tareas de Windows](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se aprobó el 2026-12-31. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
+Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El [fondo de la barra de tareas de Windows](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se aprobó el 2026-12-31. [Centrar la ventana con Shift](docs/decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift) se aprobó el 2026-12-31. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
 
 - [Decisiones tomadas](docs/decisiones-tomadas.md)
 - [Preguntas abiertas](docs/preguntas-abiertas.md)
@@ -30,6 +30,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - Como opción, la barra es una [franja reservada](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) en el borde superior.
 - La barra muestra [su icono con el nombre, el estado de internet, la fecha y la hora](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas). El estado de internet se le pide a Windows, sin conectarse.
 - El [fondo de la barra de tareas](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se cambia con una biblioteca nativa cargada en el Explorador. [Vuelve al normal al salir](docs/decisiones-tomadas.md#fondo-normal-al-salir-de-pulsebar).
+- Con tres toques de Shift, la barra [centra la ventana en uso](docs/decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift). Detecta el teclado con [Raw Input](docs/decisiones-tomadas.md#teclado-recibido-como-copia), sin guardar ninguna tecla.
 - Se instala con un [instalador de Inno Setup](docs/03-backend.md#6-instalación) que incluye .NET y PawnIO.
 - [Amenazas y controles](docs/05-seguridad-e-integraciones.md#3-amenazas-y-controles). Verificación con ASVS 5.0, nivel 2 en lo que aplique.
 - Errores y rechazos en el [registro de eventos de Windows](docs/03-backend.md#7-registro-de-eventos).
@@ -140,6 +141,7 @@ Orden aprobado:
 16. Franja reservada (hecha): 16.1 modo guardado, 16.2 franja en pantalla
 17. Icono, internet, fecha y hora (hecha): 17.1 ajustes guardados, 17.2 estado de internet, 17.3 barra y configuración
 18. Fondo de la barra de tareas (hecha): 18.1 ajuste guardado, 18.2 biblioteca nativa, 18.3 menú y reinicios, 18.4 instalador
+19. Centrar ventana con Shift: 19.1 ajuste guardado y casilla, 19.2 cuenta de toques y centro, 19.3 teclado y movimiento en Windows
 
 Las fases 7, 8, 13, 15 y 18 instalan cosas como administrador: pedir autorización en cada una.
 

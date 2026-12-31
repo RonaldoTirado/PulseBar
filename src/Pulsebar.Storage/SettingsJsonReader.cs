@@ -44,6 +44,10 @@ internal sealed class SettingsJsonReader
             document.RootElement,
             SettingsFields.ShowsDateTime,
             (settings, isOn) => settings.WithDateTime(isOn));
+        reader.ReadSwitch(
+            document.RootElement,
+            SettingsFields.CentersWindow,
+            (settings, isOn) => settings.WithWindowCentering(isOn));
         reader.ReadTaskbarBackground(document.RootElement);
         reader.ReadPlacement(document.RootElement);
 

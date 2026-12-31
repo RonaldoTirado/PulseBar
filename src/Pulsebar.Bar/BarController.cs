@@ -13,6 +13,7 @@ internal sealed class BarController(
     EventReporter events,
     IBarShell shell,
     ITaskbar taskbar,
+    ICentering centering,
     Func<string> readDateTime)
 {
     private readonly List<Func<BarSettings, BarSettings?>> _changesWhileUnread = [];
@@ -206,6 +207,7 @@ internal sealed class BarController(
         view.PlaceAt(Settings.Placement);
         measuring.ReadInternet(Settings.ShowsInternet);
         taskbar.SetBackground(Settings.TaskbarBackground);
+        centering.SetEnabled(!_isUnread && Settings.CentersWindow);
 
         if (Mode != BarMode.Hidden && _latest.Measurements.Count > 0)
         {

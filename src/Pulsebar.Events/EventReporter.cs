@@ -134,6 +134,14 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
             "Windows Explorer closed twice in a short time, so the taskbar returned to its normal background."));
     }
 
+    public void ReportFailedKeyboard(Exception cause)
+    {
+        _failures.Write(new EventEntry(
+            407,
+            EventSeverity.Warning,
+            $"The Shift key could not be detected, so windows are not centered. Cause: {Describe(cause)}."));
+    }
+
     public void Flush()
     {
         _failures.Flush();

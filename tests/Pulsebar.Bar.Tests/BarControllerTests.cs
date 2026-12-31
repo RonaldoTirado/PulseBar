@@ -209,6 +209,23 @@ public class BarControllerTests
         Assert.Equal("monitor-1", saved.Placement.MonitorId);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CenteringWaitsUntilTheSettingsCanBeRead(bool isEnabled)
+    {
+        var unread = new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
+        var controller = CreateController(unread);
+        _store.Current = unread;
+
+        controller.Execute(BarCommand.BlackTaskbar);
+        Assert.False(_bar.CentersWindow);
+
+        _store.Current = new LoadedSettings(BarSettings.Default.WithWindowCentering(isEnabled), SettingsLoadStatus.Loaded);
+        controller.Execute(BarCommand.Configure);
+        Assert.Equal(isEnabled, _bar.CentersWindow);
+    }
+
     [Fact]
     public void HidingStopsMeasuringAndLateMeasurementsDoNotShowTheBar()
     {
@@ -350,6 +367,16 @@ public class BarControllerTests
     }
 
     [Fact]
+    public void HidingTheBarDoesNotStopCentering()
+    {
+        _controller.TryChange(settings => settings.WithWindowCentering(true));
+
+        _controller.Execute(BarCommand.Hide);
+
+        Assert.True(_bar.CentersWindow);
+    }
+
+    [Fact]
     public void HidingAndShowingTheBarKeepsTheTaskbarBackground()
     {
         _controller.Execute(BarCommand.BlackTaskbar);
@@ -387,6 +414,7 @@ public class BarControllerTests
             _store,
             loaded,
             new EventReporter(_writer, TimeProvider.System),
+            _bar,
             _bar,
             _bar,
             () => _now);

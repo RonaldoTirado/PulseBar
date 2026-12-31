@@ -31,6 +31,8 @@ public sealed record BarSettings
 
     public bool ShowsDateTime { get; private init; } = true;
 
+    public bool CentersWindow { get; private init; } = true;
+
     public TaskbarBackground TaskbarBackground { get; private init; } = TaskbarBackground.Normal;
 
     private ImmutableDictionary<Metric, Thresholds> ThresholdsByMetric { get; init; } =
@@ -102,6 +104,11 @@ public sealed record BarSettings
     public BarSettings WithDateTime(bool isShown)
     {
         return this with { ShowsDateTime = isShown };
+    }
+
+    public BarSettings WithWindowCentering(bool isEnabled)
+    {
+        return this with { CentersWindow = isEnabled };
     }
 
     public BarSettings WithTaskbarBackground(TaskbarBackground background)

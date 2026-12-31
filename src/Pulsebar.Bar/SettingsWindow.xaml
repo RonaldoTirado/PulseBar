@@ -149,6 +149,10 @@
                         TickFrequency="1"
                         Value="{Binding OpacityPercent}" />
                 </DockPanel>
+                <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Ventanas" />
+                <CheckBox IsChecked="{Binding CentersWindow}">
+                    <TextBlock Text="Centrar la ventana al pulsar Shift tres veces" TextWrapping="Wrap" />
+                </CheckBox>
                 <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Inicio" />
                 <CheckBox Content="Abrir PulseBar al iniciar sesión" IsChecked="{Binding StartsWithWindows}" />
                 <TextBlock

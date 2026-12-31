@@ -75,7 +75,7 @@ En el portátil, con el icono real:
 ## 5. Controles de seguridad
 
 - El menú solo ejecuta opciones permitidas en el estado actual.
-- Del ratón solo se consulta la posición, que no se guarda ni se anota. No se leen clics ni teclas.
+- Del ratón solo se consulta la posición, que no se guarda ni se anota. El icono y la barra no leen clics ni teclas; solo lo hace [centrar la ventana con Shift](centrar-ventana-con-shift.md).
 - Las funciones de Windows se cargan solo desde la carpeta del sistema.
 
 ## 6. Riesgos que quedan
