@@ -349,6 +349,19 @@ public class BarControllerTests
         Assert.Equal([BarCommand.NormalTaskbar], GetChecked());
     }
 
+    [Fact]
+    public void HidingAndShowingTheBarKeepsTheTaskbarBackground()
+    {
+        _controller.Execute(BarCommand.BlackTaskbar);
+
+        _controller.Execute(BarCommand.Hide);
+        Assert.Equal(TaskbarBackground.Black, _bar.TaskbarBackground);
+
+        _controller.Execute(BarCommand.Show);
+        Assert.Equal(TaskbarBackground.Black, _bar.TaskbarBackground);
+        Assert.Equal(TaskbarBackground.Black, Assert.Single(_store.Saved).TaskbarBackground);
+    }
+
     [Theory]
     [InlineData(BarCommand.Hide, TaskbarBackground.Black)]
     [InlineData(BarCommand.Move, TaskbarBackground.Normal)]
