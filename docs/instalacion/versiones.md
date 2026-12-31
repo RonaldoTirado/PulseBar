@@ -52,7 +52,7 @@ mise run publish -Preview
 
 Para generar el instalador sin publicarlo, con la etiqueta creada a mano: `mise run release`.
 
-La versión aparece en la sección **Releases** del repositorio. Como es privado, solo la ve quien tenga acceso.
+La versión aparece en la sección **Releases** del repositorio. Como es público, cualquiera puede descargarla.
 
 ## 3. Reglas
 

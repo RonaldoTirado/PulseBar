@@ -30,12 +30,12 @@ Seguridad, mantenibilidad, escalabilidad, rendimiento y simplicidad operativa, e
 
 ## Uso personal
 
-El producto es solo para el usuario, en sus propios equipos. No se publica ni se vende.
+El producto está pensado solo para el usuario, en sus propios equipos. No se vende. El código y los instaladores [son públicos](#github-público-con-una-sola-rama), sin soporte.
 
 - **Justificación:** es la opción más simple y con menor exposición.
-- **Descartado, público y gratuito:** obliga a soportar hardware muy variado y a mantener versiones públicas.
+- **Descartado, para el público general:** obliga a soportar hardware muy variado.
 - **Descartado, comercial:** agrega pagos, licencias, soporte y obligaciones legales.
-- **Consecuencia:** publicarlo más adelante exigiría revisar la compatibilidad, la distribución y la seguridad.
+- **Consecuencia:** quien lo descargue lo usa por su cuenta. Solo se ha probado en los equipos del usuario.
 
 ## Barra compacta flotante
 
@@ -184,8 +184,8 @@ La barra funciona con permisos normales. Una parte pequeña y separada, con perm
 
 El producto nunca se conecta a internet. No envía datos, no busca versiones nuevas y no se actualiza solo.
 
-- **Justificación:** ningún dato sale del equipo y no existe la vía de una actualización falsa. El único usuario es quien genera cada versión.
-- **Descartado, avisar de versiones nuevas:** necesita un lugar donde publicarlas para una sola persona.
+- **Justificación:** ningún dato sale del equipo y no existe la vía de una actualización falsa. El producto se hace para quien genera cada versión.
+- **Descartado, avisar de versiones nuevas:** obliga a conectarse a internet para un solo usuario.
 - **Descartado, actualización automática:** quien controle las actualizaciones podría ejecutar código con permisos altos.
 - **Descartado, mostrar el clima:** un servicio externo vería la dirección IP y el lugar consultado, y habría que validar sus respuestas. Era opcional, y ni siquiera desactivado al inicio compensa perder esta garantía.
 - **Consecuencia:** el producto no avisa si una de sus piezas tiene un fallo de seguridad. Las dependencias se analizan al cerrar cada fase del desarrollo.
@@ -197,7 +197,7 @@ El producto se llama PulseBar. El repositorio, las carpetas, los archivos, el se
 - **Justificación:** es corto y describe el producto: el pulso del equipo en una barra.
 - **Descartado, hwglance:** es más difícil de pronunciar y recordar en español.
 - **Descartado, tempdock:** omite el uso y sugiere una barra acoplada al borde, que se descartó.
-- **Consecuencia:** no se comprobó si otros proyectos usan el nombre. Importaría solo si se publica.
+- **Consecuencia:** otros proyectos públicos de GitHub usan el mismo nombre, también barras de Windows parecidas. No se comprobó si es una marca registrada.
 
 ## Monolito modular con núcleo aislado
 
@@ -318,6 +318,16 @@ La barra, el servicio y PawnIO se instalan con un solo archivo hecho con Inno Se
 - **Descartado, script de PowerShell:** habría que programar a mano la actualización, la desinstalación y la recuperación de errores.
 - **Consecuencia:** suma una herramienta para generar cada versión. PawnIO no se quita sin preguntar, porque otros programas podrían usarlo.
 
+## Licencias de terceros en el instalador
+
+El instalador copia en `licencias` la lista de piezas de otros autores, los textos de sus licencias y el código de los módulos de PawnIO. La versión no se genera si falta alguna pieza en la lista.
+
+- **Justificación:** los instaladores son públicos, y esas licencias piden incluir su texto o indicar dónde está el código.
+- **Descartado, solo una lista en el repositorio:** quien reciba el instalador por otra vía no la vería.
+- **Descartado, descargar PawnIO al instalar:** su autor también lo permite, pero el instalador necesitaría internet. [Permite redistribuir su versión oficial](https://github.com/namazso/PawnIO.Setup/issues/13) si no se modifica.
+- **Consecuencia:** al actualizar una dependencia hay que actualizar la lista y revisar si cambió su licencia.
+- **Riesgo que queda:** la revisión no la hizo un abogado.
+
 ## ASVS 5.0 nivel 2 en lo que aplique
 
 La seguridad se verifica con OWASP ASVS 5.0, nivel 2, solo en los requisitos que correspondan a una app de escritorio. La lista está en [referencia de verificación](05-seguridad-e-integraciones.md#4-referencia-de-verificación).
@@ -373,14 +383,21 @@ Las pruebas automáticas se escriben con xUnit. Los sensores se simulan con clas
 - **Descartado, NUnit:** por defecto comparte el objeto entre las pruebas de una clase, y eso puede ocultar errores.
 - **Consecuencia:** es una dependencia externa, que solo se usa en desarrollo.
 
-## GitHub privado con una sola rama
+## GitHub público con una sola rama
 
-El código vive en un repositorio privado de GitHub: `https://github.com/RonaldoTirado/pulsebar.git`. La única rama es `develop`. No hay integración continua: la compilación, las pruebas y las revisiones de secretos y dependencias se ejecutan en el equipo, con las tareas de [mise](#mise-para-el-entorno-local).
+El código vive en un repositorio público de GitHub: `https://github.com/RonaldoTirado/pulsebar.git`. La única rama es `develop`. No hay integración continua: la compilación, las pruebas y las revisiones de secretos y dependencias se ejecutan en el equipo, con las tareas de [mise](#mise-para-el-entorno-local).
 
-- **Justificación:** el usuario trabaja solo. El instalador se genera en el equipo y no necesita un servicio externo.
+Cualquiera puede ver el código y descargar los instaladores. Solo el usuario puede cambiarlo: los pull requests, los issues, la wiki y los proyectos están desactivados. No tiene licencia de código abierto.
+
+- **Justificación:** el usuario quiere mostrar el código sin aceptar contribuciones. Trabaja solo, y el instalador se genera en el equipo sin un servicio externo.
+- **Descartado, repositorio privado:** fue la primera elección. Impide que otros vean el código.
+- **Descartado, publicar solo el código:** evita distribuir piezas de otros autores, pero nadie podría descargar PulseBar.
+- **Descartado, licencia de código abierto:** permitiría a otros modificar y redistribuir el código.
 - **Descartado, GitHub Actions:** el usuario no lo necesita de momento. Se puede agregar después con las mismas tareas de mise, sin rehacer nada.
 - **Descartado, solo en el equipo:** si el disco falla, se pierde el proyecto.
 - **Consecuencia:** nadie más comprueba los cambios. Las comprobaciones al cerrar cada fase son obligatorias.
+- **Consecuencia:** GitHub no permite impedir las copias (forks) de un repositorio público. No afectan al original.
+- **Consecuencia:** todo lo que se suba queda a la vista, también el historial. Los commits usan el correo privado de GitHub.
 
 ## Versión según la etiqueta de Git
 

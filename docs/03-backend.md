@@ -108,6 +108,7 @@ sequenceDiagram
 - Es un solo archivo, que también actualiza y desinstala.
 - Incluye .NET, así que no hay que instalarlo aparte. Sus correcciones de seguridad llegan al generar una versión nueva.
 - La firma de PawnIO se verifica antes de incluirlo en el instalador.
+- Incluye las [licencias de terceros](decisiones-tomadas.md#licencias-de-terceros-en-el-instalador).
 - Si el Explorador está usando la biblioteca nativa, se aparta y Windows la borra al reiniciar.
 - Al desinstalar se quitan la barra, el servicio y la biblioteca, y se pregunta si también quitar PawnIO y la configuración.
 - El motivo está en [instalador con Inno Setup](decisiones-tomadas.md#instalador-con-inno-setup).

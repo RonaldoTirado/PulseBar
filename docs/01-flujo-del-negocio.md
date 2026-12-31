@@ -158,7 +158,7 @@ stateDiagram-v2
 
 ## 5. Dinero
 
-No hay: el producto es de [uso personal](decisiones-tomadas.md#uso-personal), sin ventas, pagos ni licencias.
+No hay: el producto es de [uso personal](decisiones-tomadas.md#uso-personal), sin ventas ni pagos.
 
 ## 6. Datos y sensibilidad
 

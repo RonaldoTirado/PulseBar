@@ -48,6 +48,7 @@ sequenceDiagram
 | --- | --- |
 | Lugar | Siempre `Program Files`. No se puede elegir otro |
 | Sistema | Windows 11 de 64 bits (x64) |
+| Licencias de terceros | Se copian en `licencias`, dentro de la carpeta de instalación |
 | Actualizar | Conserva la configuración y la elección de inicio con Windows |
 | Inicio con Windows | Lo activa la propia barra, en el usuario que la usa y no en el administrador que instala |
 | [Biblioteca nativa](../backend/biblioteca-de-la-barra-de-tareas.md) en uso | El Explorador puede tenerla cargada. Se aparta en `in-use` y Windows la borra al reiniciar. El nombre del archivo lleva la versión, para que el Explorador cargue la nueva |
@@ -63,6 +64,7 @@ sequenceDiagram
 | --- | --- |
 | `installer/pulsebar.iss` | Guion del instalador |
 | `installer/build.ps1` | Comprobaciones y publicación |
+| `installer/licenses/` | [Licencias de terceros](../decisiones-tomadas.md#licencias-de-terceros-en-el-instalador) |
 | `installer/Pulsebar.Installer.csproj` | Versión de Inno Setup |
 | `mise.toml` y `mise.lock` | Versión y huella de PawnIO |
 
@@ -94,6 +96,8 @@ En el portátil, con permisos de administrador concedidos en cada paso:
 | Desinstalar con la biblioteca nativa en uso | Volvió el fondo normal. Solo quedó la biblioteca apartada, con su borrado pedido para el reinicio |
 
 Los pasos se ejecutaron en modo silencioso. Las dos preguntas de la desinstalación se respondieron en sus ventanas reales.
+
+La versión tampoco se genera si una pieza publicada falta en la lista de licencias o tiene otra versión.
 
 ## 6. Controles de seguridad
 

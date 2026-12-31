@@ -102,6 +102,16 @@ Con los commits hechos y subidos. El número [se calcula con los commits](docs/i
 
 Todas las tareas: `mise tasks`.
 
+## Contribuciones y derechos
+
+El código es público para que se pueda consultar. No se aceptan contribuciones: ni pull requests ni issues.
+
+No tiene licencia de código abierto, así que se reservan todos los derechos. Se puede descargar el instalador y usar PulseBar. Para copiar, modificar o redistribuir el código hace falta permiso del autor, salvo lo que permiten las condiciones de GitHub.
+
+PulseBar se ofrece tal cual, sin garantía ni soporte.
+
+Las piezas de otros autores conservan su propia [licencia](installer/licenses/licencias-de-terceros.txt).
+
 ## Documentación
 
 - [Índice](docs/00-indice.md): el diseño y lo construido.

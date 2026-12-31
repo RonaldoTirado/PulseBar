@@ -2,7 +2,7 @@
 
 Muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco en Windows 11. La temperatura se muestra solo donde exista.
 
-Es de uso personal: un solo usuario, en sus propios equipos, sin publicación ni venta.
+Es de uso personal: un solo usuario, en sus propios equipos, sin venta. El [código y los instaladores son públicos](docs/decisiones-tomadas.md#github-público-con-una-sola-rama), sin aceptar contribuciones ni dar soporte.
 
 Forma: barra compacta flotante de una sola línea, siempre encima de las demás ventanas. Los clics la atraviesan; se mueve y configura desde un icono junto al reloj.
 
@@ -31,13 +31,13 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - La barra muestra [su icono con el nombre, el estado de internet, la fecha y la hora](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas). El estado de internet se le pide a Windows, sin conectarse.
 - El [fondo de la barra de tareas](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se cambia con una biblioteca nativa cargada en el Explorador. [Vuelve al normal al salir](docs/decisiones-tomadas.md#fondo-normal-al-salir-de-pulsebar).
 - Con tres toques de Shift, la barra [centra la ventana en uso](docs/decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift). Detecta el teclado con [Raw Input](docs/decisiones-tomadas.md#teclado-recibido-como-copia), sin guardar ninguna tecla.
-- Se instala con un [instalador de Inno Setup](docs/03-backend.md#6-instalación) que incluye .NET y PawnIO.
+- Se instala con un [instalador de Inno Setup](docs/03-backend.md#6-instalación) que incluye .NET, PawnIO y las [licencias de terceros](docs/decisiones-tomadas.md#licencias-de-terceros-en-el-instalador).
 - [Amenazas y controles](docs/05-seguridad-e-integraciones.md#3-amenazas-y-controles). Verificación con ASVS 5.0, nivel 2 en lo que aplique.
 - Errores y rechazos en el [registro de eventos de Windows](docs/03-backend.md#7-registro-de-eventos).
 - Entorno local con [mise](docs/decisiones-tomadas.md#mise-para-el-entorno-local), sin contenedores.
 - Vista completa en [cómo encaja todo](docs/06-como-encaja-todo.md).
 - Pruebas con [xUnit](docs/decisiones-tomadas.md#xunit-para-las-pruebas).
-- Repositorio [privado en GitHub](docs/decisiones-tomadas.md#github-privado-con-una-sola-rama), con la rama `develop` como única rama y sin integración continua.
+- Repositorio [público en GitHub](docs/decisiones-tomadas.md#github-público-con-una-sola-rama), sin contribuciones, con la rama `develop` como única rama y sin integración continua.
 - La barra se inicia con la sesión mediante la [clave Run del usuario](docs/decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario).
 - La versión del instalador sale de la [etiqueta de Git](docs/03-backend.md#61-versiones). El número [se calcula con los commits](docs/decisiones-tomadas.md#publicación-con-un-solo-comando).
 
