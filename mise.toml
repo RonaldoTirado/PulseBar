@@ -20,8 +20,9 @@ run = "dotnet restore pulsebar.slnx --locked-mode"
 description = "Compila la biblioteca que cambia el fondo de la barra de tareas"
 dir = "{{config_root}}/src/Pulsebar.Taskbar"
 run = [
-  "cmd /c if not exist bin mkdir bin",
-  "zig c++ -target x86_64-windows-gnu -shared -s -O2 -std=c++20 -fno-exceptions -fno-rtti -nostdlib++ -Wall -Wextra -Werror -o bin/Pulsebar.Taskbar.dll command.cpp library.cpp session.cpp library.def -lole32 -loleaut32 -luuid -luser32",
+  'cmd /c if not exist bin\new mkdir bin\new',
+  "zig c++ -target x86_64-windows-gnu -shared -s -O2 -std=c++20 -fno-exceptions -fno-rtti -nostdlib++ -Wall -Wextra -Werror -o bin/new/Pulsebar.Taskbar.dll command.cpp library.cpp session.cpp library.def -lole32 -loleaut32 -luuid -luser32",
+  'cmd /c fc /b bin\new\Pulsebar.Taskbar.dll bin\Pulsebar.Taskbar.dll >nul 2>&1 || copy /y bin\new\Pulsebar.Taskbar.dll bin\Pulsebar.Taskbar.dll',
 ]
 
 [tasks.build]
