@@ -601,4 +601,52 @@ El nombre PulseBar aparece a la derecha del icono, en las dos formas de la barra
 - **Consecuencia:** el tipo de cada commit decide la versión. Un cambio en una dependencia que deba llegar al usuario se escribe como `fix`, no como `build`.
 - **Consecuencia:** se agrega `gh`, la herramienta oficial de GitHub, con versión fija en mise. Usa la sesión del usuario: el proyecto no guarda claves.
 
+## Fondo de la barra de tareas de Windows
+
+PulseBar puede dejar el fondo de la barra de tareas transparente o completamente negro. Solo cambia el fondo: los iconos y el reloj no se atenúan. La opción está en el menú del icono.
+
+Una biblioteca propia se carga en el Explorador de Windows con `InitializeXamlDiagnosticsEx`, una función de diagnóstico documentada por Microsoft.
+
+- **Justificación:** es la preferencia del usuario, que conoce el riesgo.
+- **Descartado, usar TranslucentTB aparte:** era lo recomendado, porque deja el riesgo fuera de PulseBar. El usuario prefiere un solo programa.
+- **Descartado, atenuar toda la barra de tareas:** no entra en el Explorador, pero atenúa también los iconos y el reloj.
+- **Consecuencia:** un fallo en esa biblioteca puede cerrar el Explorador, y un cambio de Windows puede dejarla sin efecto.
+- **Consecuencia:** la biblioteca es código nativo.
+- **Consecuencia:** el fondo de Windows se oculta, no se reemplaza. Al quitar el cambio aparece el original, también si cambió el tema.
+
+## Fondo normal al salir de PulseBar
+
+Al cerrarse PulseBar, la barra de tareas vuelve al fondo normal de Windows, también si se cierra por un fallo. Al abrirlo de nuevo, se aplica el fondo elegido.
+
+- **Justificación:** PulseBar no deja nada cambiado en Windows cuando no está abierto.
+- **Descartado, conservar el fondo elegido:** se pierde al reiniciar el Explorador y, para quitarlo antes, habría que volver a abrir PulseBar.
+- **Consecuencia:** la biblioteca cargada en el Explorador vigila si PulseBar sigue abierto.
+- **Consecuencia:** el fondo elegido se guarda en la configuración.
+
+## Submenú para el fondo de la barra de tareas
+
+El menú del icono tiene un submenú "Barra de tareas" con tres opciones: "Normal", "Transparente" y "Negra". Una marca señala la activa.
+
+- **Justificación:** se ve de un vistazo cuál está puesta y el menú principal solo crece una línea.
+- **Descartado, dos opciones directas en el menú:** ahorran un paso, pero no es evidente que para volver al fondo normal hay que desmarcar.
+- **Descartado, dentro de la ventana de configuración:** queda más escondido y el usuario lo pidió en el menú.
+- **Consecuencia:** es el primer submenú de PulseBar.
+
+## C++ con Zig para la biblioteca nativa
+
+La biblioteca que se carga en el Explorador se escribe en C++ estándar y se compila con Zig, instalado con mise en versión exacta.
+
+- **Justificación:** se instala con mise y no necesita nada global. Se probó en el equipo del usuario: la biblioteca se cargó y cambió el fondo.
+- **Descartado, herramientas de compilación de Microsoft:** son las oficiales, pero se instalan de forma global, fuera de mise.
+- **Descartado, C# compilado a código nativo (Native AOT):** en Windows también necesita las herramientas de Microsoft y mete el motor de .NET en el Explorador.
+- **Consecuencia:** Zig aún no llega a la versión 1.0 y actualizarlo puede exigir ajustes. Al ser C++ estándar, el código se puede pasar a otro compilador.
+
+## Sin insistir si el Explorador se cierra
+
+Si el Explorador se cierra con el fondo cambiado, PulseBar lo aplica de nuevo cuando vuelve a abrirse. Si se cierra otra vez en menos de un minuto, PulseBar pasa a "Normal" y lo anota en el registro de eventos.
+
+- **Justificación:** el fondo elegido sobrevive a un reinicio normal del Explorador, y un fallo propio no puede cerrarlo una y otra vez.
+- **Descartado, no aplicarlo de nuevo:** es más prudente, pero habría que elegir el fondo tras cada reinicio del Explorador.
+- **Consecuencia:** con un fallo propio, el Explorador se cerraría dos veces antes de parar.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

@@ -74,6 +74,7 @@ sequenceDiagram
 - El producto [se inicia al iniciar sesión](decisiones-tomadas.md#inicio-con-windows) en Windows. El usuario puede desactivarlo y abrirlo a mano.
 - Desde el icono también se ve [información de PulseBar](decisiones-tomadas.md#ventana-con-información-de-pulsebar), como su versión.
 - Se cierra con "Salir" desde el icono.
+- Al cerrarse, la barra de tareas de Windows [vuelve a su fondo normal](decisiones-tomadas.md#fondo-normal-al-salir-de-pulsebar).
 - Al iniciar, la barra aparece siempre visible, aunque antes estuviera oculta.
 - La barra funciona con permisos normales. Solo una [parte separada](decisiones-tomadas.md#lectura-de-sensores-con-privilegios-separados) usa permisos de administrador, y solo para leer sensores.
 - El producto [nunca se conecta a internet](decisiones-tomadas.md#sin-conexión-a-internet). El usuario instala las versiones nuevas a mano.

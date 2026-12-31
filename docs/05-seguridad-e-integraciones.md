@@ -10,6 +10,7 @@ Resume las amenazas y los controles decididos en cada capa. Son controles de dis
 | --- | --- |
 | Control del equipo | El servicio y PawnIO tienen los permisos más altos |
 | Disponibilidad del equipo | Un fallo del controlador (driver) puede detener Windows |
+| Estabilidad del Explorador | Un fallo de la biblioteca nativa puede cerrarlo |
 | Configuración | Poco sensible: solo afecta a la apariencia |
 | Mediciones | Poco sensibles y no se guardan |
 
@@ -23,12 +24,14 @@ flowchart TD
         B["Barra"]
         O["Otros programas del usuario"]
         J["Archivo de configuración"]
+        X["Explorador de Windows<br/>con la biblioteca nativa"]
     end
     subgraph A["Permisos de administrador"]
         S["Servicio lector"]
         P["PawnIO"]
     end
     J --> B
+    B -->|"normal, transparente o negro"| X
     B -->|"canal con nombre (named pipe)"| S
     O -.->|"intento de abuso"| S
     S --> P
@@ -44,6 +47,10 @@ El límite de confianza (trust boundary) principal es el canal. Los otros puntos
 | Elevación de privilegios por PawnIO | [Acceso solo para administradores y versión actual](03-backend.md#2-lectura-de-la-temperatura-de-la-cpu) | Fallo desconocido del controlador |
 | Alteración del servicio o de la barra | [Instalación en `Program Files`](03-backend.md#3-ejecución-del-lector-de-sensores) | Quien ya sea administrador puede cambiarlos |
 | Alteración de la configuración | [Validación al leer; el servicio nunca la lee](02-base-de-datos.md#4-seguridad) | Cambios en la apariencia de la barra |
+| Alteración de la biblioteca nativa | Instalada en `Program Files` y cargada solo desde ahí, por su ruta completa | Quien ya sea administrador puede cambiarla |
+| Valores inesperados hacia el Explorador | La biblioteca solo acepta tres valores: normal, transparente y negro | Fallo en esa comprobación |
+| Cierre repetido del Explorador | [Se aplica de nuevo una vez y luego pasa a normal](decisiones-tomadas.md#sin-insistir-si-el-explorador-se-cierra) | Un fallo propio puede cerrarlo dos veces |
+| Cambio de Windows que impide aplicar el fondo | Si no encuentra el fondo, no cambia nada y lo anota | La función deja de tener efecto hasta corregirla |
 | Alteración del inicio con Windows | [Clave del usuario, sin permisos de administrador](decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario) | Otro programa del usuario puede cambiarla |
 | Alteración de PawnIO antes de instalarlo | [Verificación de su firma](03-backend.md#6-instalación) | Compromiso de su autor |
 | Suplantación del servicio | [La barra comprueba quién responde y descarta valores imposibles](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Fallo en esa comprobación |

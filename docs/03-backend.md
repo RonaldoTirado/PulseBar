@@ -9,11 +9,12 @@ Reúne el núcleo, con las reglas del negocio, y el lector de sensores.
 ```mermaid
 flowchart TD
     D["C# con .NET 10"]:::tec --> P["Núcleo: mediciones, niveles y configuración<br/>Lector de sensores"]:::alc
+    Z["C++ con Zig"]:::tec --> B["Biblioteca que cambia el fondo<br/>de la barra de tareas"]:::alc
     classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
 
-El motivo está en [C# con .NET 10](decisiones-tomadas.md#c-con-net-10).
+El motivo está en [C# con .NET 10](decisiones-tomadas.md#c-con-net-10) y en [C++ con Zig](decisiones-tomadas.md#c-con-zig-para-la-biblioteca-nativa).
 
 ## 2. Lectura de la temperatura de la CPU
 
@@ -95,7 +96,7 @@ sequenceDiagram
     participant W as "Windows"
     U->>I: Abre el instalador
     I->>W: Pide permiso de administrador
-    I->>W: Copia la barra y el servicio en Program Files
+    I->>W: Copia la barra, el servicio y la biblioteca nativa en Program Files
     opt PawnIO falta o es más antiguo
         I->>W: Instala PawnIO
     end
@@ -107,7 +108,8 @@ sequenceDiagram
 - Es un solo archivo, que también actualiza y desinstala.
 - Incluye .NET, así que no hay que instalarlo aparte. Sus correcciones de seguridad llegan al generar una versión nueva.
 - La firma de PawnIO se verifica antes de incluirlo en el instalador.
-- Al desinstalar se quitan la barra y el servicio, y se pregunta si también quitar PawnIO y la configuración.
+- Si el Explorador está usando la biblioteca nativa, se aparta y Windows la borra al reiniciar.
+- Al desinstalar se quitan la barra, el servicio y la biblioteca, y se pregunta si también quitar PawnIO y la configuración.
 - El motivo está en [instalador con Inno Setup](decisiones-tomadas.md#instalador-con-inno-setup).
 
 ### 6.1 Versiones
@@ -142,7 +144,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    R["Registro de eventos de Windows (Event Log)"]:::tec --> A["Inicio y parada del servicio<br/>Errores de la barra y del servicio<br/>Peticiones rechazadas"]:::alc
+    R["Registro de eventos de Windows (Event Log)"]:::tec --> A["Inicio y parada del servicio<br/>Errores de la barra y del servicio<br/>Fondo de la barra de tareas que no se pudo aplicar<br/>Peticiones rechazadas"]:::alc
     classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```

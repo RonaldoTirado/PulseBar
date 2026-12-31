@@ -10,6 +10,7 @@ flowchart TD
     subgraph N["Permisos normales"]
         B["Barra, icono y configuración<br/>WPF"]
         J["Archivo de configuración<br/>JSON"]
+        X["Explorador de Windows<br/>con la biblioteca nativa"]
     end
     subgraph A["Permisos de administrador"]
         S["Servicio lector<br/>servicio de Windows"]
@@ -17,13 +18,14 @@ flowchart TD
     end
     H["Equipo<br/>CPU, GPU, RAM, discos y estado de la red"]
     B --> J
+    B -->|"fondo de la barra de tareas"| X
     B -->|"usos, GPU, discos y estado de internet"| H
     B -->|"canal con nombre (named pipe)"| S
     S --> P
     P -->|"temperaturas de CPU y RAM"| H
 ```
 
-La barra y el servicio salen del mismo código en C# con .NET 10 y comparten el núcleo.
+La barra y el servicio salen del mismo código en C# con .NET 10 y comparten el núcleo. La biblioteca nativa es [C++ compilado con Zig](decisiones-tomadas.md#c-con-zig-para-la-biblioteca-nativa).
 
 ## 2. Una actualización completa
 
@@ -74,6 +76,7 @@ sequenceDiagram
 | Una GPU o un disco no responde | Ese valor aparece como no disponible |
 | Windows no entrega el estado de internet | Aparece un guion; lo demás sigue |
 | El archivo de configuración | Se usan los valores iniciales en lo que falle |
-| La barra | El servicio queda en reposo |
+| La barra | El servicio queda en reposo y la barra de tareas vuelve a su fondo normal |
+| El Explorador, con el fondo cambiado | Se aplica de nuevo; si se repite en menos de un minuto, queda normal |
 
 [← Anterior: Seguridad e integraciones](05-seguridad-e-integraciones.md) · [Índice](00-indice.md) · [Siguiente: Decisiones tomadas →](decisiones-tomadas.md)
