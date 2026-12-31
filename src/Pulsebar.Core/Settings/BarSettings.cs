@@ -7,7 +7,7 @@ namespace Pulsebar.Core.Settings;
 
 public sealed record BarSettings
 {
-    public const int MinimumOpacityPercent = 30;
+    public const int MinimumOpacityPercent = 0;
     public const int MaximumOpacityPercent = 100;
     public const int MinimumThreshold = 1;
 

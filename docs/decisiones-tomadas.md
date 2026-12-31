@@ -131,12 +131,15 @@ Los clics atraviesan la barra. Un icono junto al reloj de Windows da acceso a mo
 
 ## Componentes visibles y opacidad
 
-Además de la posición y los límites, el usuario elige qué componentes se ven y la opacidad de la barra. Siempre queda al menos un componente visible y la opacidad tiene un mínimo. Al inicio es del 100 %.
+Además de la posición y los límites, el usuario elige qué componentes se ven y la opacidad de la barra. Siempre queda al menos un componente visible y la opacidad del fondo va de 0 % a 100 %. Al inicio es del 100 %. Mientras se mueve la barra, el fondo no baja de 30 %.
 
 - **Justificación:** cubre las dos molestias de una barra siempre encima: que sea larga y que tape contenido.
 - **Descartado, sin personalización:** no permite acortar la barra.
 - **Descartado, personalización completa (texto, colores y orden):** agrega muchas combinaciones que probar y algunas quedarían poco legibles.
 - **Cambia una decisión anterior:** la opacidad inicial era del 80 %. El usuario prefiere el fondo negro sólido al inicio.
+- **Cambia una decisión anterior:** el mínimo era del 30 %. El usuario quiere poder quitar el fondo por completo.
+- **Descartado, aplicar el 0 % también al moverla:** Windows no entrega los clics de los píxeles transparentes y la barra solo se podría arrastrar desde el texto.
+- **Consecuencia:** con poca opacidad, el texto claro se lee mal sobre fondos claros.
 - **Consecuencia:** suma dos ajustes que se guardan y validan.
 - **Consecuencia:** el nuevo valor inicial no cambia una opacidad ya guardada.
 
@@ -538,6 +541,9 @@ En la configuración, junto a los componentes, hay una casilla para internet y o
 - **Descartado, ocultar también el icono:** es un ajuste más para algo que apenas ocupa espacio.
 - **Descartado, no ocultar ninguno:** no permite acortar la barra si estorba.
 - **Cambia una decisión anterior:** la opacidad inicial era del 80 %. El usuario prefiere el fondo negro sólido al inicio.
+- **Cambia una decisión anterior:** el mínimo era del 30 %. El usuario quiere poder quitar el fondo por completo.
+- **Descartado, aplicar el 0 % también al moverla:** Windows no entrega los clics de los píxeles transparentes y la barra solo se podría arrastrar desde el texto.
+- **Consecuencia:** con poca opacidad, el texto claro se lee mal sobre fondos claros.
 - **Consecuencia:** suma dos ajustes que se guardan y validan.
 - **Consecuencia:** el nuevo valor inicial no cambia una opacidad ya guardada.
 - **Consecuencia:** no cuentan como componentes. Sigue siendo obligatorio dejar visible al menos una CPU, GPU, RAM o disco.

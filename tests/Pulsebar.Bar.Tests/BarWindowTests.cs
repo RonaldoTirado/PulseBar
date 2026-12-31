@@ -391,6 +391,25 @@ public partial class BarWindowTests
         Assert.Null(reservation.Reserved);
     }
 
+    [Theory]
+    [InlineData(0, 0.3)]
+    [InlineData(60, 0.6)]
+    public void TheBackgroundCanBeGrabbedWhileMovingAndThenRecoversItsOpacity(int percent, double whileMoving)
+    {
+        var result = RunWithWindow(window =>
+        {
+            window.SetOpacity(percent);
+            var atStart = window.BackgroundBrush.Opacity;
+            window.StartMoving();
+            var moving = window.BackgroundBrush.Opacity;
+            window.StopMoving();
+
+            return (atStart, moving, window.BackgroundBrush.Opacity);
+        });
+
+        Assert.Equal((percent / 100.0, whileMoving, percent / 100.0), result);
+    }
+
     [Fact]
     public void TheStripUsesTheChosenOpacityLetsClicksThroughAndIsNotDimmed()
     {

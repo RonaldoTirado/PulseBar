@@ -306,7 +306,7 @@ public class SettingsEditorTests
     }
 
     [Theory]
-    [InlineData(29)]
+    [InlineData(-1)]
     [InlineData(101)]
     public void OpacityOutsideItsRangeIsRejected(int percent)
     {

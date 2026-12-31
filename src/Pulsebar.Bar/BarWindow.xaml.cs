@@ -14,6 +14,7 @@ namespace Pulsebar.Bar;
 internal sealed partial class BarWindow : Window, IBarView
 {
     private const double FullPercent = 100;
+    private const int MinimumMovingOpacityPercent = 30;
     private const double DimmedOpacity = 0.15;
     private const double FloatingCornerRadius = 6;
     private const int MovingMessage = 0x216;
@@ -152,6 +153,7 @@ internal sealed partial class BarWindow : Window, IBarView
         _isMovable = isMovable;
         Cursor = isMovable ? Cursors.SizeAll : null;
         MoveOutline.Visibility = isMovable ? Visibility.Visible : Visibility.Collapsed;
+        ApplyLook();
         WatchPointer();
 
         if (_reservesSpace)
@@ -185,7 +187,9 @@ internal sealed partial class BarWindow : Window, IBarView
 
     private void ApplyLook()
     {
-        BackgroundBrush.Opacity = _opacityPercent / FullPercent;
+        var opacityPercent = _isMovable ? Math.Max(_opacityPercent, MinimumMovingOpacityPercent) : _opacityPercent;
+
+        BackgroundBrush.Opacity = opacityPercent / FullPercent;
         Panel.CornerRadius = new CornerRadius(IsStrip ? 0 : FloatingCornerRadius);
         SegmentsFit.HorizontalAlignment = IsStrip ? GetStripAlignment() : HorizontalAlignment.Stretch;
     }

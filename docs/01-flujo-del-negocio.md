@@ -67,7 +67,7 @@ sequenceDiagram
 - Cada componente [se oculta por separado](decisiones-tomadas.md#ocultar-cada-componente-por-separado). Uno nuevo aparece visible.
 - El estado de internet, y la fecha con la hora, [se pueden ocultar](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora). Al inicio se ven. El icono y el nombre de PulseBar se ven siempre.
 - Si internet está oculto, su estado no se consulta.
-- Siempre queda al menos un componente visible, y la opacidad del fondo no baja de 30 %.
+- Siempre queda al menos un componente visible, y la opacidad del fondo va de 0 % a 100 %.
 - La barra [sigue visible en pantalla completa](decisiones-tomadas.md#visible-en-pantalla-completa). El usuario puede ocultarla y mostrarla desde el icono.
 - Mientras la barra está oculta [no se mide nada](decisiones-tomadas.md#sin-medir-con-la-barra-oculta). Al mostrarla, cada valor aparece como un guion hasta que llega el primero.
 - Hay una sola barra, en [el monitor que el usuario elija](decisiones-tomadas.md#una-barra-en-el-monitor-elegido) al arrastrarla.
@@ -181,7 +181,7 @@ Ningún dato sale del equipo.
 - Un juego usa pantalla completa exclusiva: puede tapar la barra. Se evita configurando el juego en ventana sin bordes.
 - Una aplicación pasa a pantalla completa con la franja activa: la franja tapa su borde superior. Se evita cambiando antes a la barra flotante.
 - Desaparece el único componente visible, por ejemplo al quitar un disco: se muestran todos los detectados.
-- El usuario intenta ocultar el último componente visible o bajar la opacidad del mínimo: no se permite.
+- El usuario intenta ocultar el último componente visible: no se permite.
 - Un sensor entrega un valor imposible, como un uso mayor que 100 % o una temperatura de 0 °C: se trata como no disponible.
 - Windows no entrega el estado de internet: su símbolo se cambia por un guion y lo demás sigue.
 - La parte que lee los sensores no responde: la barra sigue mostrando el uso, y las temperaturas que dependen de ella aparecen como no disponibles.

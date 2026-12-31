@@ -60,7 +60,7 @@ public class BarSettingsTests
     }
 
     [Theory]
-    [InlineData(30)]
+    [InlineData(0)]
     [InlineData(100)]
     public void OpacityInsideTheRangeIsAccepted(int percent)
     {
@@ -69,7 +69,6 @@ public class BarSettingsTests
     }
 
     [Theory]
-    [InlineData(29)]
     [InlineData(101)]
     [InlineData(-1)]
     public void OpacityOutsideTheRangeIsRejected(int percent)

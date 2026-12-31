@@ -165,7 +165,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
     [Theory]
     [InlineData("{ \"opacity_percent\": 45")]
-    [InlineData("{ \"opacity_percent\": 5, \"hidden_components\": [\"gpu-2\"] }")]
+    [InlineData("{ \"opacity_percent\": 101, \"hidden_components\": [\"gpu-2\"] }")]
     public void SavingOverAFileWithProblemsKeepsACopyOfTheOriginal(string content)
     {
         WriteFile(content);
@@ -246,7 +246,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData("{ \"opacity_percent\": 29 }")]
+    [InlineData("{ \"opacity_percent\": -1 }")]
     [InlineData("{ \"opacity_percent\": \"50\" }")]
     [InlineData("{ \"opacity_percent\": 50.5 }")]
     [InlineData("{ \"opacity_percent\": 99999999999 }")]
@@ -297,7 +297,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
                 "usage": { "high": 50, "critical": 60 },
                 "cpu_temperature": { "high": "hot", "critical": 90 }
               },
-              "opacity_percent": 5,
+              "opacity_percent": 101,
               "hidden_components": ["gpu-2"]
             }
             """);
