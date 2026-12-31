@@ -30,6 +30,7 @@ public class SettingsEditorTests
             _store.Current,
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
             _bar,
+            _bar,
             () => "now");
         Publish(Cpu, Ram);
         _editor = new SettingsEditor(_controller, _startup);
@@ -100,6 +101,7 @@ public class SettingsEditorTests
             new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable),
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
             _bar,
+            _bar,
             () => "now");
         _store.Current = new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
         _store.Failure = new IOException();
@@ -125,6 +127,7 @@ public class SettingsEditorTests
             _store,
             new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable),
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
+            _bar,
             _bar,
             () => "now");
         Assert.True(BarSettings.Default.TryWithOpacity(40, out var stored));

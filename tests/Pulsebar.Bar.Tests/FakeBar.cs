@@ -2,7 +2,7 @@ using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar.Tests;
 
-internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
+internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar
 {
     public IReadOnlyList<BarSegment>? Shown { get; private set; }
 
@@ -27,6 +27,8 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
     public bool ReadsInternet { get; private set; }
 
     public bool IsPaused { get; private set; }
+
+    public TaskbarBackground TaskbarBackground { get; private set; }
 
     public void Update(IReadOnlyList<BarSegment> segments, BarStatus status)
     {
@@ -84,6 +86,11 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
     public void ReadInternet(bool isEnabled)
     {
         ReadsInternet = isEnabled;
+    }
+
+    public void SetBackground(TaskbarBackground background)
+    {
+        TaskbarBackground = background;
     }
 
     public void Pause()

@@ -17,6 +17,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     private readonly EventReporter _events = new(new WindowsEventWriter(), TimeProvider.System);
     private readonly CancellationTokenSource _stopping = new();
     private readonly DispatcherTimer _clock = new() { Interval = ClockInterval };
+    private readonly WindowsExplorer _explorer = new();
     private readonly Mutex _singleInstance = new(initiallyOwned: false, SingleInstanceName);
     private BarController? _controller;
     private TrayIcon? _trayIcon;
@@ -28,6 +29,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     {
         _trayIcon?.Dispose();
         _stopping.Dispose();
+        _explorer.Dispose();
         _singleInstance.Dispose();
     }
 
@@ -87,6 +89,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             _events,
             MeasurementLoop.DefaultInterval);
         loop.ReadInternet(loaded.Settings.ShowsInternet);
+        var taskbar = new TaskbarKeeper(_explorer, _events, TimeProvider.System, Task.Delay, RestoreTaskbar);
         var controller = new BarController(
             new BarWindow(loaded.Settings, OverlayWindow.FindPointer, new TopEdgeReservation()),
             loop,
@@ -94,9 +97,16 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             loaded,
             _events,
             shell: this,
+            taskbar,
             WindowsClock.Read);
         _controller = controller;
-        _trayIcon = new TrayIcon(() => controller.Commands, controller.IsChecked, controller.Execute, _events);
+        _trayIcon = new TrayIcon(
+            () => controller.Commands,
+            controller.IsChecked,
+            controller.Execute,
+            taskbar.Recheck,
+            _events);
+        taskbar.SetBackground(loaded.Settings.TaskbarBackground);
         _clock.Tick += (_, _) => controller.RefreshDateTime();
         _clock.Start();
         _measuring = Task.Run(() => MeasureAsync(sources, loop));
@@ -150,6 +160,11 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         }
 
         return loaded;
+    }
+
+    private void RestoreTaskbar()
+    {
+        _controller?.TryChange(settings => settings.WithTaskbarBackground(TaskbarBackground.Normal));
     }
 
     private void PublishFromBackground(Snapshot snapshot)

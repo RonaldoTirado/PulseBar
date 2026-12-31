@@ -10,4 +10,8 @@ internal enum BarCommand
     Configure,
     About,
     Exit,
+    Taskbar,
+    NormalTaskbar,
+    TransparentTaskbar,
+    BlackTaskbar,
 }

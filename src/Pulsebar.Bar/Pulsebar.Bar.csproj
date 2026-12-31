@@ -20,6 +20,9 @@
     <Resource Include="pulsebar.ico" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\Pulsebar.Taskbar\bin\Pulsebar.Taskbar.dll" Link="Pulsebar.Taskbar.$(Version).dll" Visible="false" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Pulsebar.Bar.Tests" />
   </ItemGroup>
 </Project>

@@ -118,6 +118,22 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
             $"The start with Windows could not be read or changed. Cause: {Describe(cause)}."));
     }
 
+    public void ReportFailedTaskbar()
+    {
+        _failures.Write(new EventEntry(
+            405,
+            EventSeverity.Warning,
+            "The background of the Windows taskbar could not be changed."));
+    }
+
+    public void ReportUnstableTaskbar()
+    {
+        _failures.Write(new EventEntry(
+            406,
+            EventSeverity.Warning,
+            "Windows Explorer closed twice in a short time, so the taskbar returned to its normal background."));
+    }
+
     public void Flush()
     {
         _failures.Flush();

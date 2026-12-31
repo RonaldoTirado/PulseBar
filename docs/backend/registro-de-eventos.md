@@ -34,6 +34,8 @@ flowchart TD
 | 402 | Advertencia | Windows no aceptó el icono de la barra |
 | 403 | Advertencia | No se pudo guardar la configuración |
 | 404 | Advertencia | No se pudo leer o cambiar el inicio con Windows |
+| 405 | Advertencia | No se pudo cambiar el fondo de la barra de tareas |
+| 406 | Advertencia | El Explorador se cerró dos veces en menos de un minuto y el fondo volvió al normal |
 
 ## 3. Reglas
 

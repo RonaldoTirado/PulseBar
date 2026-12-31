@@ -26,6 +26,7 @@ internal sealed partial class TrayIcon : IDisposable
     private readonly Func<IReadOnlyList<BarCommand>> _getCommands;
     private readonly Func<BarCommand, bool> _isChecked;
     private readonly Action<BarCommand> _execute;
+    private readonly Action _taskbarCreated;
     private readonly EventReporter _events;
     private readonly DispatcherTimer _retry;
 
@@ -33,12 +34,14 @@ internal sealed partial class TrayIcon : IDisposable
         Func<IReadOnlyList<BarCommand>> getCommands,
         Func<BarCommand, bool> isChecked,
         Action<BarCommand> execute,
+        Action taskbarCreated,
         EventReporter events)
     {
         _events = events;
         _getCommands = getCommands;
         _isChecked = isChecked;
         _execute = execute;
+        _taskbarCreated = taskbarCreated;
         _taskbarCreatedMessage = RegisterWindowMessageW("TaskbarCreated");
         _icon = LoadApplicationIcon();
         _window = new HwndSource(new HwndSourceParameters("pulsebar-tray") { WindowStyle = 0 });
@@ -87,6 +90,7 @@ internal sealed partial class TrayIcon : IDisposable
         if (message == _taskbarCreatedMessage)
         {
             Add();
+            _taskbarCreated();
         }
         else if (message == CloseMessage)
         {
@@ -113,10 +117,7 @@ internal sealed partial class TrayIcon : IDisposable
 
         try
         {
-            foreach (var command in _getCommands())
-            {
-                AppendMenuW(menu, _isChecked(command) ? MenuItemChecked : 0, (nint)command, BarMenu.GetText(command));
-            }
+            AddCommands(menu, _getCommands());
 
             SetForegroundWindow(_window.Handle);
             var chosen = TrackPopupMenuEx(menu, MenuReturnsCommand | MenuAboveCursor, x, y, _window.Handle, 0);
@@ -129,6 +130,25 @@ internal sealed partial class TrayIcon : IDisposable
         finally
         {
             DestroyMenu(menu);
+        }
+    }
+
+    private void AddCommands(nint menu, IReadOnlyList<BarCommand> commands)
+    {
+        foreach (var command in commands)
+        {
+            var text = BarMenu.GetText(command);
+
+            if (BarMenu.GetSubmenu(command) is { Count: > 0 } children)
+            {
+                var submenu = CreatePopupMenu();
+                AddCommands(submenu, children);
+                AppendMenuW(menu, MenuItemOpensSubmenu, submenu, text);
+            }
+            else
+            {
+                AppendMenuW(menu, _isChecked(command) ? MenuItemChecked : 0, (nint)command, text);
+            }
         }
     }
 

@@ -17,6 +17,7 @@ internal sealed partial class TrayIcon
     private const int SmallIconWidth = 49;
     private const int IconImage = 1;
     private const int MenuItemChecked = 0x8;
+    private const int MenuItemOpensSubmenu = 0x10;
     private const int MenuReturnsCommand = 0x180;
     private const int MenuAboveCursor = 0x20;
 

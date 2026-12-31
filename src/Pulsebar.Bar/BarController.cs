@@ -12,6 +12,7 @@ internal sealed class BarController(
     LoadedSettings loaded,
     EventReporter events,
     IBarShell shell,
+    ITaskbar taskbar,
     Func<string> readDateTime)
 {
     private readonly List<Func<BarSettings, BarSettings?>> _changesWhileUnread = [];
@@ -33,7 +34,14 @@ internal sealed class BarController(
 
     public bool IsChecked(BarCommand command)
     {
-        return command == BarCommand.ReserveSpace && Settings.ReservesSpace;
+        return command switch
+        {
+            BarCommand.ReserveSpace => Settings.ReservesSpace,
+            BarCommand.NormalTaskbar => Settings.TaskbarBackground == TaskbarBackground.Normal,
+            BarCommand.TransparentTaskbar => Settings.TaskbarBackground == TaskbarBackground.Transparent,
+            BarCommand.BlackTaskbar => Settings.TaskbarBackground == TaskbarBackground.Black,
+            _ => false,
+        };
     }
 
     public void Publish(Snapshot snapshot)
@@ -93,7 +101,7 @@ internal sealed class BarController(
 
     public void Execute(BarCommand command)
     {
-        if (!Commands.Contains(command))
+        if (!Commands.Any(offered => offered == command || BarMenu.GetSubmenu(offered).Contains(command)))
         {
             return;
         }
@@ -124,6 +132,15 @@ internal sealed class BarController(
                 break;
             case BarCommand.Exit:
                 Exit();
+                break;
+            case BarCommand.NormalTaskbar:
+                ChangeTaskbar(TaskbarBackground.Normal);
+                break;
+            case BarCommand.TransparentTaskbar:
+                ChangeTaskbar(TaskbarBackground.Transparent);
+                break;
+            case BarCommand.BlackTaskbar:
+                ChangeTaskbar(TaskbarBackground.Black);
                 break;
         }
     }
@@ -157,6 +174,11 @@ internal sealed class BarController(
         TryChange(settings => settings.WithReservedSpace(reservesSpace));
     }
 
+    private void ChangeTaskbar(TaskbarBackground background)
+    {
+        TryChange(settings => settings.WithTaskbarBackground(background));
+    }
+
     private void ReadPendingSettings()
     {
         if (!_isUnread || store.Load() is not { Status: not SettingsLoadStatus.Unreadable } current)
@@ -185,6 +207,7 @@ internal sealed class BarController(
         view.SetReservedSpace(Settings.ReservesSpace);
         view.PlaceAt(Settings.Placement);
         measuring.ReadInternet(Settings.ShowsInternet);
+        taskbar.SetBackground(Settings.TaskbarBackground);
 
         if (Mode != BarMode.Hidden && _latest.Measurements.Count > 0)
         {

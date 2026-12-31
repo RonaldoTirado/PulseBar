@@ -41,6 +41,7 @@ Todo se maneja desde el icono junto al reloj. Windows puede guardarlo en el grup
 | Mover | Permite arrastrar la barra. Con Fijar se guarda su lugar |
 | Reservar espacio | La barra ocupa todo el borde superior y las ventanas maximizadas empiezan debajo |
 | Ocultar | Quita la barra de la pantalla y deja de medir |
+| Barra de tareas | Deja el fondo de la barra de tareas de Windows normal, transparente o negro. Al salir vuelve al normal |
 | Configuración | Cambia límites, qué se ve, posición, opacidad e inicio con Windows |
 | Acerca de | Muestra información de PulseBar, como su versión |
 | Salir | Cierra la barra |
@@ -72,7 +73,7 @@ La segunda línea inicia sesión en GitHub y solo hace falta para publicar.
 
 | Comando | Qué hace |
 | --- | --- |
-| `mise exec -- dotnet run --project src/Pulsebar.Bar -c Release` | Compila y abre la barra sin instalarla. Antes hay que cerrar la que esté abierta |
+| `mise run start` | Compila y abre la barra sin instalarla. Antes hay que cerrar la que esté abierta |
 | `mise run build` | Compila |
 | `mise run test` | Ejecuta las pruebas |
 | `mise run format` | Aplica el formato |

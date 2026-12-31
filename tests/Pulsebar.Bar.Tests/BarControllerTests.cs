@@ -36,14 +36,14 @@ public class BarControllerTests
     [Fact]
     public void TheMenuDependsOnTheMode()
     {
-        Assert.Equal(["Mover", "Reservar espacio", "Ocultar", "Configuración", "Acerca de", "Salir"], GetMenu());
+        Assert.Equal(["Mover", "Reservar espacio", "Ocultar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(["Fijar", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Fix);
         _controller.Execute(BarCommand.Hide);
-        Assert.Equal(["Mostrar", "Configuración", "Acerca de", "Salir"], GetMenu());
+        Assert.Equal(["Mostrar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class BarControllerTests
         Assert.True(_bar.ReservesSpace);
         Assert.True(Assert.Single(_store.Saved).ReservesSpace);
         Assert.True(_controller.IsChecked(BarCommand.ReserveSpace));
-        Assert.Equal(["Reservar espacio", "Ocultar", "Configuración", "Acerca de", "Salir"], GetMenu());
+        Assert.Equal(["Reservar espacio", "Ocultar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(BarMode.Fixed, _controller.Mode);
@@ -88,7 +88,7 @@ public class BarControllerTests
         Assert.False(_bar.ReservesSpace);
         Assert.False(_store.Saved[^1].ReservesSpace);
         Assert.Same(placement, _bar.Placement);
-        Assert.DoesNotContain(Enum.GetValues<BarCommand>(), _controller.IsChecked);
+        Assert.False(_controller.IsChecked(BarCommand.ReserveSpace));
     }
 
     [Theory]
@@ -321,6 +321,50 @@ public class BarControllerTests
         Assert.Equal(new BarStatus(NetworkSymbol.For(NetworkStatus.Unavailable), "now"), _bar.Status);
     }
 
+    [Fact]
+    public void TheTaskbarSubmenuOffersThreeBackgrounds()
+    {
+        Assert.Equal(["Normal", "Transparente", "Negra"], BarMenu.GetSubmenu(BarCommand.Taskbar).Select(BarMenu.GetText));
+        Assert.All(
+            Enum.GetValues<BarCommand>().Where(command => command != BarCommand.Taskbar),
+            command => Assert.Empty(BarMenu.GetSubmenu(command)));
+    }
+
+    [Theory]
+    [InlineData(BarCommand.TransparentTaskbar, TaskbarBackground.Transparent)]
+    [InlineData(BarCommand.BlackTaskbar, TaskbarBackground.Black)]
+    public void TheTaskbarBackgroundIsAppliedSavedAndChecked(object chosen, TaskbarBackground background)
+    {
+        var command = (BarCommand)chosen;
+        Assert.Equal([BarCommand.NormalTaskbar], GetChecked());
+
+        _controller.Execute(command);
+        Assert.Equal(background, _bar.TaskbarBackground);
+        Assert.Equal(background, Assert.Single(_store.Saved).TaskbarBackground);
+        Assert.Equal([command], GetChecked());
+
+        _controller.Execute(BarCommand.NormalTaskbar);
+        Assert.Equal(TaskbarBackground.Normal, _bar.TaskbarBackground);
+        Assert.Equal([BarCommand.NormalTaskbar], GetChecked());
+    }
+
+    [Theory]
+    [InlineData(BarCommand.Hide, TaskbarBackground.Black)]
+    [InlineData(BarCommand.Move, TaskbarBackground.Normal)]
+    public void TheTaskbarCanChangeUnlessTheBarIsMoving(object previous, TaskbarBackground expected)
+    {
+        _controller.Execute((BarCommand)previous);
+
+        _controller.Execute(BarCommand.BlackTaskbar);
+
+        Assert.Equal(expected, _bar.TaskbarBackground);
+    }
+
+    private IEnumerable<BarCommand> GetChecked()
+    {
+        return Enum.GetValues<BarCommand>().Where(_controller.IsChecked);
+    }
+
     private BarController CreateController(LoadedSettings loaded)
     {
         return new BarController(
@@ -329,6 +373,7 @@ public class BarControllerTests
             _store,
             loaded,
             new EventReporter(_writer, TimeProvider.System),
+            _bar,
             _bar,
             () => _now);
     }
