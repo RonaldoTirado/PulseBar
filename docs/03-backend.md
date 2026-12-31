@@ -118,20 +118,23 @@ sequenceDiagram
     participant G as "Git"
     participant T as "Tarea de mise"
     participant R as "GitHub Releases"
-    U->>G: Crea la etiqueta (tag) v1.4.2
-    U->>T: Genera la versión
-    T->>G: Comprueba la etiqueta y que no haya cambios sin guardar
+    U->>T: Pide publicar
+    T->>G: Comprueba que todo esté guardado y subido
+    T->>G: Calcula el número y crea la etiqueta (tag) v1.4.2
     alt Todo en orden y pruebas aprobadas
         T-->>U: pulsebar-setup-1.4.2.exe y su huella SHA-256
-        U->>R: Adjunta ambos archivos
+        U->>T: Confirma
+        T->>R: Sube la etiqueta y ambos archivos
+        T->>R: Comprueba las huellas y publica
     else Algo falla
-        T-->>U: Explica el motivo y no genera nada
+        T-->>U: Explica el motivo y quita la etiqueta
     end
 ```
 
 - El número es `mayor.menor.corrección`: cambia el primero si algo deja de ser compatible, el segundo con funciones nuevas y el tercero con correcciones.
 - El instalador, la barra, el servicio y "Aplicaciones instaladas" de Windows muestran el mismo número.
 - El instalador se niega a poner una versión más antigua sobre una más nueva.
+- El número [se calcula con los commits](decisiones-tomadas.md#publicación-con-un-solo-comando).
 - El `.exe` no se guarda en Git.
 - El motivo está en [versión según la etiqueta de Git](decisiones-tomadas.md#versión-según-la-etiqueta-de-git).
 

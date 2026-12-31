@@ -7,6 +7,17 @@ version = "10.0.405"
 backend = "core:dotnet"
 specifiers = ["10.0.405"]
 
+[[tools.gh]]
+version = "2.108.0"
+backend = "aqua:cli/cli"
+specifiers = ["2.108.0"]
+
+[tools.gh."platforms.windows-x64"]
+checksum = "sha256:fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7"
+url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606619"
+provenance = "github-attestations"
+
 [[tools."github:namazso/PawnIO.Setup"]]
 version = "2.2.0"
 backend = "github:namazso/PawnIO.Setup"

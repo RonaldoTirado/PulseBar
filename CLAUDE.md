@@ -37,7 +37,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - Pruebas con [xUnit](docs/decisiones-tomadas.md#xunit-para-las-pruebas).
 - Repositorio [privado en GitHub](docs/decisiones-tomadas.md#github-privado-con-una-sola-rama), con la rama `develop` como única rama y sin integración continua.
 - La barra se inicia con la sesión mediante la [clave Run del usuario](docs/decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario).
-- La versión del instalador sale de la [etiqueta de Git](docs/03-backend.md#61-versiones).
+- La versión del instalador sale de la [etiqueta de Git](docs/03-backend.md#61-versiones). El número [se calcula con los commits](docs/decisiones-tomadas.md#publicación-con-un-solo-comando).
 
 ## Comandos
 
@@ -49,6 +49,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - Lint: `mise run lint`
 - Formato: `mise run format`
 - Generar el instalador de la versión etiquetada: `mise run release`
+- Publicar una versión, con el número calculado: `mise run publish`
 - Vulnerabilidades de dependencias: `mise run audit`
 - Regenerar el bloqueo tras cambiar dependencias: `mise exec -- dotnet restore --force-evaluate`
 

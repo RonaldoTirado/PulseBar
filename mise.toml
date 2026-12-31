@@ -4,6 +4,7 @@ lockfile = true
 [tools]
 dotnet = "10.0.405"
 gitleaks = "8.30.1"
+gh = "2.108.0"
 "github:namazso/PawnIO.Setup" = { version = "2.2.0", asset_pattern = "PawnIO_setup.exe" }
 
 [env]
@@ -45,6 +46,11 @@ run = "dotnet restore pulsebar.slnx --locked-mode --force --no-http-cache"
 [tasks.release]
 description = "Genera el instalador de la versión etiquetada en Git"
 run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build.ps1"
+
+[tasks.publish]
+description = "Calcula la versión, genera el instalador y lo publica en GitHub"
+raw = true
+run = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/publish.ps1"
 
 [tasks.check]
 description = "Ejecuta todas las comprobaciones de cierre de fase"

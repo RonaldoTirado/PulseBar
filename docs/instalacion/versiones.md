@@ -2,7 +2,7 @@
 
 # Versiones
 
-El número de cada versión sale de la etiqueta de Git del último commit. El diseño está en [versiones](../03-backend.md#61-versiones).
+El número de cada versión se calcula con los commits y queda en la etiqueta de Git del último. El diseño está en [versiones](../03-backend.md#61-versiones).
 
 ## 1. Qué se construyó
 
@@ -21,35 +21,36 @@ flowchart TD
 
 ## 2. Cómo publicar una versión
 
-Con todos los commits hechos, en este orden. `v1.4.2` es un ejemplo: el número se elige según las [reglas de versiones](../03-backend.md#61-versiones).
-
-### 2.1 Etiquetar y generar
+Con todos los commits hechos y subidos:
 
 ```bash
-git tag v1.4.2
-mise run release
+mise run publish
 ```
 
-En `artifacts/` quedan `pulsebar-setup-1.4.2.exe` y `pulsebar-setup-1.4.2.exe.sha256`. Antes de publicar, conviene instalarlo y probarlo.
+```mermaid
+flowchart TD
+    A["Comprueba rama, cambios<br/>y commits subidos"] --> B["Calcula el número<br/>y la descripción"]
+    B --> C["Crea la etiqueta<br/>y genera el instalador"]
+    C --> D{"¿Confirmas?"}
+    D -->|"No"| X["Quita la etiqueta<br/>No se publica nada"]
+    D -->|"Sí"| E["Sube la etiqueta<br/>y crea un borrador"]
+    E --> F{"¿Coinciden las huellas<br/>en GitHub?"}
+    F -->|"No"| Y["Queda como borrador"]
+    F -->|"Sí"| G["Versión publicada"]
+```
 
-Si se detiene y hace falta otro commit, la etiqueta queda en el anterior. Mientras no se haya subido, se borra con `git tag -d v1.4.2` y se crea de nuevo.
+- El número sale de los commits, según la [decisión](../decisiones-tomadas.md#publicación-con-un-solo-comando).
+- Si algo falla antes de confirmar, se quita la etiqueta y se puede repetir.
+- Si falla después, por ejemplo por la conexión, el mismo comando continúa la publicación pendiente.
+- La primera vez en un equipo hay que iniciar sesión con `mise exec -- gh auth login`.
 
-### 2.2 Subir a GitHub
+Para ver el número y la descripción sin cambiar nada:
 
 ```bash
-git push origin develop
-git push origin v1.4.2
+mise run publish -Preview
 ```
 
-Las etiquetas no se suben con los commits: hay que subirlas aparte.
-
-### 2.3 Crear la publicación (release)
-
-1. En el repositorio de GitHub, abrir **Releases** y pulsar **Draft a new release**.
-2. Elegir la etiqueta `v1.4.2`, que ya existe.
-3. Poner de título `PulseBar 1.4.2` y, en la descripción, los cambios que nota el usuario.
-4. Adjuntar los dos archivos de `artifacts/` y esperar a que terminen de subir.
-5. Dejar marcado **Set as the latest release** y pulsar **Publish release**.
+Para generar el instalador sin publicarlo, con la etiqueta creada a mano: `mise run release`.
 
 La versión aparece en la sección **Releases** del repositorio. Como es privado, solo la ve quien tenga acceso.
 
@@ -63,7 +64,9 @@ La versión aparece en la sección **Releases** del repositorio. Como es privado
 
 ## 4. Dónde vive
 
-- `installer/build.ps1`
+- `installer/publish.ps1`, para publicar
+- `installer/build.ps1`, para generar
+- `installer/common.ps1`, con lo que comparten
 - `Directory.Build.props`, para el `0.0.0`
 
 ## 5. Cómo se verifica
@@ -75,11 +78,26 @@ La versión aparece en la sección **Releases** del repositorio. Como es privado
 | Falla alguna comprobación | Se detiene |
 | Todo correcto | Los tres archivos muestran el mismo número y la huella coincide |
 
+Al publicar:
+
+| Caso | Resultado |
+| --- | --- |
+| Otra rama, cambios sin guardar o commits sin subir | Se detiene |
+| Solo documentación, pruebas u otros cambios internos | Se detiene: no hay nada que publicar |
+| Falla la generación o no se confirma | Quita la etiqueta y no publica |
+| La huella en GitHub no coincide | Queda como borrador |
+| Se repite después de un fallo | Continúa el borrador |
+| La versión ya está publicada | Se detiene |
+
+La publicación se probó en un repositorio temporal, con un GitHub simulado. Falta usarla con el real.
+
 Los cambios sin guardar y el caso correcto, con la etiqueta `v1.0.0`, se probaron con el repositorio real. En los demás se simularon las respuestas de Git, porque las etiquetas las crea el usuario.
 
 ## 6. Controles de seguridad
 
 - Cada instalador corresponde a un commit exacto que pasó las pruebas, la búsqueda de secretos y la auditoría de dependencias.
+- El instalador se sube como borrador y solo se publica si su huella en GitHub coincide.
+- La clave de GitHub la guarda `gh` en Windows. No está en el proyecto.
 - La huella SHA-256 permite comprobar que el archivo descargado es el generado.
 
 ## 7. Riesgos que quedan

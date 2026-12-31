@@ -384,7 +384,7 @@ El número de cada versión sale de una etiqueta de Git, como `v1.4.2`, y sigue 
 - **Justificación:** el número se escribe una sola vez y cada instalador corresponde a un commit exacto.
 - **Descartado, número en un archivo:** es fácil olvidar cambiarlo y generar dos instaladores distintos con el mismo número.
 - **Descartado, la fecha:** no dice si trae funciones nuevas o solo correcciones.
-- **Consecuencia:** el usuario crea la etiqueta antes de generar la versión y adjunta el instalador en GitHub Releases.
+- **Consecuencia:** la etiqueta se crea antes de generar la versión. Desde la 1.8.0 lo hace la [publicación con un solo comando](#publicación-con-un-solo-comando).
 
 ## Ocultar cada componente por separado
 
@@ -569,5 +569,23 @@ El nombre PulseBar aparece a la derecha del icono, en las dos formas de la barra
 - **Descartado, solo el icono:** era lo anterior y ocupaba menos.
 - **Descartado, separar los extremos con una línea:** el usuario prefiere espacio. Las líneas quedan solo entre componentes.
 - **Consecuencia:** la barra flotante se alarga un poco más.
+
+## Publicación con un solo comando
+
+`mise run publish` calcula el número, crea la etiqueta, genera el instalador, pide confirmación y lo publica en GitHub. El número y la descripción salen de los commits desde la versión anterior.
+
+| Commits desde la versión anterior | Número que sube |
+| --- | --- |
+| Alguno con `!`, como `feat!:` | El primero |
+| Alguno `feat` | El segundo |
+| Solo `fix` o `perf` | El tercero |
+| Ninguno de esos | No se publica |
+
+- **Justificación:** evita pasos a mano y errores al elegir el número. Los commits ya dicen qué tipo de cambio es cada uno.
+- **Descartado, escribir el número:** repite lo que ya dicen los commits.
+- **Descartado, notas en un archivo aparte:** se leen mejor, pero son un paso más y un archivo que mantener.
+- **Descartado, publicar sin confirmar:** subir la etiqueta y el instalador ya sale del equipo.
+- **Consecuencia:** el tipo de cada commit decide la versión. Un cambio en una dependencia que deba llegar al usuario se escribe como `fix`, no como `build`.
+- **Consecuencia:** se agrega `gh`, la herramienta oficial de GitHub, con versión fija en mise. Usa la sesión del usuario: el proyecto no guarda claves.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)
