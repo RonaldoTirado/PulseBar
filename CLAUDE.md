@@ -141,7 +141,7 @@ Orden aprobado:
 16. Franja reservada (hecha): 16.1 modo guardado, 16.2 franja en pantalla
 17. Icono, internet, fecha y hora (hecha): 17.1 ajustes guardados, 17.2 estado de internet, 17.3 barra y configuración
 18. Fondo de la barra de tareas (hecha): 18.1 ajuste guardado, 18.2 biblioteca nativa, 18.3 menú y reinicios, 18.4 instalador
-19. Centrar ventana con Shift: 19.1 ajuste guardado y casilla, 19.2 cuenta de toques y centro, 19.3 teclado y movimiento en Windows
+19. Centrar ventana con Shift (hecha): 19.1 ajuste guardado y casilla, 19.2 cuenta de toques y centro, 19.3 teclado y movimiento en Windows
 
 Las fases 7, 8, 13, 15 y 18 instalan cosas como administrador: pedir autorización en cada una.
 

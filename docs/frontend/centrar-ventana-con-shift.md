@@ -63,6 +63,8 @@ sequenceDiagram
 
 Con una prueba temporal se enviaron pulsaciones reales a Windows. Tres toques completaron el gesto con cualquiera de los dos Shift. Otra tecla entre medias, Ctrl pulsado o la opción desactivada lo impidieron.
 
+El usuario probó el gesto en su equipo, sin instalarlo, y confirmó que funciona bien.
+
 ## 5. Controles de seguridad
 
 - Cada pulsación se reduce a Shift u otra cosa en cuanto llega. El resto no se guarda, registra ni envía.
