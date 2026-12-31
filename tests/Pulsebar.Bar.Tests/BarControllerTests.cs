@@ -281,24 +281,23 @@ public class BarControllerTests
     }
 
     [Fact]
-    public void OnlyTheUserNameIsShownUntilTheOthersAreChosen()
+    public void InternetAndDateTimeAreShownUntilTheyAreHidden()
     {
         _controller.Publish(Latest);
-        Assert.Equal(new BarStatus(null, null, "ana"), _bar.Status);
+        Assert.Equal(new BarStatus(NetworkSymbol.For(Latest.Network), "now"), _bar.Status);
 
-        _controller.TryChange(settings => settings.WithDateTime(true));
-        Assert.Equal(new BarStatus(null, "now", "ana"), _bar.Status);
+        _controller.TryChange(settings => settings.WithInternet(false));
+        Assert.Equal(new BarStatus(null, "now"), _bar.Status);
         Assert.False(_bar.ReadsInternet);
 
-        _controller.TryChange(settings => settings.WithInternet(true).WithDateTime(false).WithUserName(false));
-        Assert.Equal(new BarStatus(NetworkSymbol.For(Latest.Network), null, null), _bar.Status);
+        _controller.TryChange(settings => settings.WithInternet(true).WithDateTime(false));
+        Assert.Equal(new BarStatus(NetworkSymbol.For(Latest.Network), null), _bar.Status);
         Assert.True(_bar.ReadsInternet);
     }
 
     [Fact]
     public void TheTimeAdvancesWithoutNewMeasurementsUnlessTheBarIsHidden()
     {
-        _controller.TryChange(settings => settings.WithDateTime(true));
         _controller.RefreshDateTime();
         Assert.Null(_bar.Shown);
 
@@ -316,12 +315,11 @@ public class BarControllerTests
     [Fact]
     public void ShowingTheBarAgainDoesNotShowAnOldInternetStatus()
     {
-        _controller.TryChange(settings => settings.WithInternet(true));
         _controller.Publish(Latest);
         _controller.Execute(BarCommand.Hide);
         _controller.Execute(BarCommand.Show);
 
-        Assert.Equal(new BarStatus(NetworkSymbol.For(NetworkStatus.Unavailable), null, "ana"), _bar.Status);
+        Assert.Equal(new BarStatus(NetworkSymbol.For(NetworkStatus.Unavailable), "now"), _bar.Status);
     }
 
     [Fact]
@@ -378,8 +376,7 @@ public class BarControllerTests
             new EventReporter(_writer, TimeProvider.System),
             _bar,
             _bar,
-            () => _now,
-            "ana");
+            () => _now);
     }
 
     private static ChosenPlace CreatePlace(string monitorId, int left, int top)

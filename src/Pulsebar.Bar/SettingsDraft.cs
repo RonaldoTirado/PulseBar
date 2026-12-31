@@ -12,8 +12,6 @@ internal sealed record SettingsDraft
 
     public bool? ShowsDateTime { get; init; }
 
-    public bool? ShowsUserName { get; init; }
-
     public ComponentVisibility? Visibility { get; init; }
 
     public BarAnchor? Anchor { get; init; }
@@ -23,7 +21,6 @@ internal sealed record SettingsDraft
         var updated = settings
             .WithInternet(ShowsInternet ?? settings.ShowsInternet)
             .WithDateTime(ShowsDateTime ?? settings.ShowsDateTime)
-            .WithUserName(ShowsUserName ?? settings.ShowsUserName)
             .WithVisibility(Visibility ?? settings.Visibility);
 
         if (Anchor is { } anchor)
@@ -43,7 +40,6 @@ internal sealed record SettingsDraft
             OpacityPercent = OpacityPercent == current.OpacityPercent ? null : OpacityPercent,
             ShowsInternet = ShowsInternet == current.ShowsInternet ? null : ShowsInternet,
             ShowsDateTime = ShowsDateTime == current.ShowsDateTime ? null : ShowsDateTime,
-            ShowsUserName = ShowsUserName == current.ShowsUserName ? null : ShowsUserName,
             Visibility = IsSame(Visibility, current.Visibility) ? null : Visibility,
             Anchor = Anchor == currentAnchor ? null : Anchor,
         };

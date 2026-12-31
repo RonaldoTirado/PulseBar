@@ -32,9 +32,8 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
   "opacity_percent": 100,
   "hidden_components": [],
   "reserves_space": false,
-  "shows_internet": false,
-  "shows_date_time": false,
-  "shows_user_name": true,
+  "shows_internet": true,
+  "shows_date_time": true,
   "taskbar_background": "normal",
   "placement": {
     "anchor": "top_center",
@@ -46,7 +45,7 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
 }
 ```
 
-Un campo ausente toma su valor inicial y uno desconocido se ignora. `reserves_space` indica si está activa la [franja reservada](../decisiones-tomadas.md#franja-reservada-en-el-borde-superior); solo admite `true` o `false`, igual que `shows_internet`, `shows_date_time` y `shows_user_name`, que indican si se ven [internet, la fecha con la hora, y el nombre de usuario](../frontend/icono-internet-fecha-y-hora.md). `taskbar_background` es el [fondo de la barra de tareas](../decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows): `normal`, `transparent` o `black`. En `placement`, `anchor` es el [lugar predefinido](../frontend/posicion-y-monitores.md): `top_left`, `top_center` o `top_right`. `monitor` y `positions` se llenan al mover la barra a mano; las claves son los identificadores que Windows da a cada monitor.
+Un campo ausente toma su valor inicial y uno desconocido se ignora. `reserves_space` indica si está activa la [franja reservada](../decisiones-tomadas.md#franja-reservada-en-el-borde-superior); solo admite `true` o `false`, igual que `shows_internet` y `shows_date_time`, que indican si se ven [internet, y la fecha con la hora](../frontend/icono-internet-fecha-y-hora.md). `taskbar_background` es el [fondo de la barra de tareas](../decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows): `normal`, `transparent` o `black`. En `placement`, `anchor` es el [lugar predefinido](../frontend/posicion-y-monitores.md): `top_left`, `top_center` o `top_right`. `monitor` y `positions` se llenan al mover la barra a mano; las claves son los identificadores que Windows da a cada monitor.
 
 ## 3. Lectura
 

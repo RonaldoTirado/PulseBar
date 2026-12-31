@@ -23,16 +23,11 @@ internal static class BarContent
         ];
     }
 
-    public static BarStatus CreateStatus(
-        NetworkStatus network,
-        string dateTime,
-        string userName,
-        BarSettings settings)
+    public static BarStatus CreateStatus(NetworkStatus network, string dateTime, BarSettings settings)
     {
         return new BarStatus(
             settings.ShowsInternet ? NetworkSymbol.For(network) : null,
-            settings.ShowsDateTime ? dateTime : null,
-            settings.ShowsUserName ? userName : null);
+            settings.ShowsDateTime ? dateTime : null);
     }
 
     private static BarSegment CreateSegment(ComponentMeasurement measurement, BarSettings settings)

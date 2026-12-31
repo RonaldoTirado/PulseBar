@@ -119,20 +119,17 @@ public class BarSettingsTests
     }
 
     [Fact]
-    public void OnlyTheUserNameIsShownAtFirstAndEachItemChangesSeparately()
+    public void InternetAndDateTimeAreShownAndHiddenSeparately()
     {
-        var initial = BarSettings.Default;
+        var withoutInternet = BarSettings.Default.WithInternet(false);
+        var withoutDateTime = BarSettings.Default.WithDateTime(false);
 
-        Assert.Equal((false, false, true), GetShown(initial));
-        Assert.Equal((true, false, true), GetShown(initial.WithInternet(true)));
-        Assert.Equal((false, true, true), GetShown(initial.WithDateTime(true)));
-        Assert.Equal((false, false, false), GetShown(initial.WithUserName(false)));
-        Assert.Equal((true, false, false), GetShown(initial.WithInternet(true).WithUserName(false).WithReservedSpace(true)));
-
-        static (bool Internet, bool DateTime, bool UserName) GetShown(BarSettings settings)
-        {
-            return (settings.ShowsInternet, settings.ShowsDateTime, settings.ShowsUserName);
-        }
+        Assert.True(BarSettings.Default.ShowsInternet);
+        Assert.True(BarSettings.Default.ShowsDateTime);
+        Assert.Equal((false, true), (withoutInternet.ShowsInternet, withoutInternet.ShowsDateTime));
+        Assert.Equal((true, false), (withoutDateTime.ShowsInternet, withoutDateTime.ShowsDateTime));
+        Assert.True(withoutInternet.WithInternet(true).ShowsInternet);
+        Assert.False(withoutInternet.WithReservedSpace(true).ShowsInternet);
     }
 
     [Fact]

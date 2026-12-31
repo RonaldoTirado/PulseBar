@@ -98,8 +98,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             _events,
             shell: this,
             taskbar,
-            WindowsClock.Read,
-            Environment.UserName);
+            WindowsClock.Read);
         _controller = controller;
         _trayIcon = new TrayIcon(
             () => controller.Commands,

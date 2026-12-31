@@ -31,7 +31,7 @@ sequenceDiagram
         opt Existe sensor
             E-->>P: Temperatura
         end
-        E-->>P: Estado de internet, fecha, hora y nombre de usuario
+        E-->>P: Estado de internet, fecha y hora
         P-->>U: Muestra los valores en la barra flotante
     end
     U->>P: Elige Salir en el icono
@@ -56,7 +56,6 @@ sequenceDiagram
 - La franja usa el monitor de la barra flotante y alinea los valores según el lugar predefinido, o al centro si la barra se colocó a mano. Mientras está activa no se puede mover.
 - Al ocultar la barra o salir, el espacio de la franja se libera. Al mostrarla, se reserva otra vez.
 - La barra muestra [el icono y el nombre de PulseBar a la izquierda, y el estado de internet, la fecha y la hora a la derecha](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas), en sus dos formas.
-- A la derecha de la hora va el [nombre de usuario](decisiones-tomadas.md#nombre-de-usuario-en-la-barra) de Windows.
 - El estado de internet es [un símbolo](decisiones-tomadas.md#internet-como-icono-con-barras): distingue Wi-Fi, con su señal por tramos, cable, red sin internet y sin red.
 - La fecha se muestra [corta y sin el año; la hora, con el formato de Windows](decisiones-tomadas.md#fecha-corta-con-la-hora-de-windows) y sin segundos.
 - La barra está [fija por defecto](decisiones-tomadas.md#barra-fija-con-modo-para-moverla): los clics la atraviesan y llegan a la ventana de abajo.
@@ -66,7 +65,7 @@ sequenceDiagram
 - En la configuración también se elige un [lugar predefinido](decisiones-tomadas.md#lugares-predefinidos-para-la-barra): izquierda, centro o derecha superior.
 - El usuario elige [qué componentes se ven y la opacidad](decisiones-tomadas.md#componentes-visibles-y-opacidad) de la barra. Al inicio se ven todos.
 - Cada componente [se oculta por separado](decisiones-tomadas.md#ocultar-cada-componente-por-separado). Uno nuevo aparece visible.
-- El estado de internet, la fecha con la hora, y el nombre de usuario [se pueden ocultar](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora). Al inicio solo se ve el nombre de usuario. El icono y el nombre de PulseBar se ven siempre.
+- El estado de internet, y la fecha con la hora, [se pueden ocultar](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora). Al inicio se ven. El icono y el nombre de PulseBar se ven siempre.
 - Si internet está oculto, su estado no se consulta.
 - Siempre queda al menos un componente visible, y la opacidad del fondo va de 0 % a 100 %.
 - La barra [sigue visible en pantalla completa](decisiones-tomadas.md#visible-en-pantalla-completa). El usuario puede ocultarla y mostrarla desde el icono.
@@ -168,8 +167,7 @@ No se tratan datos de terceros.
 | Uso de los componentes | Baja: describe el equipo, no a la persona |
 | Temperatura de los componentes | Baja: describe el equipo, no a la persona |
 | Tipo de conexión, señal y acceso a internet | Baja: no se lee el nombre de la red. No se guarda |
-| Nombre de usuario de Windows | Media: identifica a la persona. Solo se muestra; no se guarda ni se registra |
-| Límites, posición, franja reservada, componentes visibles, internet, fecha y nombre de usuario visibles, opacidad e inicio con Windows | Baja: son preferencias del usuario |
+| Límites, posición, franja reservada, componentes visibles, internet y fecha visibles, opacidad e inicio con Windows | Baja: son preferencias del usuario |
 
 Solo se guarda la configuración. Las mediciones se descartan al llegar las siguientes.
 

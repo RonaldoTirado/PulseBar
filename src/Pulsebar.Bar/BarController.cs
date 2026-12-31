@@ -13,8 +13,7 @@ internal sealed class BarController(
     EventReporter events,
     IBarShell shell,
     ITaskbar taskbar,
-    Func<string> readDateTime,
-    string userName)
+    Func<string> readDateTime)
 {
     private readonly List<Func<BarSettings, BarSettings?>> _changesWhileUnread = [];
     private bool _isUnread = loaded.Status == SettingsLoadStatus.Unreadable;
@@ -219,7 +218,7 @@ internal sealed class BarController(
         _shownDateTime = readDateTime();
         view.Update(
             BarContent.Create(_latest.Measurements, Settings),
-            BarContent.CreateStatus(_latest.Network, _shownDateTime, userName, Settings));
+            BarContent.CreateStatus(_latest.Network, _shownDateTime, Settings));
     }
 
     private void UpdateComponents(IReadOnlyList<Component> detected)
