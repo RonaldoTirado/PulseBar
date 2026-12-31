@@ -430,7 +430,7 @@ public partial class BarWindowTests
             {
                 window.PlaceAt(placement);
                 FinishPendingWork(window);
-                var start = GetRight(window.AppIcon, window) + window.AppIcon.Margin.Right;
+                var start = GetRight(window.Brand, window);
                 var left = window.Segments.TranslatePoint(default, window).X - start;
                 var free = GetLeft(window.Status, window) - start - window.Segments.ActualWidth;
 
@@ -495,6 +495,40 @@ public partial class BarWindowTests
         Assert.InRange(pixels, needed, 64);
     }
 
+    [Theory]
+    [InlineData(0, nameof(SymbolColor.Red))]
+    [InlineData(1, nameof(SymbolColor.Red))]
+    [InlineData(2, nameof(SymbolColor.Orange))]
+    [InlineData(3, nameof(SymbolColor.Yellow))]
+    [InlineData(4, nameof(SymbolColor.Green))]
+    [InlineData(5, nameof(SymbolColor.Green))]
+    public void TheWifiColorFollowsItsSignal(int bars, string expected)
+    {
+        Assert.Equal(expected, NetworkSymbol.For(NetworkStatus.Wifi(hasInternet: true, bars)).Color.ToString());
+    }
+
+    [Fact]
+    public void TheNameFollowsTheIconInBothShapes()
+    {
+        foreach (var isStrip in new[] { false, true })
+        {
+            var (name, isAfterIcon, isBeforeSegments) = RunWithWindow(
+                window =>
+                {
+                    FinishPendingWork(window);
+                    var text = FindVisibleTexts(window.Brand).Single();
+
+                    return (
+                        text.Text,
+                        GetLeft(text, window) >= GetRight(window.AppIcon, window),
+                        GetRight(text, window) < GetLeft(window.Segments, window));
+                },
+                BarSettings.Default.WithReservedSpace(isStrip));
+
+            Assert.Equal(("PulseBar", true, true), (name, isAfterIcon, isBeforeSegments));
+        }
+    }
+
     [Fact]
     public void TheIconIsAtTheLeftEdgeAndTheStatusAtTheRightEdgeOfTheStrip()
     {
@@ -546,15 +580,17 @@ public partial class BarWindowTests
     }
 
     [Fact]
-    public void TheInternetSymbolNeverResizesTheBarAndEachProblemHasItsColor()
+    public void TheInternetSymbolNeverResizesTheBarAndEachStateHasItsColor()
     {
         NetworkStatus[] statuses =
         [
-            NetworkStatus.Wifi(hasInternet: true, 0),
-            NetworkStatus.Wifi(hasInternet: true, 5),
+            NetworkStatus.Wifi(hasInternet: true, 1),
+            NetworkStatus.Wifi(hasInternet: true, 2),
+            NetworkStatus.Wifi(hasInternet: true, 3),
+            NetworkStatus.Wifi(hasInternet: true, 4),
             NetworkStatus.Wired(hasInternet: true),
-            NetworkStatus.Unavailable,
             NetworkStatus.Wifi(hasInternet: false, 5),
+            NetworkStatus.Unavailable,
             NetworkStatus.Wired(hasInternet: false),
             NetworkStatus.Disconnected,
         ];
@@ -570,9 +606,10 @@ public partial class BarWindowTests
         }).ToList());
 
         Assert.Single(results.Select(result => result.ActualWidth).Distinct());
-        Assert.Single(results.Take(4).Select(result => result.Color).Distinct());
-        Assert.Equal(results[4].Color, results[5].Color);
-        Assert.Equal(3, results.Select(result => result.Color).Distinct().Count());
+        Assert.Equal(6, results.Take(6).Select(result => result.Color).Distinct().Count());
+        Assert.Equal(results[4].Color, results[6].Color);
+        Assert.Equal(results[5].Color, results[7].Color);
+        Assert.Equal(results[0].Color, results[8].Color);
     }
 
     private static double GetLeft(FrameworkElement element, BarWindow window)
