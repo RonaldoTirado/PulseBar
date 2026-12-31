@@ -124,6 +124,32 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.True(loaded.Settings.ReservesSpace);
     }
 
+    [Theory]
+    [InlineData(TaskbarBackground.Normal, "normal")]
+    [InlineData(TaskbarBackground.Transparent, "transparent")]
+    [InlineData(TaskbarBackground.Black, "black")]
+    public void TheTaskbarBackgroundIsLoadedBack(TaskbarBackground background, string name)
+    {
+        _store.Save(CreateCustomSettings().WithTaskbarBackground(background));
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal(background, loaded.Settings.TaskbarBackground);
+        Assert.Contains($"\"taskbar_background\": \"{name}\"", File.ReadAllText(_path), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AFileSavedBeforeTheTaskbarBackgroundExistedKeepsItNormal()
+    {
+        WriteFile("{ \"opacity_percent\": 50 }");
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal(TaskbarBackground.Normal, loaded.Settings.TaskbarBackground);
+    }
+
     [Fact]
     public void SavingReplacesTheFileAndLeavesNoTemporaryCopy()
     {
@@ -269,6 +295,12 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [InlineData("{ \"shows_date_time\": 0 }")]
     [InlineData("{ \"shows_date_time\": \"false\" }")]
     [InlineData("{ \"shows_date_time\": null }")]
+    [InlineData("{ \"taskbar_background\": \"red\" }")]
+    [InlineData("{ \"taskbar_background\": \"Black\" }")]
+    [InlineData("{ \"taskbar_background\": \"\" }")]
+    [InlineData("{ \"taskbar_background\": 2 }")]
+    [InlineData("{ \"taskbar_background\": null }")]
+    [InlineData("{ \"taskbar_background\": [\"black\"] }")]
     [InlineData("{ \"placement\": 5 }")]
     [InlineData("{ \"placement\": { \"monitor\": \"a\" } }")]
     [InlineData("{ \"placement\": { \"anchor\": \"bottom\", \"positions\": {} } }")]

@@ -133,6 +133,17 @@ public class BarSettingsTests
     }
 
     [Fact]
+    public void TheTaskbarKeepsItsNormalBackgroundUntilTheUserChoosesAnother()
+    {
+        var updated = BarSettings.Default.WithTaskbarBackground(TaskbarBackground.Black);
+
+        Assert.Equal(TaskbarBackground.Normal, BarSettings.Default.TaskbarBackground);
+        Assert.Equal(TaskbarBackground.Black, updated.TaskbarBackground);
+        Assert.Equal(TaskbarBackground.Black, updated.WithReservedSpace(true).TaskbarBackground);
+        Assert.False(updated.ReservesSpace);
+    }
+
+    [Fact]
     public void ChangesAccumulateWithoutModifyingTheOriginal()
     {
         var visibility = ComponentVisibility.FromHiddenIds(["gpu-2"]);

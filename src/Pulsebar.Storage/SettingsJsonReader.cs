@@ -44,6 +44,7 @@ internal sealed class SettingsJsonReader
             document.RootElement,
             SettingsFields.ShowsDateTime,
             (settings, isOn) => settings.WithDateTime(isOn));
+        reader.ReadTaskbarBackground(document.RootElement);
         reader.ReadPlacement(document.RootElement);
 
         return new LoadedSettings(
@@ -119,6 +120,16 @@ internal sealed class SettingsJsonReader
         }
     }
 
+    private void ReadTaskbarBackground(JsonElement root)
+    {
+        if (root.TryGetProperty(SettingsFields.TaskbarBackground, out var element))
+        {
+            var isValid = TryReadName(element, SettingsFields.TaskbarBackgrounds, out var background);
+
+            Apply(isValid, isValid ? _settings.WithTaskbarBackground(background) : null);
+        }
+    }
+
     private void ReadPlacement(JsonElement root)
     {
         if (root.TryGetProperty(SettingsFields.Placement, out var element))
@@ -161,10 +172,17 @@ internal sealed class SettingsJsonReader
     {
         anchor = BarPlacement.Initial.Anchor;
 
-        if (!placement.TryGetProperty(SettingsFields.Anchor, out var element))
-        {
-            return true;
-        }
+        return !placement.TryGetProperty(SettingsFields.Anchor, out var element)
+            || TryReadName(element, SettingsFields.Anchors, out anchor);
+    }
+
+    private static bool TryReadName<T>(
+        JsonElement element,
+        IReadOnlyList<KeyValuePair<T, string>> names,
+        out T value)
+        where T : struct, Enum
+    {
+        value = default;
 
         if (element.ValueKind != JsonValueKind.String)
         {
@@ -173,11 +191,11 @@ internal sealed class SettingsJsonReader
 
         var name = element.GetString();
 
-        foreach (var pair in SettingsFields.Anchors)
+        foreach (var pair in names)
         {
             if (pair.Value == name)
             {
-                anchor = pair.Key;
+                value = pair.Key;
                 return true;
             }
         }
