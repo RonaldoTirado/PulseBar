@@ -8,7 +8,7 @@ PulseBar no usa un motor de base de datos. Lo único que guarda es la configurac
 
 ```mermaid
 flowchart TD
-    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Lugar predefinido y posición por monitor<br/>Franja reservada, activada o no<br/>Componentes visibles<br/>Internet visible o no<br/>Fecha con hora visible o no<br/>Opacidad<br/>Fondo de la barra de tareas"]:::alc
+    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Lugar predefinido y posición por monitor<br/>Franja reservada, activada o no<br/>Componentes visibles<br/>Internet visible o no<br/>Fecha con hora visible o no<br/>Nombre de usuario visible o no<br/>Opacidad<br/>Fondo de la barra de tareas"]:::alc
     classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
@@ -17,7 +17,8 @@ flowchart TD
 - Es local a cada equipo, porque la posición y los componentes dependen de su hardware.
 - Los nombres de los campos van en inglés y en `snake_case`.
 - Las mediciones no se guardan.
-- Si faltan los ajustes de [internet y de la fecha con la hora](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora), como al actualizar, ambos se ven.
+- Si faltan los ajustes de [internet y de la fecha con la hora](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora), como al actualizar, ambos quedan ocultos.
+- Se guarda si se ve el [nombre de usuario](decisiones-tomadas.md#nombre-de-usuario-en-la-barra), nunca el nombre. Si falta, se ve.
 - El [fondo de la barra de tareas](decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) es normal, transparente o negro. Si falta, es normal.
 - El inicio con Windows no está en el archivo: vive en [el Registro](decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario).
 

@@ -535,7 +535,7 @@ La fecha muestra el día de la semana y el mes abreviados, en español y sin el 
 
 ## Ocultar internet y fecha con hora
 
-En la configuración, junto a los componentes, hay una casilla para internet y otra para la fecha con la hora. Las dos están activadas al inicio, también al actualizar desde una versión anterior. El icono de PulseBar se ve siempre.
+En la configuración, junto a los componentes, hay una casilla para internet y otra para la fecha con la hora. Las dos están [desactivadas al inicio](#nombre-de-usuario-en-la-barra). El icono de PulseBar se ve siempre.
 
 - **Justificación:** permite acortar la barra flotante en lo que más la alarga.
 - **Descartado, ocultar también el icono:** es un ajuste más para algo que apenas ocupa espacio.
@@ -664,5 +664,15 @@ La opción que activa la [franja reservada](#franja-reservada-en-el-borde-superi
 
 - **Justificación:** es la preferencia del usuario.
 - **Descartado, "Reservar espacio":** era el nombre anterior.
+
+## Nombre de usuario en la barra
+
+A la derecha de la fecha y la hora se muestra el nombre de la cuenta de Windows. Se puede ocultar con su casilla. Al inicio es lo único visible en ese bloque: internet, y la fecha con la hora, empiezan desmarcados.
+
+- **Justificación:** es la preferencia del usuario.
+- **Cambia una decisión anterior:** internet, y la fecha con la hora, [empezaban visibles](#ocultar-internet-y-fecha-con-hora).
+- **Descartado, el nombre completo de la cuenta:** es más largo y puede no existir.
+- **Consecuencia:** el nombre queda a la vista de quien mire la pantalla y en las capturas. No se guarda ni se registra.
+- **Consecuencia:** los valores iniciales no cambian lo que ya esté guardado.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

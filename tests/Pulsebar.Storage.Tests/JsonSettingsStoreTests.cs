@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Pulsebar.Core.Levels;
 using Pulsebar.Core.Measurements;
 using Pulsebar.Core.Settings;
@@ -99,29 +100,62 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    public void InternetAndDateTimeAreLoadedBackSeparately(bool showsInternet, bool showsDateTime)
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    public void InternetDateTimeAndUserNameAreLoadedBackSeparately(
+        bool showsInternet,
+        bool showsDateTime,
+        bool showsUserName)
     {
-        _store.Save(CreateCustomSettings().WithInternet(showsInternet).WithDateTime(showsDateTime));
+        _store.Save(CreateCustomSettings()
+            .WithInternet(showsInternet)
+            .WithDateTime(showsDateTime)
+            .WithUserName(showsUserName));
 
         var loaded = _store.Load();
 
         Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
-        Assert.Equal((showsInternet, showsDateTime), (loaded.Settings.ShowsInternet, loaded.Settings.ShowsDateTime));
+        Assert.Equal(
+            (showsInternet, showsDateTime, showsUserName),
+            (loaded.Settings.ShowsInternet, loaded.Settings.ShowsDateTime, loaded.Settings.ShowsUserName));
     }
 
     [Fact]
-    public void AFileSavedBeforeInternetAndDateTimeExistedShowsBoth()
+    public void AFileSavedBeforeTheseItemsExistedShowsOnlyTheUserName()
     {
         WriteFile("{ \"opacity_percent\": 50, \"reserves_space\": true }");
 
         var loaded = _store.Load();
 
         Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.False(loaded.Settings.ShowsInternet);
+        Assert.False(loaded.Settings.ShowsDateTime);
+        Assert.True(loaded.Settings.ShowsUserName);
+        Assert.True(loaded.Settings.ReservesSpace);
+    }
+
+    [Fact]
+    public void AFileSavedBeforeTheUserNameExistedKeepsItsChoices()
+    {
+        WriteFile("{ \"shows_internet\": true, \"shows_date_time\": true }");
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
         Assert.True(loaded.Settings.ShowsInternet);
         Assert.True(loaded.Settings.ShowsDateTime);
-        Assert.True(loaded.Settings.ReservesSpace);
+        Assert.True(loaded.Settings.ShowsUserName);
+    }
+
+    [Fact]
+    public void TheUserNameItselfIsNeverSaved()
+    {
+        _store.Save(CreateCustomSettings().WithUserName(true));
+
+        using var saved = JsonDocument.Parse(File.ReadAllBytes(_path));
+        Assert.Equal(JsonValueKind.True, saved.RootElement.GetProperty("shows_user_name").ValueKind);
+        Assert.DoesNotContain(saved.RootElement.EnumerateObject(), field => field.Name == "user_name");
     }
 
     [Theory]
@@ -295,6 +329,9 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [InlineData("{ \"shows_date_time\": 0 }")]
     [InlineData("{ \"shows_date_time\": \"false\" }")]
     [InlineData("{ \"shows_date_time\": null }")]
+    [InlineData("{ \"shows_user_name\": 0 }")]
+    [InlineData("{ \"shows_user_name\": \"false\" }")]
+    [InlineData("{ \"shows_user_name\": null }")]
     [InlineData("{ \"taskbar_background\": \"red\" }")]
     [InlineData("{ \"taskbar_background\": \"Black\" }")]
     [InlineData("{ \"taskbar_background\": \"\" }")]

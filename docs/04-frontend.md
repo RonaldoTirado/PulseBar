@@ -33,11 +33,11 @@ Ejemplo con valores inventados:
 - La opacidad del fondo va de 0 % a 100 %, con 100 % al inicio. Mientras se mueve la barra no baja de 30 %, para poder arrastrarla. El texto es opaco, salvo con el puntero encima.
 - Con el puntero encima, toda la barra fija [baja a un 15 %](decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero), también el texto.
 - Como [franja reservada](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), ocupa todo el borde superior, usa la misma opacidad del fondo y no se atenúa. Los valores van a la izquierda, al centro o a la derecha, según el lugar predefinido.
-- El icono de PulseBar, [con su nombre al lado](decisiones-tomadas.md#nombre-junto-al-icono), va en el extremo izquierdo; el estado de internet, la fecha y la hora, en el derecho. Es igual [en las dos formas](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) de la barra.
+- El icono de PulseBar, [con su nombre al lado](decisiones-tomadas.md#nombre-junto-al-icono), va en el extremo izquierdo; el estado de internet, la fecha, la hora y el [nombre de usuario](decisiones-tomadas.md#nombre-de-usuario-en-la-barra), en el derecho. Es igual [en las dos formas](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) de la barra.
 - Las líneas separan solo los componentes entre sí. El nombre y el bloque derecho se separan [con espacio](decisiones-tomadas.md#nombre-junto-al-icono).
 - El estado de internet es [un símbolo sin texto](decisiones-tomadas.md#internet-como-icono-con-barras).
 - La fecha y la hora se escriben [como `jue 31 dic  12:30 a. m.`](decisiones-tomadas.md#fecha-corta-con-la-hora-de-windows), con 12 o 24 horas según Windows.
-- Internet, y la fecha con la hora, [se ocultan con una casilla cada uno](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora) en la configuración.
+- Internet, la fecha con la hora, y el nombre de usuario [se ocultan con una casilla cada uno](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora) en la configuración.
 - En la franja, el icono y el bloque derecho van pegados a los bordes de la pantalla. Los valores se alinean en el espacio que queda entre ambos.
 - La CPU y las GPU se muestran [con el nombre de su modelo](decisiones-tomadas.md#procesador-con-su-nombre).
 - Un componente sin temperatura muestra solo su uso.

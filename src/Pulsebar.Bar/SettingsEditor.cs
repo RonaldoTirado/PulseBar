@@ -17,6 +17,7 @@ internal sealed class SettingsEditor : ObservableModel
     private bool _isPlacedByHand;
     private bool _showsInternet;
     private bool _showsDateTime;
+    private bool _showsUserName;
     private bool _startsWithWindows;
 
     public SettingsEditor(BarController controller, IStartup startup)
@@ -81,6 +82,12 @@ internal sealed class SettingsEditor : ObservableModel
     {
         get => _showsDateTime;
         set => Edit(_draft with { ShowsDateTime = value });
+    }
+
+    public bool ShowsUserName
+    {
+        get => _showsUserName;
+        set => Edit(_draft with { ShowsUserName = value });
     }
 
     public bool StartsWithWindows
@@ -165,6 +172,7 @@ internal sealed class SettingsEditor : ObservableModel
         Set(ref _isPlacedByHand, !isMoving && shown.Placement.ChosenAnchor is null, nameof(IsPlacedByHand));
         Set(ref _showsInternet, shown.ShowsInternet, nameof(ShowsInternet));
         Set(ref _showsDateTime, shown.ShowsDateTime, nameof(ShowsDateTime));
+        Set(ref _showsUserName, shown.ShowsUserName, nameof(ShowsUserName));
         Set(ref _opacityPercent, shown.OpacityPercent, nameof(OpacityPercent));
         Set(ref _hasUnsavedChanges, _controller.HasUnsavedChanges, nameof(HasUnsavedChanges));
         RefreshCanApply();

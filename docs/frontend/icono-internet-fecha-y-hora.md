@@ -2,7 +2,7 @@
 
 # Icono, internet, fecha y hora
 
-Agrega a la barra el icono y el nombre de PulseBar, el estado de internet, la fecha y la hora. El motivo está en [icono, internet, fecha y hora en las dos formas](../decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas).
+Agrega a la barra el icono y el nombre de PulseBar, el estado de internet, la fecha, la hora y el [nombre de usuario](../decisiones-tomadas.md#nombre-de-usuario-en-la-barra). El motivo está en [icono, internet, fecha y hora en las dos formas](../decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas).
 
 ## 1. Qué se construyó
 
@@ -37,7 +37,8 @@ sequenceDiagram
 | `GuardedNetwork` | Le da medio segundo a esa lectura y evita que un fallo detenga la barra |
 | `NetworkSymbol` | Elige el símbolo, el color y la descripción |
 | `WindowsClock` | Escribe la fecha en español y la hora con el formato de Windows |
-| `BarSettings` | Recuerda si internet, y la fecha con la hora, están visibles |
+| `App` | Pide a Windows el nombre de la cuenta al arrancar |
+| `BarSettings` | Recuerda si internet, la fecha con la hora, y el nombre de usuario están visibles |
 
 ## 2. Reglas
 
@@ -55,7 +56,8 @@ sequenceDiagram
 | Internet oculto | Nada, y no se consulta |
 
 - La fecha, la hora y su formato se leen de Windows cada segundo, aunque una medición tarde. Un cambio de formato o de zona horaria no exige reiniciar la barra.
-- El nombre va a la derecha del icono, en las dos formas, y no se puede ocultar.
+- Al inicio solo se ve el nombre de usuario. Va a la derecha de la fecha y la hora.
+- El nombre PulseBar va a la derecha del icono, en las dos formas, y no se puede ocultar.
 - En la franja, el icono con el nombre y el bloque derecho van en los extremos, y los valores se alinean entre ambos. Si no caben, solo se reducen los valores.
 
 ## 3. Dónde vive
@@ -67,7 +69,7 @@ sequenceDiagram
 
 ## 4. Cómo se verifica
 
-`mise run test` comprueba cada estado, sus colores, que el símbolo no cambie el tamaño de la barra, los formatos de hora, los extremos de la franja y las casillas. También que un fallo o un bloqueo de la lectura no detenga la barra.
+`mise run test` comprueba cada estado, sus colores, que el símbolo no cambie el tamaño de la barra, los formatos de hora, los extremos de la franja, el lugar del nombre de usuario y las casillas. También que un fallo o un bloqueo de la lectura no detenga la barra.
 
 Una prueba lee el estado real de Windows sin permisos elevados. Los símbolos se revisaron a la vista en una imagen de la ventana real.
 
@@ -78,7 +80,8 @@ El usuario probó la barra en el portátil, sin instalarla, y confirmó que func
 - No se abre ninguna conexión: solo se consulta lo que Windows ya sabe.
 - No se lee, guarda ni registra el nombre de la red.
 - Corre con permisos normales. El servicio lector no interviene ni incluye la biblioteca nueva.
-- Los dos ajustes solo admiten `true` o `false`. Cualquier otro valor los deja visibles.
+- El nombre de usuario solo se muestra: no se guarda ni se registra.
+- Los tres ajustes solo admiten `true` o `false`. Cualquier otro valor deja el inicial.
 - Las funciones de Windows se cargan solo desde la carpeta del sistema.
 
 ## 6. Riesgos que quedan

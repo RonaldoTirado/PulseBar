@@ -27,9 +27,11 @@ public sealed record BarSettings
 
     public bool ReservesSpace { get; private init; }
 
-    public bool ShowsInternet { get; private init; } = true;
+    public bool ShowsInternet { get; private init; }
 
-    public bool ShowsDateTime { get; private init; } = true;
+    public bool ShowsDateTime { get; private init; }
+
+    public bool ShowsUserName { get; private init; } = true;
 
     public TaskbarBackground TaskbarBackground { get; private init; } = TaskbarBackground.Normal;
 
@@ -102,6 +104,11 @@ public sealed record BarSettings
     public BarSettings WithDateTime(bool isShown)
     {
         return this with { ShowsDateTime = isShown };
+    }
+
+    public BarSettings WithUserName(bool isShown)
+    {
+        return this with { ShowsUserName = isShown };
     }
 
     public BarSettings WithTaskbarBackground(TaskbarBackground background)

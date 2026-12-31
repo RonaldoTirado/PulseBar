@@ -23,7 +23,8 @@ public partial class BarWindowTests
 
     private static readonly BarStatus Status = new(
         NetworkSymbol.For(NetworkStatus.Wifi(hasInternet: true, 3)),
-        "jue 31 dic  12:30");
+        "jue 31 dic  12:30",
+        "ana_perez");
 
     private static readonly int[] ComponentCounts = [3, 1, 3, 2];
 
@@ -569,15 +570,21 @@ public partial class BarWindowTests
     }
 
     [Theory]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(false, false)]
-    public void OnlyTheChosenStatusItemsAreVisibleAndTheBarShrinks(bool showsInternet, bool showsDateTime)
+    [InlineData(true, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    public void OnlyTheChosenStatusItemsAreVisibleAndTheBarShrinks(
+        bool showsInternet,
+        bool showsDateTime,
+        bool showsUserName)
     {
         var status = new BarStatus(
             showsInternet ? Status.Internet : null,
-            showsDateTime ? Status.DateTime : null);
+            showsDateTime ? Status.DateTime : null,
+            showsUserName ? Status.UserName : null);
 
         var (texts, isIconVisible, width, fullWidth) = RunWithWindow(window =>
         {
@@ -594,8 +601,35 @@ public partial class BarWindowTests
 
         Assert.Equal(showsInternet, texts.Contains(Status.Internet!.Glyph));
         Assert.Equal(showsDateTime, texts.Contains(Status.DateTime!));
+        Assert.Equal(showsUserName, texts.Contains(Status.UserName!));
         Assert.True(isIconVisible);
-        Assert.Equal(showsInternet && showsDateTime, width == fullWidth);
+        Assert.Equal(showsInternet && showsDateTime && showsUserName, width == fullWidth);
+    }
+
+    [Fact]
+    public void TheUserNameIsAtTheRightOfTheDateInBothShapes()
+    {
+        foreach (var isStrip in new[] { false, true })
+        {
+            var (dateEnd, nameStart, nameEnd, edge) = RunWithWindow(
+                window =>
+                {
+                    FinishPendingWork(window);
+                    var texts = FindVisibleTexts(window.Status).ToList();
+                    var date = texts.Single(text => text.Text == Status.DateTime);
+                    var name = texts.Single(text => text.Text == Status.UserName);
+
+                    return (
+                        GetRight(date, window),
+                        GetLeft(name, window),
+                        GetRight(name, window),
+                        window.ActualWidth - window.Panel.Padding.Right);
+                },
+                BarSettings.Default.WithReservedSpace(isStrip));
+
+            Assert.True(nameStart > dateEnd);
+            Assert.Equal(edge, nameEnd, tolerance: 1);
+        }
     }
 
     [Fact]

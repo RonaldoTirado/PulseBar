@@ -5,14 +5,14 @@ Muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco en 
 Ejemplo con valores inventados:
 
 ```text
-[icono] PulseBar      i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°      [internet]  jue 31 dic  12:30 a. m.
+[icono] PulseBar      i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°      [internet]  jue 31 dic  12:30 a. m.   usuario
 ```
 
 - Es una barra de una sola línea, encima de las demás ventanas. Los clics la atraviesan.
 - Con el puntero encima se atenúa, para ver lo que hay debajo.
 - Se actualiza cada 2 segundos. Cada número cambia de color si su nivel es alto o crítico.
 - La temperatura aparece solo donde exista un sensor.
-- Muestra también el estado de internet, con la señal del Wi-Fi por colores, la fecha y la hora.
+- Muestra también tu nombre de usuario. En Configuración puedes añadir el estado de internet, con la señal del Wi-Fi por colores, y la fecha con la hora.
 - Nunca se conecta a internet ni guarda las mediciones.
 
 ## Instalar

@@ -47,7 +47,7 @@ sequenceDiagram
 | Una fuente no se puede abrir | Se reintenta cada 30 segundos |
 | Se abre dos veces | La segunda se cierra sola |
 
-- A los lados de las mediciones van el [icono, internet, la fecha y la hora](icono-internet-fecha-y-hora.md).
+- A los lados de las mediciones van el [icono, internet, la fecha, la hora y el nombre de usuario](icono-internet-fecha-y-hora.md).
 - La barra aparece con la primera medición.
 - No toma el foco, no sale en la barra de tareas ni en Alt+Tab.
 - La posición inicial es el [centro superior](../decisiones-tomadas.md#posición-inicial-en-el-centro-superior) del monitor principal. Se mueve desde el [icono](icono-e-interaccion.md) y [recuerda su lugar](posicion-y-monitores.md).

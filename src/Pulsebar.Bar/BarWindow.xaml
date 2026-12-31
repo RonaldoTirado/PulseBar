@@ -111,6 +111,11 @@
                     Foreground="{StaticResource NormalBrush}"
                     Text="{Binding DateTime}"
                     Typography.NumeralAlignment="Tabular" />
+                <TextBlock
+                    x:Name="UserName"
+                    Margin="12,0,0,0"
+                    Foreground="{StaticResource NormalBrush}"
+                    Text="{Binding UserName}" />
             </StackPanel>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Internet.Color}" Value="{x:Static local:SymbolColor.Red}">
@@ -135,10 +140,21 @@
                 <DataTrigger Binding="{Binding DateTime}" Value="{x:Null}">
                     <Setter TargetName="DateTime" Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding UserName}" Value="{x:Null}">
+                    <Setter TargetName="UserName" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
                 <MultiDataTrigger>
                     <MultiDataTrigger.Conditions>
                         <Condition Binding="{Binding Internet}" Value="{x:Null}" />
                         <Condition Binding="{Binding DateTime}" Value="{x:Null}" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="UserName" Property="Margin" Value="0" />
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Internet}" Value="{x:Null}" />
+                        <Condition Binding="{Binding DateTime}" Value="{x:Null}" />
+                        <Condition Binding="{Binding UserName}" Value="{x:Null}" />
                     </MultiDataTrigger.Conditions>
                     <Setter TargetName="Items" Property="Visibility" Value="Collapsed" />
                 </MultiDataTrigger>

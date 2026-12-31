@@ -32,7 +32,8 @@ public class SettingsEditorTests
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
             _bar,
             _bar,
-            () => "now");
+            () => "now",
+            "ana");
         Publish(Cpu, Ram);
         _editor = new SettingsEditor(_controller, _startup);
         _controller.Changed += (_, _) => _editor.Refresh();
@@ -114,7 +115,8 @@ public class SettingsEditorTests
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
             _bar,
             _bar,
-            () => "now");
+            () => "now",
+            "ana");
         _store.Current = new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
         _store.Failure = new IOException();
         Assert.True(controller.TryChange(settings => settings.TryWithOpacity(50, out var updated) ? updated : null));
@@ -141,7 +143,8 @@ public class SettingsEditorTests
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
             _bar,
             _bar,
-            () => "now");
+            () => "now",
+            "ana");
         Assert.True(BarSettings.Default.TryWithOpacity(40, out var stored));
         _store.Current = new LoadedSettings(stored, SettingsLoadStatus.Loaded);
 
@@ -156,7 +159,7 @@ public class SettingsEditorTests
     {
         _editor.Thresholds[0].HighText = "30";
         _editor.OpacityPercent = 50;
-        _editor.ShowsInternet = false;
+        _editor.ShowsInternet = true;
         _editor.Components[0].IsVisible = false;
         _editor.Anchors[0].IsChosen = true;
         _editor.StartsWithWindows = true;
@@ -167,7 +170,7 @@ public class SettingsEditorTests
 
         var saved = Assert.Single(_store.Saved);
         Assert.Equal(new Thresholds(30, 80), saved.GetThresholds(Metric.Usage));
-        Assert.Equal((50, false), (saved.OpacityPercent, saved.ShowsInternet));
+        Assert.Equal((50, true), (saved.OpacityPercent, saved.ShowsInternet));
         Assert.Equal(["cpu"], saved.Visibility.HiddenIds);
         Assert.Equal(BarAnchor.TopLeft, saved.Placement.ChosenAnchor);
         Assert.True(_startup.Current);
@@ -181,8 +184,9 @@ public class SettingsEditorTests
         [
             () => _editor.Thresholds[0].HighText = "30",
             () => _editor.OpacityPercent = 50,
-            () => _editor.ShowsInternet = false,
-            () => _editor.ShowsDateTime = false,
+            () => _editor.ShowsInternet = true,
+            () => _editor.ShowsDateTime = true,
+            () => _editor.ShowsUserName = false,
             () => _editor.Components[0].IsVisible = false,
             () => _editor.Anchors[0].IsChosen = true,
             () => _editor.StartsWithWindows = true,
@@ -191,8 +195,9 @@ public class SettingsEditorTests
         [
             () => _editor.Thresholds[0].HighText = "60",
             () => _editor.OpacityPercent = 100,
-            () => _editor.ShowsInternet = true,
-            () => _editor.ShowsDateTime = true,
+            () => _editor.ShowsInternet = false,
+            () => _editor.ShowsDateTime = false,
+            () => _editor.ShowsUserName = true,
             () => _editor.Components[0].IsVisible = true,
             () => _editor.Anchors[1].IsChosen = true,
             () => _editor.StartsWithWindows = false,
@@ -271,20 +276,28 @@ public class SettingsEditorTests
     }
 
     [Fact]
-    public void InternetAndDateTimeAreHiddenAndSavedSeparately()
+    public void InternetDateTimeAndUserNameAreChosenAndSavedSeparately()
     {
-        Assert.Equal((true, true), (_editor.ShowsInternet, _editor.ShowsDateTime));
+        Assert.Equal((false, false, true), GetShown());
 
-        _editor.ShowsInternet = false;
+        _editor.ShowsInternet = true;
         _editor.Apply();
-        Assert.Equal((false, true), (_editor.ShowsInternet, _editor.ShowsDateTime));
-        Assert.Null(_bar.Status!.Internet);
+        Assert.Equal((true, false, true), GetShown());
+        Assert.NotNull(_bar.Status!.Internet);
 
-        _editor.ShowsDateTime = false;
+        _editor.ShowsDateTime = true;
+        _editor.ShowsUserName = false;
+        Assert.Equal("ana", _bar.Status.UserName);
         _editor.Apply();
-        Assert.Equal(new BarStatus(null, null), _bar.Status);
-        Assert.Equal((false, false), (_store.Saved[^1].ShowsInternet, _store.Saved[^1].ShowsDateTime));
+        Assert.Equal((true, true, false), GetShown());
+        Assert.Equal(("now", null), (_bar.Status.DateTime, _bar.Status.UserName));
+        Assert.False(_store.Saved[^1].ShowsUserName);
         Assert.Equal(2, _bar.Shown!.Count);
+
+        (bool Internet, bool DateTime, bool UserName) GetShown()
+        {
+            return (_editor.ShowsInternet, _editor.ShowsDateTime, _editor.ShowsUserName);
+        }
     }
 
     [Fact]
