@@ -11,7 +11,7 @@ public sealed record BarSettings
     public const int MaximumOpacityPercent = 100;
     public const int MinimumThreshold = 1;
 
-    private const int DefaultOpacityPercent = 80;
+    private const int DefaultOpacityPercent = 100;
 
     private BarSettings()
     {

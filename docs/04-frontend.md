@@ -25,12 +25,12 @@ Ejemplo con valores inventados:
 [icono] PulseBar      i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°      [internet]  jue 31 dic  12:30 a. m.
 ```
 
-- Fondo [negro](decisiones-tomadas.md#fondo-negro-e-icono-en-blanco-y-negro) semitransparente y texto claro. El icono es un trazo negro sobre blanco.
+- Fondo [negro](decisiones-tomadas.md#fondo-negro-e-icono-en-blanco-y-negro), con opacidad ajustable, y texto claro. El icono es un trazo negro sobre blanco.
 - Cada número tiene su propio color según su nivel. El uso y la temperatura del mismo componente pueden estar en niveles distintos.
 - Cada número ocupa un ancho fijo, para que la barra no se mueva al cambiar los valores.
-- La opacidad del fondo va de 30 % a 100 %, con 80 % al inicio. El texto es opaco, salvo con el puntero encima.
+- La opacidad del fondo va de 30 % a 100 %, con 100 % al inicio. El texto es opaco, salvo con el puntero encima.
 - Con el puntero encima, toda la barra fija [baja a un 15 %](decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero), también el texto.
-- Como [franja reservada](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), ocupa todo el borde superior, es opaca y no se atenúa. Los valores van a la izquierda, al centro o a la derecha, según el lugar predefinido.
+- Como [franja reservada](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), ocupa todo el borde superior, usa la misma opacidad del fondo y no se atenúa. Los valores van a la izquierda, al centro o a la derecha, según el lugar predefinido.
 - El icono de PulseBar, [con su nombre al lado](decisiones-tomadas.md#nombre-junto-al-icono), va en el extremo izquierdo; el estado de internet, la fecha y la hora, en el derecho. Es igual [en las dos formas](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) de la barra.
 - Las líneas separan solo los componentes entre sí. El nombre y el bloque derecho se separan [con espacio](decisiones-tomadas.md#nombre-junto-al-icono).
 - El estado de internet es [un símbolo sin texto](decisiones-tomadas.md#internet-como-icono-con-barras).

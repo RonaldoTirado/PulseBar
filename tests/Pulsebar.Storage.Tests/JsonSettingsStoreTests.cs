@@ -144,7 +144,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         _store.Save(BarSettings.Default);
 
-        Assert.Equal(80, _store.Load().Settings.OpacityPercent);
+        Assert.Equal(100, _store.Load().Settings.OpacityPercent);
     }
 
     [Fact]
@@ -307,7 +307,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal(SettingsLoadStatus.PartiallyInvalid, loaded.Status);
         Assert.Equal(new Thresholds(50, 60), loaded.Settings.GetThresholds(Metric.Usage));
         Assert.Equal(new Thresholds(60, 80), loaded.Settings.GetThresholds(Metric.CpuTemperature));
-        Assert.Equal(80, loaded.Settings.OpacityPercent);
+        Assert.Equal(100, loaded.Settings.OpacityPercent);
         Assert.Equal(["gpu-2"], loaded.Settings.Visibility.HiddenIds);
     }
 

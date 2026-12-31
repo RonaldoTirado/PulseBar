@@ -185,7 +185,7 @@ internal sealed partial class BarWindow : Window, IBarView
 
     private void ApplyLook()
     {
-        BackgroundBrush.Opacity = IsStrip ? 1 : _opacityPercent / FullPercent;
+        BackgroundBrush.Opacity = _opacityPercent / FullPercent;
         Panel.CornerRadius = new CornerRadius(IsStrip ? 0 : FloatingCornerRadius);
         SegmentsFit.HorizontalAlignment = IsStrip ? GetStripAlignment() : HorizontalAlignment.Stretch;
     }

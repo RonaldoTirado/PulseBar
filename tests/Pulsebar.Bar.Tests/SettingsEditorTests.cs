@@ -312,7 +312,7 @@ public class SettingsEditorTests
     {
         _editor.OpacityPercent = percent;
 
-        Assert.Equal(80, _editor.OpacityPercent);
+        Assert.Equal(100, _editor.OpacityPercent);
         Assert.Empty(_store.Saved);
     }
 

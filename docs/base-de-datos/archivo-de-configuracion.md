@@ -29,7 +29,7 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
     "ram_temperature": { "high": 60, "critical": 80 },
     "disk_temperature": { "high": 60, "critical": 80 }
   },
-  "opacity_percent": 80,
+  "opacity_percent": 100,
   "hidden_components": [],
   "reserves_space": false,
   "shows_internet": true,

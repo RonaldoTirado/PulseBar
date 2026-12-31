@@ -24,7 +24,7 @@ flowchart TD
 - El último componente visible no se puede ocultar: su casilla queda desactivada.
 - Internet, y la fecha con la hora, tienen [una casilla cada uno](icono-internet-fecha-y-hora.md) y se pueden ocultar los dos.
 - La posición ofrece tres [lugares predefinidos](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra). Si la barra se movió a mano, ninguno queda marcado y la ventana lo explica. Mientras se mueve tampoco hay ninguno marcado, para poder elegir cualquiera.
-- Con la [franja reservada](franja-reservada.md), el lugar predefinido alinea sus valores y la opacidad se aplica al volver a la barra flotante.
+- Con la [franja reservada](franja-reservada.md), el lugar predefinido alinea sus valores. La opacidad se aplica igual en los dos modos.
 - La lista de componentes se actualiza sola si aparece o desaparece uno.
 - Si no se puede guardar, la ventana lo avisa y el cambio vale hasta cerrar la barra.
 - Si el archivo estaba bloqueado al iniciar, los cambios hechos mientras tanto se aplican sobre su contenido cuando se libera.

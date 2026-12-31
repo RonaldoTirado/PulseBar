@@ -131,12 +131,14 @@ Los clics atraviesan la barra. Un icono junto al reloj de Windows da acceso a mo
 
 ## Componentes visibles y opacidad
 
-Además de la posición y los límites, el usuario elige qué componentes se ven y la opacidad de la barra. Siempre queda al menos un componente visible y la opacidad tiene un mínimo.
+Además de la posición y los límites, el usuario elige qué componentes se ven y la opacidad de la barra. Siempre queda al menos un componente visible y la opacidad tiene un mínimo. Al inicio es del 100 %.
 
 - **Justificación:** cubre las dos molestias de una barra siempre encima: que sea larga y que tape contenido.
 - **Descartado, sin personalización:** no permite acortar la barra.
 - **Descartado, personalización completa (texto, colores y orden):** agrega muchas combinaciones que probar y algunas quedarían poco legibles.
+- **Cambia una decisión anterior:** la opacidad inicial era del 80 %. El usuario prefiere el fondo negro sólido al inicio.
 - **Consecuencia:** suma dos ajustes que se guardan y validan.
+- **Consecuencia:** el nuevo valor inicial no cambia una opacidad ya guardada.
 
 ## Visible en pantalla completa
 
@@ -475,7 +477,7 @@ El uso y las temperaturas son altos desde 60 y críticos desde 80, en % o en °C
 
 ## Franja reservada en el borde superior
 
-El usuario puede cambiar entre la barra flotante y una franja que ocupa todo el borde superior del monitor. Las ventanas maximizadas no usan ese espacio, como ocurre con la barra de tareas. La franja es opaca y no se atenúa bajo el puntero. Está desactivada al inicio. El cambio siempre es manual, desde el menú del icono, con una opción que queda marcada mientras la franja está activa. El modo elegido se guarda para el siguiente inicio.
+El usuario puede cambiar entre la barra flotante y una franja que ocupa todo el borde superior del monitor. Las ventanas maximizadas no usan ese espacio, como ocurre con la barra de tareas. El fondo de la franja usa la [opacidad elegida](#componentes-visibles-y-opacidad), igual que la barra flotante, y la franja no se atenúa bajo el puntero. Está desactivada al inicio. El cambio siempre es manual, desde el menú del icono, con una opción que queda marcada mientras la franja está activa. El modo elegido se guarda para el siguiente inicio.
 
 Aparece en el monitor donde está la barra flotante. Los valores se alinean según el [lugar predefinido](#lugares-predefinidos-para-la-barra): izquierda, centro o derecha. Si la barra se colocó a mano, van al centro. Con la franja activa no se ofrece "Mover", y la barra flotante conserva su lugar.
 
@@ -483,6 +485,8 @@ Al ocultar la barra o salir, el espacio se libera. Al mostrarla, se reserva otra
 
 - **Justificación:** el usuario quiere que la barra no tape las ventanas. Como opción, cada equipo conserva la barra flotante si le conviene, y actualizar no cambia nada por sí solo.
 - **Cambia una decisión anterior:** la barra acoplada a un borde se había descartado en [barra compacta flotante](#barra-compacta-flotante).
+- **Cambia una decisión anterior:** la franja era siempre opaca. El usuario quiere que el ajuste de opacidad valga en los dos modos.
+- **Descartado, franja siempre opaca:** se lee mejor sobre un fondo de pantalla claro, pero el ajuste no tendría efecto en ese modo.
 - **Descartado, activarla al inicio:** al actualizar, las ventanas maximizadas perderían altura sin que el usuario lo pida.
 - **Descartado, reemplazar la barra flotante:** se perdería la ubicación libre.
 - **Descartado, volver sola a la barra flotante en pantalla completa:** obliga a detectar la pantalla completa y el usuario prefiere hacer el cambio a mano.
@@ -491,6 +495,7 @@ Al ocultar la barra o salir, el espacio se libera. Al mostrarla, se reserva otra
 - **Descartado, monitor y alineación propios:** son dos ajustes más que guardar, validar y probar.
 - **Descartado, siempre centrada en el monitor principal:** impide dejarla en una pantalla secundaria.
 - **Descartado, mantener el espacio al ocultar la barra:** deja una franja vacía que no sirve para nada.
+- **Consecuencia:** al actualizar, una franja con la opacidad por debajo del 100 % deja de ser negra del todo y deja ver el fondo de pantalla.
 - **Consecuencia:** las ventanas maximizadas cambian de alto al activar, ocultar o mostrar la franja.
 - **Consecuencia:** para cambiarla de monitor hay que volver a la barra flotante, moverla y activar la franja de nuevo.
 - **Consecuencia:** se pierde una franja de pantalla mientras está activa. En pantalla completa Windows no respeta la reserva: la franja tapa el borde superior del juego o del video, salvo que el usuario cambie antes a la barra flotante.
@@ -532,7 +537,9 @@ En la configuración, junto a los componentes, hay una casilla para internet y o
 - **Justificación:** permite acortar la barra flotante en lo que más la alarga.
 - **Descartado, ocultar también el icono:** es un ajuste más para algo que apenas ocupa espacio.
 - **Descartado, no ocultar ninguno:** no permite acortar la barra si estorba.
+- **Cambia una decisión anterior:** la opacidad inicial era del 80 %. El usuario prefiere el fondo negro sólido al inicio.
 - **Consecuencia:** suma dos ajustes que se guardan y validan.
+- **Consecuencia:** el nuevo valor inicial no cambia una opacidad ya guardada.
 - **Consecuencia:** no cuentan como componentes. Sigue siendo obligatorio dejar visible al menos una CPU, GPU, RAM o disco.
 
 ## Estado de internet con la función de Windows
@@ -550,7 +557,7 @@ El fondo de la barra es negro puro, con la opacidad que elija el usuario. El ico
 
 - **Justificación:** es la preferencia del usuario, y el icono blanco destaca sobre la barra negra.
 - **Descartado, gris muy oscuro con el icono verde:** eran los colores anteriores y al usuario no le gustaron.
-- **Consecuencia:** en la barra flotante el negro solo es total con la opacidad al 100 %. La franja siempre es opaca.
+- **Consecuencia:** el negro solo es total con la opacidad al 100 %, tanto en la barra flotante como en la franja.
 - **Consecuencia:** sobre una barra de tareas clara, el fondo blanco del icono se distingue poco; el trazo negro sí se ve.
 
 ## Color según la señal del Wi-Fi

@@ -392,7 +392,7 @@ public partial class BarWindowTests
     }
 
     [Fact]
-    public void TheStripIsOpaqueLetsClicksThroughAndIsNotDimmed()
+    public void TheStripUsesTheChosenOpacityLetsClicksThroughAndIsNotDimmed()
     {
         ScreenPoint? pointer = null;
 
@@ -410,7 +410,7 @@ public partial class BarWindowTests
             BarSettings.Default.WithReservedSpace(true),
             () => pointer);
 
-        Assert.Equal(((1, 1, true), 0.4), result);
+        Assert.Equal(((1, 0.4, true), 0.4), result);
     }
 
     [Theory]

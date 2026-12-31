@@ -24,9 +24,9 @@ public class BarSettingsTests
     }
 
     [Fact]
-    public void DefaultOpacityIsEightyAndEverythingIsVisible()
+    public void DefaultOpacityIsFullAndEverythingIsVisible()
     {
-        Assert.Equal(80, BarSettings.Default.OpacityPercent);
+        Assert.Equal(100, BarSettings.Default.OpacityPercent);
         Assert.Empty(BarSettings.Default.Visibility.HiddenIds);
     }
 
@@ -144,7 +144,7 @@ public class BarSettingsTests
         Assert.Equal(50, updated.OpacityPercent);
         Assert.Same(visibility, updated.Visibility);
         Assert.Equal(new Thresholds(10, 20), updated.GetThresholds(Metric.Usage));
-        Assert.Equal(80, BarSettings.Default.OpacityPercent);
+        Assert.Equal(100, BarSettings.Default.OpacityPercent);
         Assert.Equal(new Thresholds(60, 80), BarSettings.Default.GetThresholds(Metric.Usage));
     }
 }
