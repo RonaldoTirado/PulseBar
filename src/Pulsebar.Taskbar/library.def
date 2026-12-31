@@ -1,0 +1,4 @@
+LIBRARY Pulsebar.Taskbar
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

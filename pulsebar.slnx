@@ -19,5 +19,6 @@
     <Project Path="tests/Pulsebar.Sensors.Tests/Pulsebar.Sensors.Tests.csproj" />
     <Project Path="tests/Pulsebar.SensorService.Tests/Pulsebar.SensorService.Tests.csproj" />
     <Project Path="tests/Pulsebar.Storage.Tests/Pulsebar.Storage.Tests.csproj" />
+    <Project Path="tests/Pulsebar.Taskbar.Tests/Pulsebar.Taskbar.Tests.csproj" />
   </Folder>
 </Solution>

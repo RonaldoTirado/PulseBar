@@ -5,6 +5,7 @@ lockfile = true
 dotnet = "10.0.405"
 gitleaks = "8.30.1"
 gh = "2.108.0"
+zig = "0.16.0"
 "github:namazso/PawnIO.Setup" = { version = "2.2.0", asset_pattern = "PawnIO_setup.exe" }
 
 [env]
@@ -15,10 +16,23 @@ DOTNET_NOLOGO = "1"
 description = "Restaura las dependencias con las versiones fijadas"
 run = "dotnet restore pulsebar.slnx --locked-mode"
 
+[tasks.native]
+description = "Compila la biblioteca que cambia el fondo de la barra de tareas"
+dir = "{{config_root}}/src/Pulsebar.Taskbar"
+run = [
+  "cmd /c if not exist bin mkdir bin",
+  "zig c++ -target x86_64-windows-gnu -shared -s -O2 -std=c++20 -fno-exceptions -fno-rtti -nostdlib++ -Wall -Wextra -Werror -o bin/Pulsebar.Taskbar.dll command.cpp library.cpp session.cpp library.def -lole32 -loleaut32 -luuid -luser32",
+]
+
 [tasks.build]
 description = "Compila la solución"
-depends = ["restore"]
+depends = ["restore", "native"]
 run = "dotnet build pulsebar.slnx --no-restore --configuration Release"
+
+[tasks.start]
+description = "Compila y abre la barra sin instalarla"
+depends = ["restore", "native"]
+run = "dotnet run --project src/Pulsebar.Bar --no-restore --configuration Release"
 
 [tasks.format]
 description = "Aplica el formato"

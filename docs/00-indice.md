@@ -26,6 +26,7 @@ PulseBar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Servicio lector](backend/servicio-lector.md): temperaturas de CPU y RAM con privilegios recortados.
 - [Registro de eventos](backend/registro-de-eventos.md): qué se anota y cómo se resumen los fallos repetidos.
 - [Canal seguro](backend/canal-seguro.md): cómo llegan las temperaturas del servicio a la barra.
+- [Biblioteca de la barra de tareas](backend/biblioteca-de-la-barra-de-tareas.md): cómo se cambia su fondo desde el Explorador.
 - [Barra en pantalla](frontend/barra-en-pantalla.md): qué muestra, cómo se actualiza y cómo se mantiene encima.
 - [Icono e interacción](frontend/icono-e-interaccion.md): el menú, mover, ocultar, ver información y salir.
 - [Posición y monitores](frontend/posicion-y-monitores.md): dónde aparece la barra y cómo lo recuerda.

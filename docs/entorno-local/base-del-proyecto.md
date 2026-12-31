@@ -38,7 +38,9 @@ Los demás proyectos se crean en la fase que los necesite.
 | Comando | Qué hace |
 | --- | --- |
 | `mise install` | Instala las herramientas |
-| `mise run build` | Compila |
+| `mise run native` | Compila la [biblioteca nativa](../backend/biblioteca-de-la-barra-de-tareas.md) |
+| `mise run build` | Compila todo, también la biblioteca nativa |
+| `mise run start` | Compila y abre la barra sin instalarla |
 | `mise run test` | Ejecuta las pruebas |
 | `mise run lint` | Comprueba formato y estilo sin cambiar archivos |
 | `mise run format` | Aplica el formato |
