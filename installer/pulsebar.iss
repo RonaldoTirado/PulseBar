@@ -42,6 +42,7 @@ Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 [Files]
 Source: "{#PublishFolder}\bar\*"; DestDir: "{app}\bar"; Flags: ignoreversion recursesubdirs
 Source: "{#PublishFolder}\sensors\*"; DestDir: "{app}\sensors"; Flags: ignoreversion recursesubdirs
+Source: "{#PublishFolder}\licenses\*"; DestDir: "{app}\licencias"; Flags: ignoreversion
 Source: "{#PawnIoSetup}"; DestName: "PawnIO_setup.exe"; Flags: dontcopy
 
 [Icons]

@@ -55,6 +55,45 @@ function Publish-Project([string]$Name, [string]$Folder) {
         "-p:Version=$version")
 }
 
+function Get-PublishedPackages {
+    $packages = foreach ($folder in 'bar', 'sensors') {
+        $file = Get-Item (Join-Path $artifacts "publish\$folder\*.deps.json")
+        $libraries = (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).libraries
+        $libraries.PSObject.Properties |
+            Where-Object { $_.Value.type -in 'package', 'runtimepack' } |
+            ForEach-Object { ($_.Name -creplace '^runtimepack\.', '').Replace('/', ' ') }
+    }
+
+    return $packages | Sort-Object -Unique
+}
+
+function Publish-Licenses {
+    $source = Join-Path $PSScriptRoot 'licenses'
+    $target = Join-Path $artifacts 'publish\licenses'
+    $listed = Get-Content -LiteralPath (Join-Path $source 'licencias-de-terceros.txt') -Encoding UTF8
+    $packages = @(Get-PublishedPackages)
+    $missing = @($packages + "PawnIO $pawnIoVersion" | Where-Object { $listed -cnotcontains $_ })
+    if ($missing.Count -gt 0) {
+        throw "Faltan en licencias-de-terceros.txt: $($missing -join ', ')."
+    }
+
+    $barProject = Join-Path $root 'src\Pulsebar.Bar\Pulsebar.Bar.csproj'
+    $packageRoot = (& dotnet msbuild $barProject '-getProperty:NuGetPackageRoot').Trim()
+    $runtime = $packages | Where-Object { $_ -clike 'Microsoft.NETCore.App.Runtime.*' }
+    $runtimeFolder = Join-Path $packageRoot $runtime.ToLowerInvariant().Replace(' ', '\')
+    $hidSharp = $packages | Where-Object { $_ -clike 'HidSharp *' }
+    $hidSharpFolder = Join-Path $packageRoot $hidSharp.ToLowerInvariant().Replace(' ', '\')
+    $zigFolder = & mise where zig
+
+    New-Item -ItemType Directory -Path $target | Out-Null
+    Copy-Item (Join-Path $source '*') $target
+    Copy-Item (Join-Path $runtimeFolder 'LICENSE.TXT') (Join-Path $target 'dotnet.txt')
+    Copy-Item (Join-Path $runtimeFolder 'THIRD-PARTY-NOTICES.TXT') (Join-Path $target 'dotnet-terceros.txt')
+    Copy-Item (Join-Path $hidSharpFolder 'LICENSE.txt') (Join-Path $target 'hidsharp.txt')
+    Copy-Item (Join-Path $zigFolder 'LICENSE') (Join-Path $target 'zig.txt')
+    Copy-Item (Join-Path $zigFolder 'lib\libc\mingw\COPYING') (Join-Path $target 'mingw-w64.txt')
+}
+
 $version = Get-TaggedVersion
 Invoke-Tool 'mise' @('run', 'check')
 if ((Get-TaggedVersion) -ne $version) {
@@ -82,6 +121,7 @@ if (Test-Path $artifacts) {
 
 Publish-Project 'Pulsebar.Bar' 'bar'
 Publish-Project 'Pulsebar.SensorService' 'sensors'
+Publish-Licenses
 if (-not (Test-Path (Join-Path $artifacts "publish\bar\Pulsebar.Taskbar.$version.dll"))) {
     throw 'Falta la biblioteca de la barra de tareas.'
 }

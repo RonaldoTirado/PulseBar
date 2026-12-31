@@ -1,0 +1,77 @@
+LICENCIAS DE TERCEROS
+
+PulseBar incluye estas piezas de otros autores, sin modificar. Cada una conserva
+su propia licencia. Los textos completos están en esta misma carpeta.
+
+PulseBar no pertenece a los autores de estas piezas ni está avalado por ellos.
+
+
+LECTURA DE SENSORES
+
+LibreHardwareMonitorLib 0.9.6
+  Licencia: Mozilla Public License 2.0 (mpl-2.0.txt)
+  Código:   https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6
+
+BlackSharp.Core 1.0.7
+  Autor:    Florian K.
+  Licencia: Mozilla Public License 2.0 (mpl-2.0.txt)
+  Código:   https://github.com/Blacktempel/BlackSharp/tree/c70b735c6cec123ee8a046ac4a0bc6c606f52cf0
+
+DiskInfoToolkit 1.1.2
+  Autor:    Florian K.
+  Licencia: Mozilla Public License 2.0 (mpl-2.0.txt)
+  Código:   https://github.com/Blacktempel/DiskInfoToolkit/tree/25319eae5781e75bcf141e844ceab2afe94d40ea
+
+RAMSPDToolkit-NDD 1.4.2
+  Autor:    Florian K.
+  Licencia: Mozilla Public License 2.0 (mpl-2.0.txt)
+  Código:   https://github.com/Blacktempel/RAMSPDToolkit/tree/3b47b960e0830fef344624ad5e389675d5f0a1ce
+
+HidSharp 2.6.4
+  Copyright 2010-2025 James F. Bellinger
+  Licencia: Apache License 2.0 (hidsharp.txt)
+
+Mono.Posix.NETStandard 1.0.0
+  Copyright (c) Microsoft Corporation y colaboradores de Mono
+  Licencia: MIT, con partes de otros autores (mono.txt)
+
+PawnIO.Modules 0.1.6
+  Vienen dentro de LibreHardwareMonitorLib.
+  Licencia: GNU Lesser General Public License 2.1 (lgpl-2.1.txt)
+  Código:   pawnio-modules-0.1.6.zip, en esta carpeta
+
+
+CONTROLADOR
+
+PawnIO 2.2.0.0
+  Autor:    namazso (https://pawnio.eu)
+  Es la versión oficial, sin modificar. Tiene condiciones propias, que permiten
+  redistribuirla así. Se instala como un programa aparte.
+
+
+.NET Y WINDOWS
+
+Microsoft.NETCore.App.Runtime.win-x64 10.0.16
+  Licencia: MIT (dotnet.txt), con partes de otros autores (dotnet-terceros.txt)
+
+Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.16
+  Licencia: MIT (dotnet.txt)
+
+System.CodeDom 10.0.2
+System.Diagnostics.EventLog 10.0.16
+System.IO.Ports 10.0.3
+System.Management 10.0.2
+System.ServiceProcess.ServiceController 10.0.16
+  Copyright (c) Microsoft Corporation
+  Licencia: MIT (dotnet.txt), con partes de otros autores (dotnet-terceros.txt)
+
+Microsoft.Windows.SDK.NET.Ref 10.0.22000.57
+  Copyright (c) Microsoft Corporation
+  Licencia: la del SDK de Windows (https://aka.ms/WinSDKLicenseURL)
+
+
+BIBLIOTECA DE LA BARRA DE TAREAS
+
+Se compila con Zig, que agrega partes propias y de MinGW-w64.
+  Zig:       MIT (zig.txt)
+  MinGW-w64: Zope Public License 2.1 y otras (mingw-w64.txt)
