@@ -6,6 +6,7 @@
 #define EventSourceKey "SYSTEM\CurrentControlSet\Services\EventLog\Application\pulsebar"
 #define BarExe "{app}\bar\Pulsebar.Bar.exe"
 #define ServiceExe "{app}\sensors\Pulsebar.SensorService.exe"
+#define TaskbarLibraries "Pulsebar.Taskbar.*.dll"
 
 [Setup]
 AppId={#AppId}
@@ -56,6 +57,7 @@ Type: files; Name: "{app}\replacing"
 Type: files; Name: "{app}\first-start.lnk"
 Type: filesandordirs; Name: "{app}\bar.previous"
 Type: filesandordirs; Name: "{app}\sensors.previous"
+Type: filesandordirs; Name: "{app}\in-use"
 
 [Code]
 const
@@ -198,8 +200,41 @@ begin
   end;
 end;
 
+function InUseFolder: String;
+begin
+  Result := ExpandConstant('{app}\in-use');
+end;
+
+procedure DiscardFile(Name: String);
+var
+  Discarded: String;
+begin
+  if not DeleteFile(Name) and ForceDirectories(InUseFolder) then
+  begin
+    Discarded := GenerateUniqueName(InUseFolder, '.dll');
+
+    if RenameFile(Name, Discarded) then
+      RestartReplace(Discarded, '');
+  end;
+end;
+
+procedure DiscardTaskbarLibraries(Folder: String);
+var
+  Found: TFindRec;
+begin
+  if FindFirst(Folder + '\{#TaskbarLibraries}', Found) then
+  try
+    repeat
+      DiscardFile(Folder + '\' + Found.Name);
+    until not FindNext(Found);
+  finally
+    FindClose(Found);
+  end;
+end;
+
 function RemoveFolder(Folder: String): Boolean;
 begin
+  DiscardTaskbarLibraries(Folder);
   Result := not DirExists(Folder) or DelTree(Folder, True, True, True);
 end;
 
@@ -264,6 +299,8 @@ end;
 procedure AcceptNewVersion;
 begin
   MustRestore := False;
+
+  RemoveFolder(InUseFolder);
 
   if not FileExists(ReplacingMark) or DeleteFile(ReplacingMark) then
     RemovePreviousFolders;
@@ -472,9 +509,16 @@ begin
     end;
 
     RemoveStartupEntries;
+    DiscardTaskbarLibraries(ExpandConstant('{app}\bar'));
   end
   else if CurUninstallStep = usPostUninstall then
   begin
+    if DirExists(InUseFolder) then
+    begin
+      RestartReplace(InUseFolder, '');
+      RestartReplace(ExpandConstant('{app}'), '');
+    end;
+
     if SuppressibleMsgBox('¿Quitar también la configuración de PulseBar?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
       RemoveSettings;
 

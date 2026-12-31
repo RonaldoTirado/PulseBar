@@ -82,6 +82,10 @@ if (Test-Path $artifacts) {
 
 Publish-Project 'Pulsebar.Bar' 'bar'
 Publish-Project 'Pulsebar.SensorService' 'sensors'
+if (-not (Test-Path (Join-Path $artifacts "publish\bar\Pulsebar.Taskbar.$version.dll"))) {
+    throw 'Falta la biblioteca de la barra de tareas.'
+}
+
 Assert-FileVersion (Join-Path $artifacts 'publish\bar\Pulsebar.Bar.exe')
 Assert-FileVersion (Join-Path $artifacts 'publish\sensors\Pulsebar.SensorService.exe')
 

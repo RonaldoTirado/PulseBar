@@ -10,7 +10,7 @@ Privilegios: la barra corre con permisos normales. Solo una parte separada, que 
 
 Datos: nunca se conecta a internet. Solo guarda la configuración, no las mediciones.
 
-Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
+Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El [fondo de la barra de tareas de Windows](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se aprobó el 2026-12-31. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
 
 - [Decisiones tomadas](docs/decisiones-tomadas.md)
 - [Preguntas abiertas](docs/preguntas-abiertas.md)
@@ -20,7 +20,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - [Monolito modular con núcleo aislado](docs/decisiones-tomadas.md#monolito-modular-con-núcleo-aislado) (arquitectura hexagonal). Módulos del núcleo: mediciones, niveles y configuración.
 - Dos piezas en ejecución desde el mismo código: la barra (permisos normales) y el lector de sensores (permisos de administrador).
 - [Configuración en un archivo JSON](docs/02-base-de-datos.md) en el perfil del usuario. El lector de sensores nunca lo lee.
-- [C# con .NET 10](docs/03-backend.md#1-lenguaje-y-plataforma) para el núcleo y el lector de sensores.
+- [C# con .NET 10](docs/03-backend.md#1-lenguaje-y-plataforma) para el núcleo y el lector de sensores. [C++ con Zig](docs/decisiones-tomadas.md#c-con-zig-para-la-biblioteca-nativa) para la biblioteca que cambia el fondo de la barra de tareas.
 - [LibreHardwareMonitor con PawnIO](docs/03-backend.md#2-lectura-de-la-temperatura-de-la-cpu) para la temperatura de la CPU, solo en lectura.
 - El lector de sensores es un [servicio de Windows](docs/03-backend.md#3-ejecución-del-lector-de-sensores), sin red e instalado en `Program Files`. [Retira sus privilegios al arrancar](docs/decisiones-tomadas.md#privilegios-retirados-al-arrancar).
 - La barra lee los usos y las temperaturas de GPU y disco (el disco, directamente de Windows); el servicio, [solo las de CPU y RAM](docs/03-backend.md#5-quién-lee-cada-medición).
@@ -29,6 +29,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - La barra es [texto compacto con etiquetas](docs/04-frontend.md#2-aspecto-de-la-barra). Fija, [se atenúa bajo el puntero](docs/decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero).
 - Como opción, la barra es una [franja reservada](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) en el borde superior.
 - La barra muestra [su icono con el nombre, el estado de internet, la fecha y la hora](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas). El estado de internet se le pide a Windows, sin conectarse.
+- El [fondo de la barra de tareas](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se cambia con una biblioteca nativa cargada en el Explorador. [Vuelve al normal al salir](docs/decisiones-tomadas.md#fondo-normal-al-salir-de-pulsebar).
 - Se instala con un [instalador de Inno Setup](docs/03-backend.md#6-instalación) que incluye .NET y PawnIO.
 - [Amenazas y controles](docs/05-seguridad-e-integraciones.md#3-amenazas-y-controles). Verificación con ASVS 5.0, nivel 2 en lo que aplique.
 - Errores y rechazos en el [registro de eventos de Windows](docs/03-backend.md#7-registro-de-eventos).
@@ -45,6 +46,8 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - Buscar secretos: `mise run secrets`
 - Todas las comprobaciones: `mise run check`
 - Compilar: `mise run build`
+- Compilar solo la biblioteca nativa: `mise run native`
+- Abrir la barra sin instalarla: `mise run start`
 - Pruebas: `mise run test`
 - Lint: `mise run lint`
 - Formato: `mise run format`
@@ -136,8 +139,9 @@ Orden aprobado:
 15. Verificación final (hecha)
 16. Franja reservada (hecha): 16.1 modo guardado, 16.2 franja en pantalla
 17. Icono, internet, fecha y hora (hecha): 17.1 ajustes guardados, 17.2 estado de internet, 17.3 barra y configuración
+18. Fondo de la barra de tareas (hecha): 18.1 ajuste guardado, 18.2 biblioteca nativa, 18.3 menú y reinicios, 18.4 instalador
 
-Las fases 7, 8, 13 y 15 instalan cosas como administrador: pedir autorización en cada una.
+Las fases 7, 8, 13, 15 y 18 instalan cosas como administrador: pedir autorización en cada una.
 
 ## Git
 

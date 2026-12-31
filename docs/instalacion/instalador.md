@@ -50,6 +50,7 @@ sequenceDiagram
 | Sistema | Windows 11 de 64 bits (x64) |
 | Actualizar | Conserva la configuración y la elección de inicio con Windows |
 | Inicio con Windows | Lo activa la propia barra, en el usuario que la usa y no en el administrador que instala |
+| [Biblioteca nativa](../backend/biblioteca-de-la-barra-de-tareas.md) en uso | El Explorador puede tenerla cargada. Se aparta en `in-use` y Windows la borra al reiniciar. El nombre del archivo lleva la versión, para que el Explorador cargue la nueva |
 | Desinstalar | Pregunta si quitar la configuración y PawnIO. Por defecto, los conserva |
 | Falla antes de terminar | Repone la versión anterior y la vuelve a abrir |
 | Se corta a mitad de la copia | Una marca lo recuerda. Al repetir la instalación se parte de la versión completa |
@@ -89,6 +90,8 @@ En el portátil, con permisos de administrador concedidos en cada paso:
 | Quitar la configuración con un enlace como trampa | El archivo ajeno quedó intacto |
 | Actualizar desde una consola de administrador | La barra se abrió con permisos normales |
 | Desinstalar | No quedó nada, salvo lo que se eligió conservar |
+| Reinstalar con la biblioteca nativa en uso | La apartó, y el fondo elegido volvió solo |
+| Desinstalar con la biblioteca nativa en uso | Volvió el fondo normal. Solo quedó la biblioteca apartada, con su borrado pedido para el reinicio |
 
 Los pasos se ejecutaron en modo silencioso. Las dos preguntas de la desinstalación se respondieron en sus ventanas reales.
 
@@ -105,6 +108,7 @@ Los pasos se ejecutaron en modo silencioso. Las dos preguntas de la desinstalaci
 
 ## 7. Riesgos que quedan
 
+- Si el Explorador tenía cargada la biblioteca nativa, la carpeta `in-use` queda en `Program Files` hasta reiniciar el equipo. Se comprobó que el borrado queda pedido, no el reinicio.
 - El instalador no está firmado: Windows puede mostrar un aviso de autor desconocido. Su huella SHA-256 permite comprobar que es el generado.
 - Al quitar PawnIO, su desinstalador dejó algunos archivos suyos en el equipo. No impidieron volver a instalarlo.
 - No se revisaron a la vista las pantallas del asistente.
