@@ -120,6 +120,20 @@ public class BarSettingsTests
     }
 
     [Fact]
+    public void InternetAndDateTimeAreShownAndHiddenSeparately()
+    {
+        var withoutInternet = BarSettings.Default.WithInternet(false);
+        var withoutDateTime = BarSettings.Default.WithDateTime(false);
+
+        Assert.True(BarSettings.Default.ShowsInternet);
+        Assert.True(BarSettings.Default.ShowsDateTime);
+        Assert.Equal((false, true), (withoutInternet.ShowsInternet, withoutInternet.ShowsDateTime));
+        Assert.Equal((true, false), (withoutDateTime.ShowsInternet, withoutDateTime.ShowsDateTime));
+        Assert.True(withoutInternet.WithInternet(true).ShowsInternet);
+        Assert.False(withoutInternet.WithReservedSpace(true).ShowsInternet);
+    }
+
+    [Fact]
     public void ChangesAccumulateWithoutModifyingTheOriginal()
     {
         var visibility = ComponentVisibility.FromHiddenIds(["gpu-2"]);

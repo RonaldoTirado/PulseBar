@@ -5,7 +5,7 @@ using Pulsebar.Core.Measurements;
 
 namespace Pulsebar.Core.Settings;
 
-public sealed class BarSettings
+public sealed record BarSettings
 {
     public const int MinimumOpacityPercent = 30;
     public const int MaximumOpacityPercent = 100;
@@ -13,23 +13,25 @@ public sealed class BarSettings
 
     private const int DefaultOpacityPercent = 80;
 
-    private readonly ImmutableDictionary<Metric, Thresholds> _thresholds;
-
-    private BarSettings(
-        ImmutableDictionary<Metric, Thresholds> thresholds,
-        int opacityPercent,
-        ComponentVisibility visibility,
-        BarPlacement placement,
-        bool reservesSpace)
+    private BarSettings()
     {
-        _thresholds = thresholds;
-        OpacityPercent = opacityPercent;
-        Visibility = visibility;
-        Placement = placement;
-        ReservesSpace = reservesSpace;
     }
 
-    public static BarSettings Default { get; } = new(
+    public static BarSettings Default { get; } = new();
+
+    public int OpacityPercent { get; private init; } = DefaultOpacityPercent;
+
+    public ComponentVisibility Visibility { get; private init; } = ComponentVisibility.AllVisible;
+
+    public BarPlacement Placement { get; private init; } = BarPlacement.Initial;
+
+    public bool ReservesSpace { get; private init; }
+
+    public bool ShowsInternet { get; private init; } = true;
+
+    public bool ShowsDateTime { get; private init; } = true;
+
+    private ImmutableDictionary<Metric, Thresholds> ThresholdsByMetric { get; init; } =
         new Dictionary<Metric, Thresholds>
         {
             [Metric.Usage] = new(high: 60, critical: 80),
@@ -37,19 +39,7 @@ public sealed class BarSettings
             [Metric.GpuTemperature] = new(high: 60, critical: 80),
             [Metric.RamTemperature] = new(high: 60, critical: 80),
             [Metric.DiskTemperature] = new(high: 60, critical: 80),
-        }.ToImmutableDictionary(),
-        DefaultOpacityPercent,
-        ComponentVisibility.AllVisible,
-        BarPlacement.Initial,
-        reservesSpace: false);
-
-    public int OpacityPercent { get; }
-
-    public ComponentVisibility Visibility { get; }
-
-    public BarPlacement Placement { get; }
-
-    public bool ReservesSpace { get; }
+        }.ToImmutableDictionary();
 
     public static int GetMaximumThreshold(Metric metric)
     {
@@ -58,7 +48,7 @@ public sealed class BarSettings
 
     public Thresholds GetThresholds(Metric metric)
     {
-        return _thresholds[metric];
+        return ThresholdsByMetric[metric];
     }
 
     public bool TryWithThresholds(
@@ -72,12 +62,7 @@ public sealed class BarSettings
             && critical <= GetMaximumThreshold(metric);
 
         updated = isValid
-            ? new BarSettings(
-                _thresholds.SetItem(metric, new Thresholds(high, critical)),
-                OpacityPercent,
-                Visibility,
-                Placement,
-                ReservesSpace)
+            ? this with { ThresholdsByMetric = ThresholdsByMetric.SetItem(metric, new Thresholds(high, critical)) }
             : null;
 
         return isValid;
@@ -87,23 +72,33 @@ public sealed class BarSettings
     {
         var isValid = percent is >= MinimumOpacityPercent and <= MaximumOpacityPercent;
 
-        updated = isValid ? new BarSettings(_thresholds, percent, Visibility, Placement, ReservesSpace) : null;
+        updated = isValid ? this with { OpacityPercent = percent } : null;
 
         return isValid;
     }
 
     public BarSettings WithVisibility(ComponentVisibility visibility)
     {
-        return new BarSettings(_thresholds, OpacityPercent, visibility, Placement, ReservesSpace);
+        return this with { Visibility = visibility };
     }
 
     public BarSettings WithPlacement(BarPlacement placement)
     {
-        return new BarSettings(_thresholds, OpacityPercent, Visibility, placement, ReservesSpace);
+        return this with { Placement = placement };
     }
 
     public BarSettings WithReservedSpace(bool reservesSpace)
     {
-        return new BarSettings(_thresholds, OpacityPercent, Visibility, Placement, reservesSpace);
+        return this with { ReservesSpace = reservesSpace };
+    }
+
+    public BarSettings WithInternet(bool isShown)
+    {
+        return this with { ShowsInternet = isShown };
+    }
+
+    public BarSettings WithDateTime(bool isShown)
+    {
+        return this with { ShowsDateTime = isShown };
     }
 }

@@ -98,6 +98,32 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal(BarAnchor.TopLeft, loaded.Settings.Placement.Anchor);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void InternetAndDateTimeAreLoadedBackSeparately(bool showsInternet, bool showsDateTime)
+    {
+        _store.Save(CreateCustomSettings().WithInternet(showsInternet).WithDateTime(showsDateTime));
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal((showsInternet, showsDateTime), (loaded.Settings.ShowsInternet, loaded.Settings.ShowsDateTime));
+    }
+
+    [Fact]
+    public void AFileSavedBeforeInternetAndDateTimeExistedShowsBoth()
+    {
+        WriteFile("{ \"opacity_percent\": 50, \"reserves_space\": true }");
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.True(loaded.Settings.ShowsInternet);
+        Assert.True(loaded.Settings.ShowsDateTime);
+        Assert.True(loaded.Settings.ReservesSpace);
+    }
+
     [Fact]
     public void SavingReplacesTheFileAndLeavesNoTemporaryCopy()
     {
@@ -237,6 +263,12 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [InlineData("{ \"reserves_space\": \"true\" }")]
     [InlineData("{ \"reserves_space\": null }")]
     [InlineData("{ \"reserves_space\": [true] }")]
+    [InlineData("{ \"shows_internet\": 0 }")]
+    [InlineData("{ \"shows_internet\": \"false\" }")]
+    [InlineData("{ \"shows_internet\": null }")]
+    [InlineData("{ \"shows_date_time\": 0 }")]
+    [InlineData("{ \"shows_date_time\": \"false\" }")]
+    [InlineData("{ \"shows_date_time\": null }")]
     [InlineData("{ \"placement\": 5 }")]
     [InlineData("{ \"placement\": { \"monitor\": \"a\" } }")]
     [InlineData("{ \"placement\": { \"anchor\": \"bottom\", \"positions\": {} } }")]

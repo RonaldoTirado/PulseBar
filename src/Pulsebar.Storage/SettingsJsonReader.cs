@@ -32,7 +32,18 @@ internal sealed class SettingsJsonReader
         reader.ReadThresholds(document.RootElement);
         reader.ReadOpacity(document.RootElement);
         reader.ReadHiddenComponents(document.RootElement);
-        reader.ReadReservedSpace(document.RootElement);
+        reader.ReadSwitch(
+            document.RootElement,
+            SettingsFields.ReservesSpace,
+            (settings, isOn) => settings.WithReservedSpace(isOn));
+        reader.ReadSwitch(
+            document.RootElement,
+            SettingsFields.ShowsInternet,
+            (settings, isOn) => settings.WithInternet(isOn));
+        reader.ReadSwitch(
+            document.RootElement,
+            SettingsFields.ShowsDateTime,
+            (settings, isOn) => settings.WithDateTime(isOn));
         reader.ReadPlacement(document.RootElement);
 
         return new LoadedSettings(
@@ -98,13 +109,13 @@ internal sealed class SettingsJsonReader
         Apply(isValid, isValid ? _settings.WithVisibility(ReadVisibility(components)) : null);
     }
 
-    private void ReadReservedSpace(JsonElement root)
+    private void ReadSwitch(JsonElement root, string name, Func<BarSettings, bool, BarSettings> change)
     {
-        if (root.TryGetProperty(SettingsFields.ReservesSpace, out var element))
+        if (root.TryGetProperty(name, out var element))
         {
             var isValid = element.ValueKind is JsonValueKind.True or JsonValueKind.False;
 
-            Apply(isValid, isValid ? _settings.WithReservedSpace(element.GetBoolean()) : null);
+            Apply(isValid, isValid ? change(_settings, element.GetBoolean()) : null);
         }
     }
 
