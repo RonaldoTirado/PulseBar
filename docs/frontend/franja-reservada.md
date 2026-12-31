@@ -36,7 +36,7 @@ sequenceDiagram
 | Caso | Qué ocurre |
 | --- | --- |
 | Monitor | El de la barra flotante. Si no está conectado, el principal |
-| Alineación | La del lugar predefinido. Al centro si la barra se colocó a mano |
+| Alineación | La del lugar predefinido, entre el [icono y el bloque derecho](icono-internet-fecha-y-hora.md). Al centro si la barra se colocó a mano |
 | Alto | El mismo que el de la barra flotante |
 | Los componentes no caben a lo ancho | Se reducen hasta que caben todos |
 | Fondo | Opaco. La opacidad elegida se conserva para la barra flotante |

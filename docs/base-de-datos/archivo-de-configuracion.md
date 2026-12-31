@@ -32,6 +32,8 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
   "opacity_percent": 80,
   "hidden_components": [],
   "reserves_space": false,
+  "shows_internet": true,
+  "shows_date_time": true,
   "placement": {
     "anchor": "top_center",
     "monitor": "monitor-1",
@@ -42,7 +44,7 @@ Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
 }
 ```
 
-Un campo ausente toma su valor inicial y uno desconocido se ignora. `reserves_space` indica si está activa la [franja reservada](../decisiones-tomadas.md#franja-reservada-en-el-borde-superior); solo admite `true` o `false`. En `placement`, `anchor` es el [lugar predefinido](../frontend/posicion-y-monitores.md): `top_left`, `top_center` o `top_right`. `monitor` y `positions` se llenan al mover la barra a mano; las claves son los identificadores que Windows da a cada monitor.
+Un campo ausente toma su valor inicial y uno desconocido se ignora. `reserves_space` indica si está activa la [franja reservada](../decisiones-tomadas.md#franja-reservada-en-el-borde-superior); solo admite `true` o `false`, igual que `shows_internet` y `shows_date_time`, que indican si se ven [internet, y la fecha con la hora](../frontend/icono-internet-fecha-y-hora.md). En `placement`, `anchor` es el [lugar predefinido](../frontend/posicion-y-monitores.md): `top_left`, `top_center` o `top_right`. `monitor` y `positions` se llenan al mover la barra a mano; las claves son los identificadores que Windows da a cada monitor.
 
 ## 3. Lectura
 

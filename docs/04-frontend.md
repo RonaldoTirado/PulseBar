@@ -22,7 +22,7 @@ flowchart TD
 Ejemplo con valores inventados:
 
 ```text
-i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°
+[icono]  i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°  │  [internet]  jue 31 dic  12:30 a. m.
 ```
 
 - Fondo oscuro semitransparente y texto claro.
@@ -31,6 +31,11 @@ i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SS
 - La opacidad del fondo va de 30 % a 100 %, con 80 % al inicio. El texto es opaco, salvo con el puntero encima.
 - Con el puntero encima, toda la barra fija [baja a un 15 %](decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero), también el texto.
 - Como [franja reservada](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), ocupa todo el borde superior, es opaca y no se atenúa. Los valores van a la izquierda, al centro o a la derecha, según el lugar predefinido.
+- El icono de PulseBar va en el extremo izquierdo; el estado de internet, la fecha y la hora, en el derecho. Es igual [en las dos formas](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) de la barra.
+- El estado de internet es [un símbolo sin texto](decisiones-tomadas.md#internet-como-icono-con-barras).
+- La fecha y la hora se escriben [como `jue 31 dic  12:30 a. m.`](decisiones-tomadas.md#fecha-corta-con-la-hora-de-windows), con 12 o 24 horas según Windows.
+- Internet, y la fecha con la hora, [se ocultan con una casilla cada uno](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora) en la configuración.
+- En la franja, el icono y el bloque derecho van pegados a los bordes de la pantalla. Los valores se alinean en el espacio que queda entre ambos.
 - La CPU y las GPU se muestran [con el nombre de su modelo](decisiones-tomadas.md#procesador-con-su-nombre).
 - Un componente sin temperatura muestra solo su uso.
 - Una GPU apagada muestra "en reposo" en lugar de sus números.
@@ -40,6 +45,14 @@ i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SS
 | Normal | Claro |
 | Alto | Ámbar |
 | Crítico | Rojo |
+
+| Internet | Símbolo | Color |
+| --- | --- | --- |
+| Wi-Fi con internet | Wi-Fi, con más o menos arcos según la señal | Claro |
+| Cable con internet | Cable | Claro |
+| Red sin internet | El de la conexión, con aviso | Ámbar |
+| Sin red | Tachado | Rojo |
+| Windows no entrega el estado | Un guion | Claro |
 
 El motivo está en [texto compacto con etiquetas](decisiones-tomadas.md#texto-compacto-con-etiquetas).
 

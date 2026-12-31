@@ -15,7 +15,7 @@ flowchart TD
 
 | Pieza | Responsabilidad |
 | --- | --- |
-| `BarSettings` | Límites, opacidad, visibilidad y franja reservada, con sus valores iniciales |
+| `BarSettings` | Límites, opacidad, visibilidad, franja reservada, internet y fecha con hora, con sus valores iniciales |
 | `ComponentVisibility` | Qué componentes se ven y cuáles se pueden ocultar |
 | `Component` | Un componente detectado, con su identificador y su nombre |
 | `Metric` | Cada medición que tiene límites propios |
@@ -31,6 +31,8 @@ La configuración es inmutable (immutable): un cambio crea una nueva y nunca alt
 | Opacidad | De 30 % a 100 % | 80 % |
 | Componentes | Al menos uno visible | Todos visibles |
 | Franja reservada | Activada o desactivada | Desactivada |
+| Internet visible | Activado o desactivado | Activado |
+| Fecha con hora visible | Activada o desactivada | Activada |
 
 Visibilidad:
 

@@ -15,9 +15,9 @@ flowchart TD
         S["Servicio lector<br/>servicio de Windows"]
         P["PawnIO<br/>controlador (driver)"]
     end
-    H["Equipo<br/>CPU, GPU, RAM y discos"]
+    H["Equipo<br/>CPU, GPU, RAM, discos y estado de la red"]
     B --> J
-    B -->|"usos, GPU y discos"| H
+    B -->|"usos, GPU, discos y estado de internet"| H
     B -->|"canal con nombre (named pipe)"| S
     S --> P
     P -->|"temperaturas de CPU y RAM"| H
@@ -35,6 +35,9 @@ sequenceDiagram
     participant K as "Núcleo (core)"
     loop Cada 2 segundos, con la barra visible
         B->>W: Lee los usos y los discos
+        opt Internet visible
+            B->>W: Lee el estado y la señal de internet
+        end
         B->>W: Comprueba si cada GPU está encendida
         opt GPU encendida
             B->>W: Lee su uso y su temperatura
@@ -47,7 +50,7 @@ sequenceDiagram
         end
         B->>K: Entrega las mediciones y los límites
         K-->>B: Nivel de cada valor
-        B->>B: Actualiza números y colores
+        B->>B: Actualiza números, colores, fecha y hora
     end
 ```
 
@@ -69,6 +72,7 @@ sequenceDiagram
 | --- | --- |
 | El servicio o PawnIO | Faltan las temperaturas de CPU y RAM; lo demás sigue |
 | Una GPU o un disco no responde | Ese valor aparece como no disponible |
+| Windows no entrega el estado de internet | Aparece un guion; lo demás sigue |
 | El archivo de configuración | Se usan los valores iniciales en lo que falle |
 | La barra | El servicio queda en reposo |
 

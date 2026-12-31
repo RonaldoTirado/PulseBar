@@ -49,6 +49,7 @@ El límite de confianza (trust boundary) principal es el canal. Los otros puntos
 | Suplantación del servicio | [La barra comprueba quién responde y descarta valores imposibles](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Fallo en esa comprobación |
 | Denegación de servicio en el canal | [Límites de tiempo, tamaño y conexiones](03-backend.md#4-comunicación-entre-la-barra-y-el-servicio) | Otro programa del usuario puede ocupar las conexiones |
 | Divulgación de información | [Solo salen temperaturas, sin conexión a internet](decisiones-tomadas.md#sin-conexión-a-internet) | Otro programa del usuario puede leer las temperaturas |
+| Divulgación de la red del usuario | [No se lee, guarda ni registra el nombre de la red](decisiones-tomadas.md#internet-como-icono-con-barras) | Quien vea la pantalla sabe si hay conexión |
 | Repudio: abusos sin rastro | [Registro de las peticiones rechazadas](03-backend.md#7-registro-de-eventos) | Un administrador puede borrar el registro |
 | Dependencias con fallos conocidos | Versiones exactas y análisis al cerrar cada fase | Sin avisos entre una versión y otra |
 

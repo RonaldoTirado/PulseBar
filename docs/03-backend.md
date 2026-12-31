@@ -75,13 +75,14 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    B["Barra<br/>permisos normales"] --> U["Uso de CPU, GPU, RAM y disco<br/>Temperatura de GPU y disco"]
+    B["Barra<br/>permisos normales"] --> U["Uso de CPU, GPU, RAM y disco<br/>Temperatura de GPU y disco<br/>Estado y señal de internet"]
     S["Servicio lector<br/>permisos de administrador"] --> T["Temperatura de CPU<br/>Temperatura de RAM, si hay sensor"]
     S -->|"canal con nombre (named pipe)"| B
 ```
 
 - Las dos piezas usan LibreHardwareMonitorLib. La excepción es el disco: la barra pide su actividad y su temperatura [directamente a Windows](decisiones-tomadas.md#disco-leído-directamente-de-windows).
-- Si el servicio falla, la barra conserva todos los usos y las temperaturas de GPU y disco.
+- El estado y la señal de internet se piden [a Windows](decisiones-tomadas.md#estado-de-internet-con-la-función-de-windows), con permisos normales. No se abre ninguna conexión ni se lee el nombre de la red.
+- Si el servicio falla, la barra conserva todos los usos, las temperaturas de GPU y disco y el estado de internet.
 - Comprobado en el portátil sin permisos elevados, sin usar la biblioteca: Windows entrega la actividad y la temperatura del disco, y el controlador de NVIDIA, el uso y la temperatura de la GPU.
 - El motivo está en [la barra lee lo que no exige privilegios](decisiones-tomadas.md#la-barra-lee-lo-que-no-exige-privilegios).
 

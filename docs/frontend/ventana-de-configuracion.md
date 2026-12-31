@@ -2,7 +2,7 @@
 
 # Ventana de configuración
 
-Permite cambiar los límites, los componentes visibles, la posición, la opacidad y el inicio con Windows. Se abre con "Configuración" desde el [icono](icono-e-interaccion.md).
+Permite cambiar los límites, los componentes visibles, si se ven internet y la fecha con la hora, la posición, la opacidad y el inicio con Windows. Se abre con "Configuración" desde el [icono](icono-e-interaccion.md).
 
 ## 1. Qué se construyó
 
@@ -22,6 +22,7 @@ flowchart TD
 - Los dos límites de una fila se validan juntos, al salir de la fila, al pulsar Intro o al cerrar la ventana.
 - Un límite no válido se rechaza: vuelve el anterior y se explica por qué.
 - El último componente visible no se puede ocultar: su casilla queda desactivada.
+- Internet, y la fecha con la hora, tienen [una casilla cada uno](icono-internet-fecha-y-hora.md) y se pueden ocultar los dos.
 - La posición ofrece tres [lugares predefinidos](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra). Si la barra se movió a mano, ninguno queda marcado y la ventana lo explica. Mientras se mueve tampoco hay ninguno marcado, para poder elegir cualquiera.
 - Con la [franja reservada](franja-reservada.md), el lugar predefinido alinea sus valores y la opacidad se aplica al volver a la barra flotante.
 - La lista de componentes se actualiza sola si aparece o desaparece uno.

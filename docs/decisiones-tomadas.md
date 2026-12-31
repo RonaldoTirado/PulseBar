@@ -182,6 +182,7 @@ El producto nunca se conecta a internet. No envía datos, no busca versiones nue
 - **Justificación:** ningún dato sale del equipo y no existe la vía de una actualización falsa. El único usuario es quien genera cada versión.
 - **Descartado, avisar de versiones nuevas:** necesita un lugar donde publicarlas para una sola persona.
 - **Descartado, actualización automática:** quien controle las actualizaciones podría ejecutar código con permisos altos.
+- **Descartado, mostrar el clima:** un servicio externo vería la dirección IP y el lugar consultado, y habría que validar sus respuestas. Era opcional, y ni siquiera desactivado al inicio compensa perder esta garantía.
 - **Consecuencia:** el producto no avisa si una de sus piezas tiene un fallo de seguridad. Las dependencias se analizan al cerrar cada fase del desarrollo.
 
 ## Nombre PulseBar
@@ -493,5 +494,54 @@ Al ocultar la barra o salir, el espacio se libera. Al mostrarla, se reserva otra
 - **Consecuencia:** las ventanas maximizadas cambian de alto al activar, ocultar o mostrar la franja.
 - **Consecuencia:** para cambiarla de monitor hay que volver a la barra flotante, moverla y activar la franja de nuevo.
 - **Consecuencia:** se pierde una franja de pantalla mientras está activa. En pantalla completa Windows no respeta la reserva: la franja tapa el borde superior del juego o del video, salvo que el usuario cambie antes a la barra flotante.
+
+## Icono, internet, fecha y hora en las dos formas
+
+La barra muestra el icono de PulseBar a la izquierda, y el estado de internet, la fecha y la hora a la derecha. Aparecen igual en la barra flotante y en la [franja reservada](#franja-reservada-en-el-borde-superior).
+
+- **Justificación:** el usuario quiere ver lo mismo en los dos modos.
+- **Descartado, solo en la franja:** mantiene compacta la barra flotante, pero en ese modo no se verían.
+- **Consecuencia:** la [barra flotante](#barra-compacta-flotante) se alarga y tapa más de la ventana que tenga debajo.
+
+## Internet como icono con barras
+
+El estado de internet se muestra solo con un símbolo. Con Wi-Fi, sus arcos indican la señal por tramos. Con cable, es un símbolo de cable. Si hay red pero no internet, lleva un aviso en ámbar. Sin red, aparece tachado en rojo.
+
+El estado y la señal se le piden a Windows. El producto sigue [sin conectarse a internet](#sin-conexión-a-internet).
+
+- **Justificación:** es lo más corto, se reconoce de un vistazo y no depende de la consulta que exige el permiso de ubicación.
+- **Descartado, texto con porcentaje:** es exacto, pero es lo más largo y la consulta habitual del porcentaje [exige el permiso de ubicación](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes) de Windows.
+- **Descartado, icono con porcentaje:** exige el mismo permiso.
+- **Consecuencia:** la señal se ve por tramos, sin un número exacto.
+- **Consecuencia:** falta probar que las barras se lean con el permiso de ubicación desactivado. La documentación de Microsoft no las incluye entre las consultas afectadas.
+
+## Fecha corta con la hora de Windows
+
+La fecha muestra el día de la semana y el mes abreviados, en español y sin el año. La hora usa el formato corto de Windows, de 12 o 24 horas, sin segundos. Por ejemplo: `jue 31 dic  12:30 a. m.`
+
+- **Justificación:** el día de la semana es más útil que el año, y la hora sigue lo que el usuario eligió en Windows.
+- **Descartado, formato corto de Windows también en la fecha:** no dice el día de la semana y repite el reloj de la barra de tareas.
+- **Descartado, formato fijo de 24 horas:** es el más corto, pero ignora la configuración de Windows.
+- **Descartado, mostrar segundos:** la barra [se actualiza cada 2 segundos](#actualización-cada-2-segundos) e irían a saltos.
+- **Consecuencia:** el reloj se revisa cada segundo, así que el cambio de minuto puede verse hasta 1 segundo tarde.
+
+## Ocultar internet y fecha con hora
+
+En la configuración, junto a los componentes, hay una casilla para internet y otra para la fecha con la hora. Las dos están activadas al inicio, también al actualizar desde una versión anterior. El icono de PulseBar se ve siempre.
+
+- **Justificación:** permite acortar la barra flotante en lo que más la alarga.
+- **Descartado, ocultar también el icono:** es un ajuste más para algo que apenas ocupa espacio.
+- **Descartado, no ocultar ninguno:** no permite acortar la barra si estorba.
+- **Consecuencia:** suma dos ajustes que se guardan y validan.
+- **Consecuencia:** no cuentan como componentes. Sigue siendo obligatorio dejar visible al menos una CPU, GPU, RAM o disco.
+
+## Estado de internet con la función de Windows
+
+La barra lee el tipo de conexión, el acceso y las barras de señal con `Windows.Networking.Connectivity`, que forma parte de Windows. Solo la barra la usa.
+
+- **Justificación:** da los tres datos en una consulta, sin permisos elevados y sin conectarse a nada.
+- **Descartado, la función clásica de Wi-Fi:** su consulta de la conexión actual exige el permiso de ubicación.
+- **Descartado, comprobar internet con una petición propia:** rompe la regla de [no conectarse](#sin-conexión-a-internet).
+- **Consecuencia:** la barra incluye una biblioteca de Microsoft que ocupa unos 26 MB. Su versión la fija la de .NET.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)
