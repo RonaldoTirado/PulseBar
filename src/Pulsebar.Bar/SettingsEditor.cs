@@ -7,13 +7,17 @@ internal sealed class SettingsEditor : ObservableModel
 {
     private readonly BarController _controller;
     private readonly IStartup _startup;
+    private SettingsDraft _draft = SettingsDraft.Empty;
     private IReadOnlyList<ComponentRow> _components = [];
+    private bool? _wantedStartup;
     private int _opacityPercent;
+    private bool _canApply;
     private bool _hasUnsavedChanges;
     private bool _hasStartupFailure;
     private bool _isPlacedByHand;
     private bool _showsInternet;
     private bool _showsDateTime;
+    private bool _startsWithWindows;
 
     public SettingsEditor(BarController controller, IStartup startup)
     {
@@ -21,11 +25,11 @@ internal sealed class SettingsEditor : ObservableModel
         _startup = startup;
         Thresholds =
         [
-            new ThresholdRow(Metric.Usage, "Uso (%)", this),
-            new ThresholdRow(Metric.CpuTemperature, "Temperatura de CPU (°C)", this),
-            new ThresholdRow(Metric.GpuTemperature, "Temperatura de GPU (°C)", this),
-            new ThresholdRow(Metric.RamTemperature, "Temperatura de RAM (°C)", this),
-            new ThresholdRow(Metric.DiskTemperature, "Temperatura de disco (°C)", this),
+            new ThresholdRow(Metric.Usage, "Uso (%)", RefreshCanApply),
+            new ThresholdRow(Metric.CpuTemperature, "Temperatura de CPU (°C)", RefreshCanApply),
+            new ThresholdRow(Metric.GpuTemperature, "Temperatura de GPU (°C)", RefreshCanApply),
+            new ThresholdRow(Metric.RamTemperature, "Temperatura de RAM (°C)", RefreshCanApply),
+            new ThresholdRow(Metric.DiskTemperature, "Temperatura de disco (°C)", RefreshCanApply),
         ];
         Anchors =
         [
@@ -34,15 +38,20 @@ internal sealed class SettingsEditor : ObservableModel
             new AnchorRow(BarAnchor.TopRight, "Derecha superior", this),
         ];
         Refresh();
+        RefreshStartup();
     }
-
-    public BarSettings Settings => _controller.Settings;
 
     public IReadOnlyList<ThresholdRow> Thresholds { get; }
 
     public IReadOnlyList<AnchorRow> Anchors { get; }
 
     public bool IsPlacedByHand => _isPlacedByHand;
+
+    public bool CanApply
+    {
+        get => _canApply;
+        private set => Set(ref _canApply, value);
+    }
 
     public IReadOnlyList<ComponentRow> Components
     {
@@ -55,9 +64,9 @@ internal sealed class SettingsEditor : ObservableModel
         get => _opacityPercent;
         set
         {
-            if (value != Settings.OpacityPercent)
+            if (value is >= BarSettings.MinimumOpacityPercent and <= BarSettings.MaximumOpacityPercent)
             {
-                TryChange(settings => settings.TryWithOpacity(value, out var updated) ? updated : null);
+                Edit(_draft with { OpacityPercent = value });
             }
         }
     }
@@ -65,21 +74,22 @@ internal sealed class SettingsEditor : ObservableModel
     public bool ShowsInternet
     {
         get => _showsInternet;
-        set => TryChange(settings => settings.WithInternet(value));
+        set => Edit(_draft with { ShowsInternet = value });
     }
 
     public bool ShowsDateTime
     {
         get => _showsDateTime;
-        set => TryChange(settings => settings.WithDateTime(value));
+        set => Edit(_draft with { ShowsDateTime = value });
     }
 
     public bool StartsWithWindows
     {
-        get => _startup.IsEnabled();
+        get => _startsWithWindows;
         set
         {
-            HasStartupFailure = !_startup.TrySet(value);
+            _wantedStartup = value;
+            HasStartupFailure = false;
             RefreshStartup();
         }
     }
@@ -92,58 +102,120 @@ internal sealed class SettingsEditor : ObservableModel
 
     public bool HasUnsavedChanges => _hasUnsavedChanges;
 
-    public bool TryChange(Func<BarSettings, BarSettings?> change)
-    {
-        return _controller.TryChange(change);
-    }
-
     public void SetVisibility(Component component, bool isVisible)
     {
-        TryChange(settings => ChangeVisibility(settings, component, isVisible));
+        var detected = _controller.Components;
+        var current = _draft.Visibility ?? _controller.Settings.Visibility;
+
+        if (isVisible)
+        {
+            Edit(_draft with { Visibility = current.Show(component, detected) });
+        }
+        else if (current.TryHide(component, detected, out var updated))
+        {
+            Edit(_draft with { Visibility = updated });
+        }
     }
 
     public void ChooseAnchor(BarAnchor anchor)
     {
-        _controller.AnchorAt(anchor);
+        Edit(_draft with { Anchor = anchor });
     }
 
-    public void CommitThresholds()
+    public void Apply()
     {
-        foreach (var row in Thresholds)
+        var areLimitsValid = Thresholds.Select(row => row.Validate()).ToList().TrueForAll(isValid => isValid);
+
+        if (!CanApply || !areLimitsValid)
         {
-            row.Commit();
+            return;
         }
+
+        ApplySettings();
+        ApplyStartup();
+        Refresh();
     }
 
     public void RefreshStartup()
     {
-        Notify(nameof(StartsWithWindows));
+        var isEnabled = _startup.IsEnabled();
+        _wantedStartup = _wantedStartup == isEnabled ? null : _wantedStartup;
+        Set(ref _startsWithWindows, _wantedStartup ?? isEnabled, nameof(StartsWithWindows));
+        RefreshCanApply();
     }
 
     public void Refresh()
     {
+        var isMoving = _controller.Mode == BarMode.Moving;
+        var currentAnchor = isMoving ? null : _controller.Settings.Placement.ChosenAnchor;
+        _draft = _draft.Without(_controller.Settings, currentAnchor);
+        var shown = _draft.ApplyTo(_controller.Settings);
+
         foreach (var row in Thresholds)
         {
-            row.Refresh(Settings);
+            row.Refresh(_controller.Settings);
         }
-
-        var isMoving = _controller.Mode == BarMode.Moving;
-        var chosenAnchor = Settings.Placement.ChosenAnchor;
 
         foreach (var row in Anchors)
         {
-            row.Refresh(isMoving ? null : chosenAnchor);
+            row.Refresh(_draft.Anchor ?? currentAnchor);
         }
 
-        RefreshComponents();
-        Set(ref _isPlacedByHand, !isMoving && chosenAnchor is null, nameof(IsPlacedByHand));
-        Set(ref _showsInternet, Settings.ShowsInternet, nameof(ShowsInternet));
-        Set(ref _showsDateTime, Settings.ShowsDateTime, nameof(ShowsDateTime));
-        Set(ref _opacityPercent, Settings.OpacityPercent, nameof(OpacityPercent));
+        RefreshComponents(shown.Visibility);
+        Set(ref _isPlacedByHand, !isMoving && shown.Placement.ChosenAnchor is null, nameof(IsPlacedByHand));
+        Set(ref _showsInternet, shown.ShowsInternet, nameof(ShowsInternet));
+        Set(ref _showsDateTime, shown.ShowsDateTime, nameof(ShowsDateTime));
+        Set(ref _opacityPercent, shown.OpacityPercent, nameof(OpacityPercent));
         Set(ref _hasUnsavedChanges, _controller.HasUnsavedChanges, nameof(HasUnsavedChanges));
+        RefreshCanApply();
     }
 
-    private void RefreshComponents()
+    private void Edit(SettingsDraft draft)
+    {
+        _draft = draft;
+        Refresh();
+    }
+
+    private void RefreshCanApply()
+    {
+        CanApply = _draft != SettingsDraft.Empty
+            || _wantedStartup is not null
+            || Thresholds.Any(row => row.IsEdited);
+    }
+
+    private void ApplySettings()
+    {
+        var draft = _draft;
+        var limits = Thresholds.Where(row => row.IsEdited).Select(row => row.CreateChange()).ToList();
+
+        if (draft == SettingsDraft.Empty && limits.Count == 0)
+        {
+            return;
+        }
+
+        if (draft.Anchor is not null)
+        {
+            _controller.CancelMove();
+        }
+
+        _controller.TryChange(settings => limits.Aggregate(draft.ApplyTo(settings), (updated, change) => change(updated)));
+
+        foreach (var row in Thresholds)
+        {
+            row.Show(_controller.Settings);
+        }
+    }
+
+    private void ApplyStartup()
+    {
+        if (_wantedStartup is { } isWanted)
+        {
+            HasStartupFailure = !_startup.TrySet(isWanted);
+            RefreshStartup();
+        }
+    }
+
+    private void RefreshComponents(ComponentVisibility visibility)
     {
         var detected = _controller.Components;
 
@@ -152,27 +224,13 @@ internal sealed class SettingsEditor : ObservableModel
             Components = [.. detected.Select(component => new ComponentRow(component, this))];
         }
 
-        var visible = Settings.Visibility.SelectVisible(detected);
+        var visible = visibility.SelectVisible(detected);
 
         foreach (var row in Components)
         {
             var isVisible = visible.Contains(row.Component);
 
-            row.Refresh(isVisible, !isVisible || Settings.Visibility.TryHide(row.Component, detected, out _));
+            row.Refresh(isVisible, !isVisible || visibility.TryHide(row.Component, detected, out _));
         }
-    }
-
-    private BarSettings? ChangeVisibility(BarSettings settings, Component component, bool isVisible)
-    {
-        var detected = _controller.Components;
-
-        if (isVisible)
-        {
-            return settings.WithVisibility(settings.Visibility.Show(component, detected));
-        }
-
-        return settings.Visibility.TryHide(component, detected, out var updated)
-            ? settings.WithVisibility(updated)
-            : null;
     }
 }

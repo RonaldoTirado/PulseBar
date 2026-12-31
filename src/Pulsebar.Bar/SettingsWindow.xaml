@@ -32,10 +32,7 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <DataTemplate x:Key="ThresholdTemplate">
-            <Grid
-                Margin="0,0,0,6"
-                KeyDown="OnThresholdKeyDown"
-                LostKeyboardFocus="OnThresholdLostKeyboardFocus">
+            <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition />
                     <ColumnDefinition Width="98" />
@@ -84,74 +81,87 @@
                 IsChecked="{Binding IsChosen}" />
         </DataTemplate>
     </Window.Resources>
-    <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="20,16">
-            <TextBlock Style="{StaticResource TitleStyle}" Text="Límites" />
-            <Grid Margin="0,0,0,4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
-                    <ColumnDefinition Width="98" />
-                    <ColumnDefinition Width="98" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="Alto desde" />
-                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="Crítico desde" />
-            </Grid>
-            <ItemsControl
-                Focusable="False"
-                ItemTemplate="{StaticResource ThresholdTemplate}"
-                ItemsSource="{Binding Thresholds}" />
-            <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Componentes visibles" />
-            <ItemsControl
-                Focusable="False"
-                ItemTemplate="{StaticResource ComponentTemplate}"
-                ItemsSource="{Binding Components}" />
-            <CheckBox Margin="0,0,0,6" Content="Internet" IsChecked="{Binding ShowsInternet}" />
-            <CheckBox Margin="0,0,0,6" Content="Fecha y hora" IsChecked="{Binding ShowsDateTime}" />
-            <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Posición" />
-            <ItemsControl
-                Focusable="False"
-                ItemTemplate="{StaticResource AnchorTemplate}"
-                ItemsSource="{Binding Anchors}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Rows="1" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
-            <TextBlock
-                Margin="0,6,0,0"
-                Text="Ahora está donde la dejaste con Mover."
-                TextWrapping="Wrap"
-                Visibility="{Binding IsPlacedByHand, Converter={StaticResource VisibleWhenTrue}}" />
-            <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Opacidad del fondo" />
-            <DockPanel>
+    <DockPanel>
+        <Button
+            x:Name="ApplyButton"
+            MinWidth="96"
+            Margin="20,12,20,16"
+            Padding="12,5"
+            HorizontalAlignment="Right"
+            Click="OnApply"
+            Content="Aplicar"
+            DockPanel.Dock="Bottom"
+            IsDefault="True"
+            IsEnabled="{Binding CanApply}" />
+        <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,16">
+                <TextBlock Style="{StaticResource TitleStyle}" Text="Límites" />
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="98" />
+                        <ColumnDefinition Width="98" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="Alto desde" />
+                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="Crítico desde" />
+                </Grid>
+                <ItemsControl
+                    Focusable="False"
+                    ItemTemplate="{StaticResource ThresholdTemplate}"
+                    ItemsSource="{Binding Thresholds}" />
+                <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Componentes visibles" />
+                <ItemsControl
+                    Focusable="False"
+                    ItemTemplate="{StaticResource ComponentTemplate}"
+                    ItemsSource="{Binding Components}" />
+                <CheckBox Margin="0,0,0,6" Content="Internet" IsChecked="{Binding ShowsInternet}" />
+                <CheckBox Margin="0,0,0,6" Content="Fecha y hora" IsChecked="{Binding ShowsDateTime}" />
+                <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Posición" />
+                <ItemsControl
+                    Focusable="False"
+                    ItemTemplate="{StaticResource AnchorTemplate}"
+                    ItemsSource="{Binding Anchors}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
                 <TextBlock
-                    Width="48"
-                    DockPanel.Dock="Right"
-                    Text="{Binding Value, ElementName=OpacitySlider, StringFormat={}{0:0} %}"
-                    TextAlignment="Right" />
-                <Slider
-                    x:Name="OpacitySlider"
-                    AutomationProperties.Name="Opacidad del fondo"
-                    IsMoveToPointEnabled="True"
-                    IsSnapToTickEnabled="True"
-                    LargeChange="10"
-                    SmallChange="1"
-                    TickFrequency="1"
-                    Value="{Binding OpacityPercent, Delay=150}" />
-            </DockPanel>
-            <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Inicio" />
-            <CheckBox Content="Abrir PulseBar al iniciar sesión" IsChecked="{Binding StartsWithWindows}" />
-            <TextBlock
-                Margin="0,3,0,0"
-                Style="{StaticResource MessageStyle}"
-                Text="No se pudo cambiar el inicio con Windows."
-                Visibility="{Binding HasStartupFailure, Converter={StaticResource VisibleWhenTrue}}" />
-            <TextBlock
-                Margin="0,14,0,0"
-                Style="{StaticResource MessageStyle}"
-                Text="No se pudo guardar. Los cambios valen hasta cerrar PulseBar."
-                Visibility="{Binding HasUnsavedChanges, Converter={StaticResource VisibleWhenTrue}}" />
-        </StackPanel>
-    </ScrollViewer>
+                    Margin="0,6,0,0"
+                    Text="Ahora está donde la dejaste con Mover."
+                    TextWrapping="Wrap"
+                    Visibility="{Binding IsPlacedByHand, Converter={StaticResource VisibleWhenTrue}}" />
+                <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Opacidad del fondo" />
+                <DockPanel>
+                    <TextBlock
+                        Width="48"
+                        DockPanel.Dock="Right"
+                        Text="{Binding Value, ElementName=OpacitySlider, StringFormat={}{0:0} %}"
+                        TextAlignment="Right" />
+                    <Slider
+                        x:Name="OpacitySlider"
+                        AutomationProperties.Name="Opacidad del fondo"
+                        IsMoveToPointEnabled="True"
+                        IsSnapToTickEnabled="True"
+                        LargeChange="10"
+                        SmallChange="1"
+                        TickFrequency="1"
+                        Value="{Binding OpacityPercent}" />
+                </DockPanel>
+                <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Inicio" />
+                <CheckBox Content="Abrir PulseBar al iniciar sesión" IsChecked="{Binding StartsWithWindows}" />
+                <TextBlock
+                    Margin="0,3,0,0"
+                    Style="{StaticResource MessageStyle}"
+                    Text="No se pudo cambiar el inicio con Windows."
+                    Visibility="{Binding HasStartupFailure, Converter={StaticResource VisibleWhenTrue}}" />
+                <TextBlock
+                    Margin="0,14,0,0"
+                    Style="{StaticResource MessageStyle}"
+                    Text="No se pudo guardar. Los cambios valen hasta cerrar PulseBar."
+                    Visibility="{Binding HasUnsavedChanges, Converter={StaticResource VisibleWhenTrue}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>

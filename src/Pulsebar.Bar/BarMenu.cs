@@ -41,7 +41,7 @@ internal static class BarMenu
         {
             BarCommand.Move => "Mover",
             BarCommand.Fix => "Fijar",
-            BarCommand.ReserveSpace => "Reservar espacio",
+            BarCommand.ReserveSpace => "Barra completa",
             BarCommand.Hide => "Ocultar",
             BarCommand.Show => "Mostrar",
             BarCommand.Configure => "Configuración",

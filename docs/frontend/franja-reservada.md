@@ -13,7 +13,7 @@ sequenceDiagram
     participant V as "BarWindow"
     participant R as "TopEdgeReservation"
     participant W as "Windows"
-    U->>C: Marca "Reservar espacio"
+    U->>C: Marca "Barra completa"
     C->>V: Activa la franja
     V->>R: Pide el borde superior del monitor
     R->>W: Reserva el espacio
@@ -26,7 +26,7 @@ sequenceDiagram
 | Pieza | Responsabilidad |
 | --- | --- |
 | `BarSettings` | Recuerda si la franja está activa. Vive en el núcleo |
-| `BarMenu` y `TrayIcon` | Ofrecen "Reservar espacio" y muestran su marca |
+| `BarMenu` y `TrayIcon` | Ofrecen "Barra completa" y muestran su marca |
 | `BarWindow` | Cambia de forma y pide o libera el espacio |
 | `ISpaceReservation` | Contrato para reservar y liberar. Permite probar sin mover las ventanas del usuario |
 | `TopEdgeReservation` | Lo cumple con la función de Windows `SHAppBarMessage` |

@@ -649,4 +649,20 @@ Si el Explorador se cierra con el fondo cambiado, PulseBar lo aplica de nuevo cu
 - **Descartado, no aplicarlo de nuevo:** es más prudente, pero habría que elegir el fondo tras cada reinicio del Explorador.
 - **Consecuencia:** con un fallo propio, el Explorador se cerraría dos veces antes de parar.
 
+## Aplicar la configuración con un botón
+
+Los cambios de la ventana de configuración valen solo al pulsar "Aplicar". El botón se activa si algo cambió. Al cerrar sin aplicar, lo pendiente se descarta.
+
+- **Justificación:** es la preferencia del usuario. Evita cambios por accidente.
+- **Descartado, aplicar cada cambio al momento:** era lo anterior. Mostraba el resultado mientras se ajustaba.
+- **Consecuencia:** la opacidad y la posición no se ven en la barra hasta aplicar.
+- **Consecuencia:** el inicio con Windows también espera al botón.
+
+## Barra completa como nombre en el menú
+
+La opción que activa la [franja reservada](#franja-reservada-en-el-borde-superior) se llama "Barra completa".
+
+- **Justificación:** es la preferencia del usuario.
+- **Descartado, "Reservar espacio":** era el nombre anterior.
+
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

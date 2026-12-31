@@ -1,8 +1,4 @@
-using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls.Primitives;
-using System.Windows.Input;
-using System.Windows.Media;
 using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar;
@@ -30,13 +26,6 @@ internal sealed partial class SettingsWindow : Window
         _editor.RefreshStartup();
     }
 
-    protected override void OnClosing(CancelEventArgs e)
-    {
-        OpacitySlider.GetBindingExpression(RangeBase.ValueProperty).UpdateSource();
-        _editor.CommitThresholds();
-        base.OnClosing(e);
-    }
-
     protected override void OnClosed(EventArgs e)
     {
         _controller.Changed -= OnChanged;
@@ -48,24 +37,8 @@ internal sealed partial class SettingsWindow : Window
         _editor.Refresh();
     }
 
-    private void OnThresholdKeyDown(object sender, KeyEventArgs e)
+    private void OnApply(object sender, RoutedEventArgs e)
     {
-        if (e.Key == Key.Enter)
-        {
-            CommitRow(sender);
-        }
-    }
-
-    private void OnThresholdLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (e.NewFocus is Visual focused && !((Visual)sender).IsAncestorOf(focused))
-        {
-            CommitRow(sender);
-        }
-    }
-
-    private static void CommitRow(object row)
-    {
-        ((ThresholdRow)((FrameworkElement)row).DataContext).Commit();
+        _editor.Apply();
     }
 }

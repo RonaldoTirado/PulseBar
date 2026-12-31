@@ -8,19 +8,21 @@ Permite cambiar los límites, los componentes visibles, si se ven internet y la 
 
 ```mermaid
 flowchart TD
-    W["SettingsWindow<br/>ventana"] --> E["SettingsEditor<br/>lo que se ve y se escribe"]
-    E --> C["BarController<br/>dueño de la configuración"]
+    W["SettingsWindow<br/>ventana"] --> E["SettingsEditor y SettingsDraft<br/>lo que se ve y lo pendiente"]
+    E -->|"Aplicar"| C["BarController<br/>dueño de la configuración"]
     C --> N["BarSettings<br/>acepta o rechaza"]
     C --> B["Barra<br/>muestra el cambio"]
     C --> A["Archivo de configuración"]
-    E --> S["WindowsStartup<br/>inicio con Windows"]
+    E -->|"Aplicar"| S["WindowsStartup<br/>inicio con Windows"]
 ```
 
 ## 2. Reglas
 
-- Cada cambio se aplica y se guarda al momento. No hay botón de aceptar.
-- Los dos límites de una fila se validan juntos, al salir de la fila, al pulsar Intro o al cerrar la ventana.
-- Un límite no válido se rechaza: vuelve el anterior y se explica por qué.
+- Nada cambia hasta pulsar [Aplicar](../decisiones-tomadas.md#aplicar-la-configuración-con-un-botón) o Intro. Se aplica y se guarda todo junto, y la ventana sigue abierta.
+- El botón solo está activo si algo es distinto de lo vigente. Si se deja todo como estaba, se desactiva.
+- Al cerrar la ventana sin aplicar, lo pendiente se descarta.
+- Los dos límites de una fila se validan juntos al aplicar. Si alguno no es válido, no se aplica nada, se explica por qué y se conserva lo escrito.
+- Un cambio hecho desde el menú del icono no borra lo pendiente en la ventana.
 - El último componente visible no se puede ocultar: su casilla queda desactivada.
 - Internet, y la fecha con la hora, tienen [una casilla cada uno](icono-internet-fecha-y-hora.md) y se pueden ocultar los dos.
 - La posición ofrece tres [lugares predefinidos](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra). Si la barra se movió a mano, ninguno queda marcado y la ventana lo explica. Mientras se mueve tampoco hay ninguno marcado, para poder elegir cualquiera.
@@ -49,7 +51,7 @@ El [instalador](../instalacion/instalador.md) lo deja activado en la primera ins
 
 ## 5. Cómo se verifica
 
-`mise run test` comprueba los cambios aceptados y rechazados de cada ajuste, y que ninguno se pierda al cerrar la ventana. El inicio con Windows se prueba en una clave temporal del Registro, que se borra al terminar.
+`mise run test` comprueba los cambios aceptados y rechazados de cada ajuste, cuándo se activa el botón y que lo pendiente se descarte al cerrar la ventana. El inicio con Windows se prueba en una clave temporal del Registro, que se borra al terminar.
 
 En el portátil, con la ventana real, se cambió cada ajuste, se rechazó un límite y se reabrió la barra con lo guardado. La clave de inicio se creó y se quitó.
 

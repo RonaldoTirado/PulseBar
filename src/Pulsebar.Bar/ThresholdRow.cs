@@ -1,12 +1,11 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using Pulsebar.Core.Levels;
 using Pulsebar.Core.Measurements;
 using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar;
 
-internal sealed class ThresholdRow(Metric metric, string name, SettingsEditor editor) : ObservableModel
+internal sealed class ThresholdRow(Metric metric, string name, Action edited) : ObservableModel
 {
     private string _highText = string.Empty;
     private string _criticalText = string.Empty;
@@ -37,33 +36,43 @@ internal sealed class ThresholdRow(Metric metric, string name, SettingsEditor ed
         private set => Set(ref _error, value);
     }
 
-    private bool IsEdited => (HighText, CriticalText) != _shown;
+    public bool IsEdited => (HighText, CriticalText) != _shown;
 
     public void Refresh(BarSettings settings)
     {
         if (!IsEdited)
         {
-            ShowValues(settings.GetThresholds(metric));
+            Show(settings);
         }
     }
 
-    public void Commit()
+    public void Show(BarSettings settings)
     {
-        if (!IsEdited)
-        {
-            return;
-        }
+        var thresholds = settings.GetThresholds(metric);
+        _shown = (Format(thresholds.High), Format(thresholds.Critical));
+        (HighText, CriticalText) = _shown;
+    }
 
-        var isAccepted = TryParse(HighText, out var high)
-            && TryParse(CriticalText, out var critical)
-            && editor.TryChange(settings =>
-                settings.TryWithThresholds(metric, high, critical, out var updated) ? updated : null);
+    public bool Validate()
+    {
+        var isValid = !IsEdited
+            || (TryParse(HighText, out var high)
+                && TryParse(CriticalText, out var critical)
+                && BarSettings.Default.TryWithThresholds(metric, high, critical, out _));
 
-        ShowValues(editor.Settings.GetThresholds(metric));
-        Error = isAccepted
+        Error = isValid
             ? null
-            : $"No se cambió: usa números enteros del {BarSettings.MinimumThreshold} al "
+            : $"No se aplicó: usa números enteros del {BarSettings.MinimumThreshold} al "
                 + $"{BarSettings.GetMaximumThreshold(metric)}, con el alto menor que el crítico.";
+
+        return isValid;
+    }
+
+    public Func<BarSettings, BarSettings> CreateChange()
+    {
+        return TryParse(HighText, out var high) && TryParse(CriticalText, out var critical)
+            ? settings => settings.TryWithThresholds(metric, high, critical, out var updated) ? updated : settings
+            : settings => settings;
     }
 
     private void Edit(ref string field, string value, [CallerMemberName] string? property = null)
@@ -72,15 +81,9 @@ internal sealed class ThresholdRow(Metric metric, string name, SettingsEditor ed
         {
             Set(ref field, value, property);
             Error = null;
+            edited();
         }
     }
-
-    private void ShowValues(Thresholds thresholds)
-    {
-        _shown = (Format(thresholds.High), Format(thresholds.Critical));
-        (HighText, CriticalText) = _shown;
-    }
-
     private static string Format(int value)
     {
         return value.ToString(CultureInfo.InvariantCulture);

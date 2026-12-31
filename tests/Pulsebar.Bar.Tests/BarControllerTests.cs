@@ -36,7 +36,7 @@ public class BarControllerTests
     [Fact]
     public void TheMenuDependsOnTheMode()
     {
-        Assert.Equal(["Mover", "Reservar espacio", "Ocultar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
+        Assert.Equal(["Mover", "Barra completa", "Ocultar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(["Fijar", "Salir"], GetMenu());
@@ -67,7 +67,7 @@ public class BarControllerTests
         Assert.True(_bar.ReservesSpace);
         Assert.True(Assert.Single(_store.Saved).ReservesSpace);
         Assert.True(_controller.IsChecked(BarCommand.ReserveSpace));
-        Assert.Equal(["Reservar espacio", "Ocultar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
+        Assert.Equal(["Barra completa", "Ocultar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(BarMode.Fixed, _controller.Mode);
@@ -170,7 +170,8 @@ public class BarControllerTests
         _bar.Dropped = CreatePlace("monitor-1", 1, 2);
         _controller.Execute(BarCommand.Move);
 
-        _controller.AnchorAt(BarAnchor.TopLeft);
+        _controller.CancelMove();
+        _controller.TryChange(settings => settings.WithPlacement(settings.Placement.AnchoredAt(BarAnchor.TopLeft)));
 
         Assert.False(_bar.IsMovable);
         Assert.Equal(BarMode.Fixed, _controller.Mode);
