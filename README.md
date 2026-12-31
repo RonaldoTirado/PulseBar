@@ -5,13 +5,14 @@ Muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco en 
 Ejemplo con valores inventados:
 
 ```text
-i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°
+[icono] PulseBar      i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°      [internet]  jue 31 dic  12:30 a. m.
 ```
 
 - Es una barra de una sola línea, encima de las demás ventanas. Los clics la atraviesan.
 - Con el puntero encima se atenúa, para ver lo que hay debajo.
 - Se actualiza cada 2 segundos. Cada número cambia de color si su nivel es alto o crítico.
 - La temperatura aparece solo donde exista un sensor.
+- Muestra también el estado de internet, con la señal del Wi-Fi por colores, la fecha y la hora.
 - Nunca se conecta a internet ni guarda las mediciones.
 
 ## Instalar
@@ -38,8 +39,10 @@ Todo se maneja desde el icono junto al reloj. Windows puede guardarlo en el grup
 | Opción | Qué hace |
 | --- | --- |
 | Mover | Permite arrastrar la barra. Con Fijar se guarda su lugar |
+| Reservar espacio | La barra ocupa todo el borde superior y las ventanas maximizadas empiezan debajo |
 | Ocultar | Quita la barra de la pantalla y deja de medir |
-| Configuración | Cambia límites, componentes visibles, opacidad e inicio con Windows |
+| Configuración | Cambia límites, qué se ve, posición, opacidad e inicio con Windows |
+| Acerca de | Muestra información de PulseBar, como su versión |
 | Salir | Cierra la barra |
 
 ## Cómo funciona
@@ -56,18 +59,46 @@ La barra lee todos los usos y las temperaturas de GPU y disco. El servicio lee s
 
 Requiere [mise](https://mise.jdx.dev), que instala las demás herramientas con su versión exacta.
 
+Primera vez en un equipo:
+
 ```bash
 mise install
-mise run check
+mise exec -- gh auth login
 ```
+
+La segunda línea inicia sesión en GitHub y solo hace falta para publicar.
+
+### Día a día
 
 | Comando | Qué hace |
 | --- | --- |
+| `mise exec -- dotnet run --project src/Pulsebar.Bar -c Release` | Compila y abre la barra sin instalarla. Antes hay que cerrar la que esté abierta |
 | `mise run build` | Compila |
 | `mise run test` | Ejecuta las pruebas |
 | `mise run format` | Aplica el formato |
-| `mise run check` | Ejecuta todas las comprobaciones |
-| `mise run release` | Genera el instalador de la [versión etiquetada](docs/instalacion/versiones.md) |
+| `mise run lint` | Comprueba el formato y el estilo sin cambiar archivos |
+| `mise run check` | Ejecuta todas las comprobaciones: dependencias, estilo, pruebas y secretos |
+
+### Publicar una versión
+
+Con los commits hechos y subidos. El número [se calcula con los commits](docs/instalacion/versiones.md).
+
+| Comando | Qué hace |
+| --- | --- |
+| `mise run publish -Preview` | Muestra el número y la descripción, sin cambiar nada |
+| `mise run publish` | Genera el instalador, pide confirmación y lo publica en GitHub |
+| `mise run release` | Solo genera el instalador, con la etiqueta de versión ya creada |
+
+### Dependencias y secretos
+
+| Comando | Qué hace |
+| --- | --- |
+| `mise run audit` | Falla si una dependencia tiene una vulnerabilidad conocida |
+| `mise run secrets` | Busca secretos en los archivos |
+| `mise run restore` | Restaura las dependencias con las versiones fijadas |
+| `mise exec -- dotnet restore --force-evaluate` | Regenera el bloqueo después de cambiar dependencias |
+
+Todas las tareas: `mise tasks`.
 
 ## Documentación
 
