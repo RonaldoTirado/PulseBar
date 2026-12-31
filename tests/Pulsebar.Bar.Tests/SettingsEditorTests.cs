@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Pulsebar.Core.Levels;
 using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Network;
 using Pulsebar.Core.Settings;
 using Pulsebar.Events;
 
@@ -28,7 +29,8 @@ public class SettingsEditorTests
             _store,
             _store.Current,
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
-            _bar);
+            _bar,
+            () => "now");
         Publish(Cpu, Ram);
         _editor = new SettingsEditor(_controller, _startup);
         _controller.Changed += (_, _) => _editor.Refresh();
@@ -97,7 +99,8 @@ public class SettingsEditorTests
             _store,
             new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable),
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
-            _bar);
+            _bar,
+            () => "now");
         _store.Current = new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
         _store.Failure = new IOException();
         Assert.True(controller.TryChange(settings => settings.TryWithOpacity(50, out var updated) ? updated : null));
@@ -122,7 +125,8 @@ public class SettingsEditorTests
             _store,
             new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable),
             new EventReporter(new FakeEventWriter(), TimeProvider.System),
-            _bar);
+            _bar,
+            () => "now");
         Assert.True(BarSettings.Default.TryWithOpacity(40, out var stored));
         _store.Current = new LoadedSettings(stored, SettingsLoadStatus.Loaded);
 
@@ -180,6 +184,21 @@ public class SettingsEditorTests
 
         Assert.Equal(2, _bar.Shown!.Count);
         Assert.All(_editor.Components, row => Assert.True(row.CanChange));
+    }
+
+    [Fact]
+    public void InternetAndDateTimeAreHiddenAndSavedSeparately()
+    {
+        Assert.Equal((true, true), (_editor.ShowsInternet, _editor.ShowsDateTime));
+
+        _editor.ShowsInternet = false;
+        Assert.Equal((false, true), (_editor.ShowsInternet, _editor.ShowsDateTime));
+        Assert.Null(_bar.Status!.Internet);
+
+        _editor.ShowsDateTime = false;
+        Assert.Equal(new BarStatus(null, null), _bar.Status);
+        Assert.Equal((false, false), (_store.Saved[^1].ShowsInternet, _store.Saved[^1].ShowsDateTime));
+        Assert.Equal(2, _bar.Shown!.Count);
     }
 
     [Fact]
@@ -383,12 +402,13 @@ public class SettingsEditorTests
 
     private void Publish(params Component[] components)
     {
-        _controller.Publish(
+        _controller.Publish(new Snapshot(
         [
             .. components.Select(component => ComponentMeasurement.Active(
                 component,
                 Reading.FromUsagePercent(50),
                 Reading.Unsupported)),
-        ]);
+        ],
+        NetworkStatus.Disconnected));
     }
 }

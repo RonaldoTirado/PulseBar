@@ -1,4 +1,5 @@
 using System.Runtime.ExceptionServices;
+using System.Windows.Threading;
 
 namespace Pulsebar.Bar.Tests;
 
@@ -19,6 +20,10 @@ internal static class StaThread
             catch (Exception exception)
             {
                 failure = exception;
+            }
+            finally
+            {
+                Dispatcher.CurrentDispatcher.InvokeShutdown();
             }
         });
         thread.SetApartmentState(ApartmentState.STA);

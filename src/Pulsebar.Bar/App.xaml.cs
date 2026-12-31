@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Threading;
-using Pulsebar.Core.Measurements;
 using Pulsebar.Core.Settings;
 using Pulsebar.Events;
 using Pulsebar.Storage;
@@ -12,10 +11,12 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     private const string StartWithWindowsArgument = "--start-with-windows";
     private const string SingleInstanceName = @"Local\pulsebar";
 
+    private static readonly TimeSpan ClockInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(3);
 
     private readonly EventReporter _events = new(new WindowsEventWriter(), TimeProvider.System);
     private readonly CancellationTokenSource _stopping = new();
+    private readonly DispatcherTimer _clock = new() { Interval = ClockInterval };
     private readonly Mutex _singleInstance = new(initiallyOwned: false, SingleInstanceName);
     private BarController? _controller;
     private TrayIcon? _trayIcon;
@@ -81,18 +82,23 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         var sources = MeasurementSources.Create(_events);
         var loop = new MeasurementLoop(
             sources,
+            new GuardedNetwork(new WindowsNetwork(), _events, GuardedNetwork.DefaultTimeout),
             PublishFromBackground,
             _events,
             MeasurementLoop.DefaultInterval);
+        loop.ReadInternet(loaded.Settings.ShowsInternet);
         var controller = new BarController(
             new BarWindow(loaded.Settings, OverlayWindow.FindPointer, new TopEdgeReservation()),
             loop,
             store,
             loaded,
             _events,
-            shell: this);
+            shell: this,
+            WindowsClock.Read);
         _controller = controller;
         _trayIcon = new TrayIcon(() => controller.Commands, controller.IsChecked, controller.Execute, _events);
+        _clock.Tick += (_, _) => controller.RefreshDateTime();
+        _clock.Start();
         _measuring = Task.Run(() => MeasureAsync(sources, loop));
     }
 
@@ -100,6 +106,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     {
         try
         {
+            _clock.Stop();
             _stopping.Cancel();
             _measuring.Wait(StopTimeout);
         }
@@ -145,9 +152,9 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         return loaded;
     }
 
-    private void PublishFromBackground(IReadOnlyList<ComponentMeasurement> measurements)
+    private void PublishFromBackground(Snapshot snapshot)
     {
-        Dispatcher.BeginInvoke(() => _controller?.Publish(measurements));
+        Dispatcher.BeginInvoke(() => _controller?.Publish(snapshot));
     }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

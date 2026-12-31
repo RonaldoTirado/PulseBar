@@ -1,7 +1,7 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0-windows7.0": {
+    "net10.0-windows10.0.22000": {
       "xunit.v3": {
         "type": "Direct",
         "requested": "[4.0.4, )",
@@ -285,17 +285,17 @@
       "pulsebar.bar": {
         "type": "Project",
         "dependencies": {
-          "Pulsebar.Channel": "[1.0.0, )",
-          "Pulsebar.Core": "[1.0.0, )",
-          "Pulsebar.Events": "[1.0.0, )",
-          "Pulsebar.Sensors": "[1.0.0, )",
-          "Pulsebar.Storage": "[1.0.0, )"
+          "Pulsebar.Channel": "[0.0.0, )",
+          "Pulsebar.Core": "[0.0.0, )",
+          "Pulsebar.Events": "[0.0.0, )",
+          "Pulsebar.Sensors": "[0.0.0, )",
+          "Pulsebar.Storage": "[0.0.0, )"
         }
       },
       "pulsebar.channel": {
         "type": "Project",
         "dependencies": {
-          "Pulsebar.Core": "[1.0.0, )"
+          "Pulsebar.Core": "[0.0.0, )"
         }
       },
       "pulsebar.core": {
@@ -304,21 +304,21 @@
       "pulsebar.events": {
         "type": "Project",
         "dependencies": {
-          "Pulsebar.Channel": "[1.0.0, )",
-          "Pulsebar.Core": "[1.0.0, )"
+          "Pulsebar.Channel": "[0.0.0, )",
+          "Pulsebar.Core": "[0.0.0, )"
         }
       },
       "pulsebar.sensors": {
         "type": "Project",
         "dependencies": {
           "LibreHardwareMonitorLib": "[0.9.6, )",
-          "Pulsebar.Core": "[1.0.0, )"
+          "Pulsebar.Core": "[0.0.0, )"
         }
       },
       "pulsebar.storage": {
         "type": "Project",
         "dependencies": {
-          "Pulsebar.Core": "[1.0.0, )"
+          "Pulsebar.Core": "[0.0.0, )"
         }
       },
       "LibreHardwareMonitorLib": {

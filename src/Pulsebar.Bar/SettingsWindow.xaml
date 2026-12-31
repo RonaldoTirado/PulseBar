@@ -105,6 +105,8 @@
                 Focusable="False"
                 ItemTemplate="{StaticResource ComponentTemplate}"
                 ItemsSource="{Binding Components}" />
+            <CheckBox Margin="0,0,0,6" Content="Internet" IsChecked="{Binding ShowsInternet}" />
+            <CheckBox Margin="0,0,0,6" Content="Fecha y hora" IsChecked="{Binding ShowsDateTime}" />
             <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Posición" />
             <ItemsControl
                 Focusable="False"

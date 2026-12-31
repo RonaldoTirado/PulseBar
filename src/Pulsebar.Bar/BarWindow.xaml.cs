@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Pulsebar.Core.Settings;
 
@@ -17,9 +18,14 @@ internal sealed partial class BarWindow : Window, IBarView
     private const double FloatingCornerRadius = 6;
     private const int MovingMessage = 0x216;
 
+    private static readonly Uri IconAddress = new("/Pulsebar.Bar;component/pulsebar.ico", UriKind.Relative);
     private static readonly TimeSpan PointerInterval = TimeSpan.FromMilliseconds(100);
 
     private readonly ObservableCollection<SegmentSlot> _slots = [];
+    private readonly BitmapDecoder _icon = BitmapDecoder.Create(
+        Application.GetResourceStream(IconAddress).Stream,
+        BitmapCreateOptions.None,
+        BitmapCacheOption.OnLoad);
     private readonly Func<ScreenPoint?> _findPointer;
     private readonly DispatcherTimer _pointerCheck;
     private readonly ISpaceReservation _reservation;
@@ -47,8 +53,9 @@ internal sealed partial class BarWindow : Window, IBarView
 
     private bool IsStrip => _reservesSpace && !_isMovable;
 
-    public void Update(IReadOnlyList<BarSegment> segments)
+    public void Update(IReadOnlyList<BarSegment> segments, BarStatus status)
     {
+        Status.Content = status;
         UpdateSlots(segments);
 
         if (!IsVisible)
@@ -104,6 +111,7 @@ internal sealed partial class BarWindow : Window, IBarView
         _handle = new WindowInteropHelper(this).Handle;
         HwndSource.FromHwnd(_handle).AddHook(HandleMessage);
         OverlayWindow.SetClicksThrough(_handle, isEnabled: !_isMovable);
+        ShowSharpIcon(VisualTreeHelper.GetDpi(this));
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -115,6 +123,7 @@ internal sealed partial class BarWindow : Window, IBarView
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
     {
         base.OnDpiChanged(oldDpi, newDpi);
+        ShowSharpIcon(newDpi);
         Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
     }
 
@@ -128,6 +137,14 @@ internal sealed partial class BarWindow : Window, IBarView
             DragMove();
             _wasMoved |= Left != left || Top != top;
         }
+    }
+
+    private void ShowSharpIcon(DpiScale dpi)
+    {
+        var pixels = AppIcon.Width * dpi.DpiScaleX;
+        var frames = _icon.Frames.OrderBy(frame => frame.PixelWidth).ToList();
+
+        AppIcon.Source = frames.Find(frame => frame.PixelWidth >= pixels) ?? frames[^1];
     }
 
     private void SetMovable(bool isMovable)

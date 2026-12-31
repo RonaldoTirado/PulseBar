@@ -81,21 +81,93 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        <Style x:Key="SymbolStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets, Segoe UI" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{StaticResource NormalBrush}" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <DataTemplate x:Key="StatusTemplate">
+            <StackPanel x:Name="Items" Orientation="Horizontal">
+                <Rectangle
+                    Width="1"
+                    Margin="10,3"
+                    Fill="{StaticResource SeparatorBrush}" />
+                <Grid x:Name="Internet" Width="18">
+                    <TextBlock
+                        Opacity="0.35"
+                        Style="{StaticResource SymbolStyle}"
+                        Text="{Binding Internet.Backdrop}" />
+                    <TextBlock
+                        x:Name="Symbol"
+                        AutomationProperties.Name="{Binding Internet.Description}"
+                        Style="{StaticResource SymbolStyle}"
+                        Text="{Binding Internet.Glyph}" />
+                </Grid>
+                <TextBlock
+                    x:Name="DateTime"
+                    Margin="8,0,0,0"
+                    Foreground="{StaticResource NormalBrush}"
+                    Text="{Binding DateTime}"
+                    Typography.NumeralAlignment="Tabular" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Internet.Level}" Value="{x:Static levels:Level.High}">
+                    <Setter TargetName="Symbol" Property="Foreground" Value="{StaticResource HighBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Internet.Level}" Value="{x:Static levels:Level.Critical}">
+                    <Setter TargetName="Symbol" Property="Foreground" Value="{StaticResource CriticalBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Internet}" Value="{x:Null}">
+                    <Setter TargetName="Internet" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="DateTime" Property="Margin" Value="0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DateTime}" Value="{x:Null}">
+                    <Setter TargetName="DateTime" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Internet}" Value="{x:Null}" />
+                        <Condition Binding="{Binding DateTime}" Value="{x:Null}" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Items" Property="Visibility" Value="Collapsed" />
+                </MultiDataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
     </Window.Resources>
     <Grid>
         <Border x:Name="Panel" Padding="10,4">
             <Border.Background>
                 <SolidColorBrush x:Name="BackgroundBrush" Color="#141414" />
             </Border.Background>
-            <Viewbox x:Name="SegmentsFit" StretchDirection="DownOnly">
-                <ItemsControl x:Name="Segments" Focusable="False" ItemTemplate="{StaticResource SegmentTemplate}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </Viewbox>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Image
+                    x:Name="AppIcon"
+                    Width="16"
+                    Height="16"
+                    Margin="0,0,8,0"
+                    AutomationProperties.Name="PulseBar"
+                    RenderOptions.BitmapScalingMode="HighQuality" />
+                <Viewbox x:Name="SegmentsFit" Grid.Column="1" StretchDirection="DownOnly">
+                    <ItemsControl x:Name="Segments" Focusable="False" ItemTemplate="{StaticResource SegmentTemplate}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Viewbox>
+                <ContentPresenter
+                    x:Name="Status"
+                    Grid.Column="2"
+                    ContentTemplate="{StaticResource StatusTemplate}" />
+            </Grid>
         </Border>
         <Border
             x:Name="MoveOutline"

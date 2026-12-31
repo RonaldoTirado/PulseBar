@@ -11,11 +11,13 @@ internal sealed class BarController(
     ISettingsStore store,
     LoadedSettings loaded,
     EventReporter events,
-    IBarShell shell)
+    IBarShell shell,
+    Func<string> readDateTime)
 {
     private readonly List<Func<BarSettings, BarSettings?>> _changesWhileUnread = [];
     private bool _isUnread = loaded.Status == SettingsLoadStatus.Unreadable;
-    private IReadOnlyList<ComponentMeasurement> _latest = [];
+    private Snapshot _latest = Snapshot.Empty;
+    private string? _shownDateTime;
 
     public event EventHandler? Changed;
 
@@ -34,16 +36,27 @@ internal sealed class BarController(
         return command == BarCommand.ReserveSpace && Settings.ReservesSpace;
     }
 
-    public void Publish(IReadOnlyList<ComponentMeasurement> measurements)
+    public void Publish(Snapshot snapshot)
     {
         if (Mode == BarMode.Hidden)
         {
             return;
         }
 
-        _latest = measurements;
-        view.Update(BarContent.Create(measurements, Settings));
-        UpdateComponents([.. measurements.Select(measurement => measurement.Component)]);
+        _latest = snapshot;
+        ShowLatest();
+        UpdateComponents([.. snapshot.Measurements.Select(measurement => measurement.Component)]);
+    }
+
+    public void RefreshDateTime()
+    {
+        if (Mode != BarMode.Hidden
+            && Settings.ShowsDateTime
+            && _latest.Measurements.Count > 0
+            && readDateTime() != _shownDateTime)
+        {
+            ShowLatest();
+        }
     }
 
     public bool TryChange(Func<BarSettings, BarSettings?> change)
@@ -171,11 +184,20 @@ internal sealed class BarController(
         view.SetOpacity(Settings.OpacityPercent);
         view.SetReservedSpace(Settings.ReservesSpace);
         view.PlaceAt(Settings.Placement);
+        measuring.ReadInternet(Settings.ShowsInternet);
 
-        if (Mode != BarMode.Hidden && _latest.Count > 0)
+        if (Mode != BarMode.Hidden && _latest.Measurements.Count > 0)
         {
-            view.Update(BarContent.Create(_latest, Settings));
+            ShowLatest();
         }
+    }
+
+    private void ShowLatest()
+    {
+        _shownDateTime = readDateTime();
+        view.Update(
+            BarContent.Create(_latest.Measurements, Settings),
+            BarContent.CreateStatus(_latest.Network, _shownDateTime, Settings));
     }
 
     private void UpdateComponents(IReadOnlyList<Component> detected)
@@ -224,9 +246,9 @@ internal sealed class BarController(
     {
         Mode = BarMode.Fixed;
 
-        if (_latest.Count > 0)
+        if (_latest.Measurements.Count > 0)
         {
-            Publish([.. _latest.Select(measurement => measurement.WithoutValues())]);
+            Publish(_latest.WithoutValues());
         }
 
         measuring.Resume();

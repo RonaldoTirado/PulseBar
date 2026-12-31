@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Network;
 using Pulsebar.Events;
 
 namespace Pulsebar.Bar.Tests;
@@ -10,7 +11,9 @@ public sealed class MeasurementLoopTests : IDisposable
     private readonly FakeEventWriter _writer = new();
     private readonly EventReporter _events;
     private readonly CancellationTokenSource _stopping = new(TimeSpan.FromSeconds(10));
-    private readonly List<IReadOnlyList<ComponentMeasurement>> _published = [];
+    private readonly List<Snapshot> _published = [];
+    private readonly FakeNetwork _network = new();
+    private bool _readsInternet;
 
     public MeasurementLoopTests()
     {
@@ -30,7 +33,7 @@ public sealed class MeasurementLoopTests : IDisposable
         await RunUntilPublishedAsync(3, () => source);
 
         Assert.Equal(3, _published.Count);
-        Assert.Equal(50, _published[0][0].Temperature.Value);
+        Assert.Equal(50, _published[0].Measurements[0].Temperature.Value);
         Assert.True(source.IsDisposed);
         Assert.Empty(_writer.Ids);
     }
@@ -42,7 +45,7 @@ public sealed class MeasurementLoopTests : IDisposable
 
         await RunUntilPublishedAsync(1, () => throw new InvalidOperationException(), () => source);
 
-        Assert.Single(_published[0]);
+        Assert.Single(_published[0].Measurements);
         Assert.Equal([400], _writer.Ids);
     }
 
@@ -67,6 +70,7 @@ public sealed class MeasurementLoopTests : IDisposable
         var publishedAt = new ConcurrentQueue<long>();
         var loop = new MeasurementLoop(
             sources,
+            _network,
             _ => publishedAt.Enqueue(Stopwatch.GetTimestamp()),
             _events,
             TimeSpan.FromMilliseconds(400));
@@ -91,7 +95,7 @@ public sealed class MeasurementLoopTests : IDisposable
         using var sources = new MeasurementSources(
             [new GuardedSource(() => source, _events, SourceTimeouts.Default, TimeProvider.System)],
             temperatures);
-        var loop = new MeasurementLoop(sources, _published.Add, _events, TimeSpan.FromMilliseconds(10));
+        var loop = new MeasurementLoop(sources, _network, _published.Add, _events, TimeSpan.FromMilliseconds(10));
         loop.Pause();
         var running = loop.RunAsync(_stopping.Token);
 
@@ -106,6 +110,22 @@ public sealed class MeasurementLoopTests : IDisposable
         Assert.Equal(source.ReadCount - 1, _published.Count);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheNetworkIsReadOnlyWhenItIsShown(bool isShown)
+    {
+        using var source = new FakeSource();
+        _readsInternet = isShown;
+
+        await RunUntilPublishedAsync(2, () => source);
+
+        Assert.Equal(isShown ? 2 : 0, _network.ReadCount);
+        Assert.All(
+            _published,
+            snapshot => Assert.Equal(isShown ? _network.Status : NetworkStatus.Unavailable, snapshot.Network));
+    }
+
     private async Task RunUntilPublishedAsync(int count, params Func<IMeasurementSource>[] openers)
     {
         using var temperatures = new FakeSource();
@@ -114,9 +134,10 @@ public sealed class MeasurementLoopTests : IDisposable
             temperatures);
         var loop = new MeasurementLoop(
             sources,
-            measurements =>
+            _network,
+            snapshot =>
             {
-                _published.Add(measurements);
+                _published.Add(snapshot);
 
                 if (_published.Count == count)
                 {
@@ -125,6 +146,7 @@ public sealed class MeasurementLoopTests : IDisposable
             },
             _events,
             TimeSpan.FromMilliseconds(10));
+        loop.ReadInternet(_readsInternet);
 
         await loop.RunAsync(_stopping.Token);
     }

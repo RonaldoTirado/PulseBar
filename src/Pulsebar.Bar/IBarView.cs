@@ -4,7 +4,7 @@ namespace Pulsebar.Bar;
 
 internal interface IBarView
 {
-    void Update(IReadOnlyList<BarSegment> segments);
+    void Update(IReadOnlyList<BarSegment> segments, BarStatus status);
 
     void Hide();
 

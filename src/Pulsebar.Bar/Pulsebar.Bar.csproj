@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <PublishSelfContained>true</PublishSelfContained>
     <OutputType>WinExe</OutputType>
@@ -15,6 +15,9 @@
     <ProjectReference Include="..\Pulsebar.Events\Pulsebar.Events.csproj" />
     <ProjectReference Include="..\Pulsebar.Sensors\Pulsebar.Sensors.csproj" />
     <ProjectReference Include="..\Pulsebar.Storage\Pulsebar.Storage.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="pulsebar.ico" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Pulsebar.Bar.Tests" />

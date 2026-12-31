@@ -1,5 +1,6 @@
 using Pulsebar.Core.Levels;
 using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Network;
 using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar;
@@ -20,6 +21,13 @@ internal static class BarContent
                 .Where(measurement => visible.Contains(measurement.Component))
                 .Select(measurement => CreateSegment(measurement, settings)),
         ];
+    }
+
+    public static BarStatus CreateStatus(NetworkStatus network, string dateTime, BarSettings settings)
+    {
+        return new BarStatus(
+            settings.ShowsInternet ? NetworkSymbol.For(network) : null,
+            settings.ShowsDateTime ? dateTime : null);
     }
 
     private static BarSegment CreateSegment(ComponentMeasurement measurement, BarSettings settings)

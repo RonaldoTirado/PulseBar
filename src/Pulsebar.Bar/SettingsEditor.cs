@@ -12,6 +12,8 @@ internal sealed class SettingsEditor : ObservableModel
     private bool _hasUnsavedChanges;
     private bool _hasStartupFailure;
     private bool _isPlacedByHand;
+    private bool _showsInternet;
+    private bool _showsDateTime;
 
     public SettingsEditor(BarController controller, IStartup startup)
     {
@@ -58,6 +60,18 @@ internal sealed class SettingsEditor : ObservableModel
                 TryChange(settings => settings.TryWithOpacity(value, out var updated) ? updated : null);
             }
         }
+    }
+
+    public bool ShowsInternet
+    {
+        get => _showsInternet;
+        set => TryChange(settings => settings.WithInternet(value));
+    }
+
+    public bool ShowsDateTime
+    {
+        get => _showsDateTime;
+        set => TryChange(settings => settings.WithDateTime(value));
     }
 
     public bool StartsWithWindows
@@ -123,6 +137,8 @@ internal sealed class SettingsEditor : ObservableModel
 
         RefreshComponents();
         Set(ref _isPlacedByHand, !isMoving && chosenAnchor is null, nameof(IsPlacedByHand));
+        Set(ref _showsInternet, Settings.ShowsInternet, nameof(ShowsInternet));
+        Set(ref _showsDateTime, Settings.ShowsDateTime, nameof(ShowsDateTime));
         Set(ref _opacityPercent, Settings.OpacityPercent, nameof(OpacityPercent));
         Set(ref _hasUnsavedChanges, _controller.HasUnsavedChanges, nameof(HasUnsavedChanges));
     }

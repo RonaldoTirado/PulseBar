@@ -4,8 +4,10 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Pulsebar.Core.Levels;
+using Pulsebar.Core.Network;
 using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar.Tests;
@@ -19,12 +21,16 @@ public partial class BarWindowTests
         new("UHD 630", new BarValue("99%", Level.Critical), null, false),
     ];
 
+    private static readonly BarStatus Status = new(
+        NetworkSymbol.For(NetworkStatus.Wifi(hasInternet: true, 3)),
+        "jue 31 dic  12:30");
+
     private static readonly int[] ComponentCounts = [3, 1, 3, 2];
 
     [Fact]
     public void OnlyTheTextsOfEachStateAreVisible()
     {
-        var texts = RunWithWindow(window => FindVisibleTexts(window).Select(text => text.Text).ToList());
+        var texts = RunWithWindow(window => FindVisibleTexts(window.Segments).Select(text => text.Text).ToList());
 
         Assert.Equal(["CPU", "7%", "85°", "GTX 1050", "en reposo", "UHD 630", "99%"], texts);
     }
@@ -32,7 +38,7 @@ public partial class BarWindowTests
     [Fact]
     public void EachLevelHasItsOwnColor()
     {
-        var colors = RunWithWindow(window => FindVisibleTexts(window)
+        var colors = RunWithWindow(window => FindVisibleTexts(window.Segments)
             .ToDictionary(text => text.Text, text => ((SolidColorBrush)text.Foreground).Color));
 
         Assert.Equal(3, new[] { colors["7%"], colors["85°"], colors["99%"] }.Distinct().Count());
@@ -68,7 +74,7 @@ public partial class BarWindowTests
 
             for (var usage = 0; usage <= 100; usage += 10)
             {
-                window.Update([Segments[0] with { Usage = new BarValue($"{usage}%", Level.High) }, .. Segments[1..]]);
+                window.Update([Segments[0] with { Usage = new BarValue($"{usage}%", Level.High) }, .. Segments[1..]], Status);
                 FinishPendingWork(window);
             }
 
@@ -121,7 +127,7 @@ public partial class BarWindowTests
         {
             window.StartMoving();
             window.Left = 40;
-            window.Update(Segments);
+            window.Update(Segments, Status);
             FinishPendingWork(window);
 
             return window.Left;
@@ -149,7 +155,7 @@ public partial class BarWindowTests
         {
             window.StartMoving();
             window.Top = -500;
-            window.Update(Segments);
+            window.Update(Segments, Status);
             FinishPendingWork(window);
 
             return window.Top;
@@ -170,8 +176,8 @@ public partial class BarWindowTests
                 RoutedEvent = UIElement.MouseLeftButtonDownEvent,
             });
             window.StopMoving();
-            window.Update(Segments[..1]);
-            window.Update(Segments);
+            window.Update(Segments[..1], Status);
+            window.Update(Segments, Status);
             FinishPendingWork(window);
 
             return (left, window.Left);
@@ -372,7 +378,7 @@ public partial class BarWindowTests
                 var whenHidden = reservation.Reserved;
                 window.PlaceAt(BarPlacement.Initial.AnchoredAt(BarAnchor.TopLeft));
                 var whenChanged = reservation.Reserved;
-                window.Update(Segments);
+                window.Update(Segments, Status);
 
                 return (whenHidden, whenChanged, reservation.Reserved);
             },
@@ -424,9 +430,9 @@ public partial class BarWindowTests
             {
                 window.PlaceAt(placement);
                 FinishPendingWork(window);
-                var margin = window.Panel.Padding.Left;
-                var left = window.Segments.TranslatePoint(default, window).X - margin;
-                var free = window.ActualWidth - (2 * margin) - window.Segments.ActualWidth;
+                var start = GetRight(window.AppIcon, window) + window.AppIcon.Margin.Right;
+                var left = window.Segments.TranslatePoint(default, window).X - start;
+                var free = GetLeft(window.Status, window) - start - window.Segments.ActualWidth;
 
                 return left / free;
             },
@@ -443,7 +449,7 @@ public partial class BarWindowTests
         var (start, end, width, strip) = RunWithWindow(
             window =>
             {
-                window.Update(many);
+                window.Update(many, Status);
                 var bounds = GetBounds(window);
                 var first = window.Segments.TranslatePoint(default, window).X;
                 var last = window.Segments.TranslatePoint(new Point(window.Segments.ActualWidth, 0), window).X;
@@ -477,6 +483,106 @@ public partial class BarWindowTests
 
         Assert.Equal(1, reservation.Rechecks);
         Assert.Equal(GetPrimary().Area.Top + 40, bounds.Top);
+    }
+
+    [Fact]
+    public void TheIconHasEnoughPixelsForTheScale()
+    {
+        var (pixels, needed) = RunWithWindow(window => (
+            ((BitmapSource)window.AppIcon.Source).PixelWidth,
+            window.AppIcon.Width * VisualTreeHelper.GetDpi(window).DpiScaleX));
+
+        Assert.InRange(pixels, needed, 64);
+    }
+
+    [Fact]
+    public void TheIconIsAtTheLeftEdgeAndTheStatusAtTheRightEdgeOfTheStrip()
+    {
+        var (icon, status, width, margin) = RunWithWindow(
+            window =>
+            {
+                FinishPendingWork(window);
+
+                return (
+                    GetLeft(window.AppIcon, window),
+                    GetRight(window.Status, window),
+                    window.ActualWidth,
+                    window.Panel.Padding.Left);
+            },
+            BarSettings.Default.WithReservedSpace(true));
+
+        Assert.Equal(margin, icon, tolerance: 1);
+        Assert.Equal(width - margin, status, tolerance: 1);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void OnlyTheChosenStatusItemsAreVisibleAndTheBarShrinks(bool showsInternet, bool showsDateTime)
+    {
+        var status = new BarStatus(
+            showsInternet ? Status.Internet : null,
+            showsDateTime ? Status.DateTime : null);
+
+        var (texts, isIconVisible, width, fullWidth) = RunWithWindow(window =>
+        {
+            var full = window.ActualWidth;
+            window.Update(Segments, status);
+            FinishPendingWork(window);
+
+            return (
+                FindVisibleTexts(window.Status).Select(text => text.Text).ToList(),
+                window.AppIcon.IsVisible,
+                window.ActualWidth,
+                full);
+        });
+
+        Assert.Equal(showsInternet, texts.Contains(Status.Internet!.Glyph));
+        Assert.Equal(showsDateTime, texts.Contains(Status.DateTime!));
+        Assert.True(isIconVisible);
+        Assert.Equal(showsInternet && showsDateTime, width == fullWidth);
+    }
+
+    [Fact]
+    public void TheInternetSymbolNeverResizesTheBarAndEachProblemHasItsColor()
+    {
+        NetworkStatus[] statuses =
+        [
+            NetworkStatus.Wifi(hasInternet: true, 0),
+            NetworkStatus.Wifi(hasInternet: true, 5),
+            NetworkStatus.Wired(hasInternet: true),
+            NetworkStatus.Unavailable,
+            NetworkStatus.Wifi(hasInternet: false, 5),
+            NetworkStatus.Wired(hasInternet: false),
+            NetworkStatus.Disconnected,
+        ];
+
+        var results = RunWithWindow(window => statuses.Select(network =>
+        {
+            var symbol = NetworkSymbol.For(network);
+            window.Update(Segments, Status with { Internet = symbol });
+            FinishPendingWork(window);
+            var text = FindVisibleTexts(window.Status).Single(text => text.Text == symbol.Glyph && text.Opacity == 1);
+
+            return (window.ActualWidth, ((SolidColorBrush)text.Foreground).Color);
+        }).ToList());
+
+        Assert.Single(results.Select(result => result.ActualWidth).Distinct());
+        Assert.Single(results.Take(4).Select(result => result.Color).Distinct());
+        Assert.Equal(results[4].Color, results[5].Color);
+        Assert.Equal(3, results.Select(result => result.Color).Distinct().Count());
+    }
+
+    private static double GetLeft(FrameworkElement element, BarWindow window)
+    {
+        return element.TranslatePoint(default, window).X;
+    }
+
+    private static double GetRight(FrameworkElement element, BarWindow window)
+    {
+        return element.TranslatePoint(new Point(element.ActualWidth, 0), window).X;
     }
 
     private static ConnectedMonitor GetPrimary()
@@ -537,7 +643,7 @@ public partial class BarWindowTests
 
     private static double Measure(BarWindow window, BarValue usage, BarValue temperature)
     {
-        window.Update([new BarSegment("CPU", usage, temperature, false)]);
+        window.Update([new BarSegment("CPU", usage, temperature, false)], Status);
         window.UpdateLayout();
 
         return window.ActualWidth;
@@ -554,7 +660,7 @@ public partial class BarWindowTests
 
                 foreach (var count in ComponentCounts)
                 {
-                    window.Update(Segments[..count]);
+                    window.Update(Segments[..count], Status);
                     FinishPendingWork(window);
                     measured.Add(measure(window));
                 }
@@ -576,7 +682,7 @@ public partial class BarWindowTests
                 settings ?? BarSettings.Default,
                 findPointer ?? (() => null),
                 reservation ?? new FakeReservation());
-            window.Update(Segments);
+            window.Update(Segments, Status);
             window.UpdateLayout();
             var result = action(window);
             window.Close();

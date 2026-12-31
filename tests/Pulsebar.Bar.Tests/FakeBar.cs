@@ -6,6 +6,8 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
 {
     public IReadOnlyList<BarSegment>? Shown { get; private set; }
 
+    public BarStatus? Status { get; private set; }
+
     public bool IsMovable { get; private set; }
 
     public ChosenPlace? Dropped { get; set; }
@@ -22,11 +24,14 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
 
     public bool HasExited { get; private set; }
 
+    public bool ReadsInternet { get; private set; }
+
     public bool IsPaused { get; private set; }
 
-    public void Update(IReadOnlyList<BarSegment> segments)
+    public void Update(IReadOnlyList<BarSegment> segments, BarStatus status)
     {
         Shown = segments;
+        Status = status;
     }
 
     public void Hide()
@@ -74,6 +79,11 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell
     public void PlaceAt(BarPlacement placement)
     {
         Placement = placement;
+    }
+
+    public void ReadInternet(bool isEnabled)
+    {
+        ReadsInternet = isEnabled;
     }
 
     public void Pause()

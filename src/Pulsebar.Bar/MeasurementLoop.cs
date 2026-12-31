@@ -1,12 +1,13 @@
 using System.Diagnostics;
-using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Network;
 using Pulsebar.Events;
 
 namespace Pulsebar.Bar;
 
 internal sealed class MeasurementLoop(
     MeasurementSources sources,
-    Action<IReadOnlyList<ComponentMeasurement>> publish,
+    INetworkSource network,
+    Action<Snapshot> publish,
     EventReporter events,
     TimeSpan interval) : IMeasuring
 {
@@ -14,8 +15,14 @@ internal sealed class MeasurementLoop(
 
     private readonly Lock _lock = new();
     private TaskCompletionSource? _paused;
+    private volatile bool _readsInternet;
 
     public static TimeSpan DefaultInterval { get; } = TimeSpan.FromSeconds(2);
+
+    public void ReadInternet(bool isEnabled)
+    {
+        _readsInternet = isEnabled;
+    }
 
     public void Pause()
     {
@@ -78,11 +85,11 @@ internal sealed class MeasurementLoop(
         }
     }
 
-    private static void DiscardAverageOfThePause(IReadOnlyList<ComponentMeasurement> measurements)
+    private static void DiscardAverageOfThePause(Snapshot snapshot)
     {
     }
 
-    private void ReadAnd(Action<IReadOnlyList<ComponentMeasurement>> handle)
+    private void ReadAnd(Action<Snapshot> handle)
     {
         try
         {
@@ -90,7 +97,7 @@ internal sealed class MeasurementLoop(
 
             if (measurements.Count > 0)
             {
-                handle(measurements);
+                handle(new Snapshot(measurements, _readsInternet ? network.Read() : NetworkStatus.Unavailable));
             }
         }
         catch (Exception exception)

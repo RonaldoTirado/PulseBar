@@ -1,5 +1,6 @@
 using System.IO;
 using Pulsebar.Core.Measurements;
+using Pulsebar.Core.Network;
 using Pulsebar.Core.Settings;
 using Pulsebar.Events;
 
@@ -19,7 +20,10 @@ public class BarControllerTests
             Reading.Unsupported),
     ];
 
+    private static readonly Snapshot Latest = new(Measurements, NetworkStatus.Wired(hasInternet: true));
+
     private readonly FakeBar _bar = new();
+    private string _now = "now";
     private readonly FakeSettingsStore _store = new();
     private readonly FakeEventWriter _writer = new();
     private readonly BarController _controller;
@@ -126,7 +130,7 @@ public class BarControllerTests
     public void MovingEndsOnlyWhenTheUserFixesTheBar()
     {
         _controller.Execute(BarCommand.Move);
-        _controller.Publish(Measurements);
+        _controller.Publish(Latest);
         Assert.True(_bar.IsMovable);
 
         _controller.Execute(BarCommand.Fix);
@@ -207,10 +211,10 @@ public class BarControllerTests
     [Fact]
     public void HidingStopsMeasuringAndLateMeasurementsDoNotShowTheBar()
     {
-        _controller.Publish(Measurements);
+        _controller.Publish(Latest);
 
         _controller.Execute(BarCommand.Hide);
-        _controller.Publish(Measurements);
+        _controller.Publish(Latest);
 
         Assert.True(_bar.IsPaused);
         Assert.Null(_bar.Shown);
@@ -219,7 +223,7 @@ public class BarControllerTests
     [Fact]
     public void ShowingStartsWithDashesAndMeasuresAgain()
     {
-        _controller.Publish(Measurements);
+        _controller.Publish(Latest);
         _controller.Execute(BarCommand.Hide);
 
         _controller.Execute(BarCommand.Show);
@@ -228,7 +232,7 @@ public class BarControllerTests
         Assert.Equal(["–", "–"], _bar.Shown!.Select(segment => segment.Usage!.Text));
         Assert.Equal(["–", null], _bar.Shown!.Select(segment => segment.Temperature?.Text));
 
-        _controller.Publish(Measurements);
+        _controller.Publish(Latest);
         Assert.Equal("10%", _bar.Shown![0].Usage!.Text);
     }
 
@@ -275,6 +279,48 @@ public class BarControllerTests
         Assert.True(_bar.HasExited);
     }
 
+    [Fact]
+    public void InternetAndDateTimeAreShownUntilTheyAreHidden()
+    {
+        _controller.Publish(Latest);
+        Assert.Equal(new BarStatus(NetworkSymbol.For(Latest.Network), "now"), _bar.Status);
+
+        _controller.TryChange(settings => settings.WithInternet(false));
+        Assert.Equal(new BarStatus(null, "now"), _bar.Status);
+        Assert.False(_bar.ReadsInternet);
+
+        _controller.TryChange(settings => settings.WithInternet(true).WithDateTime(false));
+        Assert.Equal(new BarStatus(NetworkSymbol.For(Latest.Network), null), _bar.Status);
+        Assert.True(_bar.ReadsInternet);
+    }
+
+    [Fact]
+    public void TheTimeAdvancesWithoutNewMeasurementsUnlessTheBarIsHidden()
+    {
+        _controller.RefreshDateTime();
+        Assert.Null(_bar.Shown);
+
+        _controller.Publish(Latest);
+        _now = "later";
+        _controller.RefreshDateTime();
+        Assert.Equal("later", _bar.Status!.DateTime);
+
+        _controller.Execute(BarCommand.Hide);
+        _now = "much later";
+        _controller.RefreshDateTime();
+        Assert.Null(_bar.Shown);
+    }
+
+    [Fact]
+    public void ShowingTheBarAgainDoesNotShowAnOldInternetStatus()
+    {
+        _controller.Publish(Latest);
+        _controller.Execute(BarCommand.Hide);
+        _controller.Execute(BarCommand.Show);
+
+        Assert.Equal(new BarStatus(NetworkSymbol.For(NetworkStatus.Unavailable), "now"), _bar.Status);
+    }
+
     private BarController CreateController(LoadedSettings loaded)
     {
         return new BarController(
@@ -283,7 +329,8 @@ public class BarControllerTests
             _store,
             loaded,
             new EventReporter(_writer, TimeProvider.System),
-            _bar);
+            _bar,
+            () => _now);
     }
 
     private static ChosenPlace CreatePlace(string monitorId, int left, int top)
