@@ -513,7 +513,7 @@ El estado y la señal se le piden a Windows. El producto sigue [sin conectarse a
 - **Descartado, texto con porcentaje:** es exacto, pero es lo más largo y la consulta habitual del porcentaje [exige el permiso de ubicación](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes) de Windows.
 - **Descartado, icono con porcentaje:** exige el mismo permiso.
 - **Consecuencia:** la señal se ve por tramos, sin un número exacto.
-- **Consecuencia:** falta probar que las barras se lean con el permiso de ubicación desactivado. La documentación de Microsoft no las incluye entre las consultas afectadas.
+- **Consecuencia:** se depende de que Windows siga dando las barras sin el permiso de ubicación. La documentación de Microsoft no las incluye entre las consultas afectadas.
 
 ## Fecha corta con la hora de Windows
 
@@ -543,5 +543,31 @@ La barra lee el tipo de conexión, el acceso y las barras de señal con `Windows
 - **Descartado, la función clásica de Wi-Fi:** su consulta de la conexión actual exige el permiso de ubicación.
 - **Descartado, comprobar internet con una petición propia:** rompe la regla de [no conectarse](#sin-conexión-a-internet).
 - **Consecuencia:** la barra incluye una biblioteca de Microsoft que ocupa unos 26 MB. Su versión la fija la de .NET.
+
+## Fondo negro e icono en blanco y negro
+
+El fondo de la barra es negro puro, con la opacidad que elija el usuario. El icono de PulseBar es un trazo negro sobre fondo blanco, igual en la barra, junto al reloj y en el instalador.
+
+- **Justificación:** es la preferencia del usuario, y el icono blanco destaca sobre la barra negra.
+- **Descartado, gris muy oscuro con el icono verde:** eran los colores anteriores y al usuario no le gustaron.
+- **Consecuencia:** en la barra flotante el negro solo es total con la opacidad al 100 %. La franja siempre es opaca.
+- **Consecuencia:** sobre una barra de tareas clara, el fondo blanco del icono se distingue poco; el trazo negro sí se ve.
+
+## Color según la señal del Wi-Fi
+
+Con internet, el símbolo de Wi-Fi cambia de color con sus arcos: rojo, naranja, amarillo y verde, de menos a más señal.
+
+- **Justificación:** es la preferencia del usuario y la señal se reconoce sin contar los arcos.
+- **Descartado, símbolo siempre claro:** era lo anterior y obligaba a fijarse en los arcos.
+- **Consecuencia:** el rojo también indica que no hay red, y el naranja se parece al ámbar de red sin internet. Se distinguen por el dibujo: el de sin red va tachado y el de sin internet lleva un aviso.
+
+## Nombre junto al icono
+
+El nombre PulseBar aparece a la derecha del icono, en las dos formas de la barra. Como el icono, se ve siempre. Un espacio amplio, sin línea, lo separa de las mediciones, igual que al bloque de internet, fecha y hora.
+
+- **Justificación:** es la preferencia del usuario.
+- **Descartado, solo el icono:** era lo anterior y ocupaba menos.
+- **Descartado, separar los extremos con una línea:** el usuario prefiere espacio. Las líneas quedan solo entre componentes.
+- **Consecuencia:** la barra flotante se alarga un poco más.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

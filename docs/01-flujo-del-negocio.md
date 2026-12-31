@@ -55,7 +55,7 @@ sequenceDiagram
 - Desde el icono, el usuario puede cambiar a mano a una [franja reservada en el borde superior](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), que las ventanas maximizadas no tapan ni ocupan. Al inicio está desactivada, y el modo elegido se guarda.
 - La franja usa el monitor de la barra flotante y alinea los valores según el lugar predefinido, o al centro si la barra se colocó a mano. Mientras está activa no se puede mover.
 - Al ocultar la barra o salir, el espacio de la franja se libera. Al mostrarla, se reserva otra vez.
-- La barra muestra [el icono de PulseBar a la izquierda, y el estado de internet, la fecha y la hora a la derecha](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas), en sus dos formas.
+- La barra muestra [el icono y el nombre de PulseBar a la izquierda, y el estado de internet, la fecha y la hora a la derecha](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas), en sus dos formas.
 - El estado de internet es [un símbolo](decisiones-tomadas.md#internet-como-icono-con-barras): distingue Wi-Fi, con su señal por tramos, cable, red sin internet y sin red.
 - La fecha se muestra [corta y sin el año; la hora, con el formato de Windows](decisiones-tomadas.md#fecha-corta-con-la-hora-de-windows) y sin segundos.
 - La barra está [fija por defecto](decisiones-tomadas.md#barra-fija-con-modo-para-moverla): los clics la atraviesan y llegan a la ventana de abajo.
@@ -65,7 +65,7 @@ sequenceDiagram
 - En la configuración también se elige un [lugar predefinido](decisiones-tomadas.md#lugares-predefinidos-para-la-barra): izquierda, centro o derecha superior.
 - El usuario elige [qué componentes se ven y la opacidad](decisiones-tomadas.md#componentes-visibles-y-opacidad) de la barra. Al inicio se ven todos.
 - Cada componente [se oculta por separado](decisiones-tomadas.md#ocultar-cada-componente-por-separado). Uno nuevo aparece visible.
-- El estado de internet, y la fecha con la hora, [se pueden ocultar](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora). Al inicio se ven. El icono de PulseBar se ve siempre.
+- El estado de internet, y la fecha con la hora, [se pueden ocultar](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora). Al inicio se ven. El icono y el nombre de PulseBar se ven siempre.
 - Si internet está oculto, su estado no se consulta.
 - Siempre queda al menos un componente visible, y la opacidad del fondo no baja de 30 %.
 - La barra [sigue visible en pantalla completa](decisiones-tomadas.md#visible-en-pantalla-completa). El usuario puede ocultarla y mostrarla desde el icono.

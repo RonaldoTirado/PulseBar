@@ -22,16 +22,17 @@ flowchart TD
 Ejemplo con valores inventados:
 
 ```text
-[icono]  i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°  │  [internet]  jue 31 dic  12:30 a. m.
+[icono] PulseBar      i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°      [internet]  jue 31 dic  12:30 a. m.
 ```
 
-- Fondo oscuro semitransparente y texto claro.
+- Fondo [negro](decisiones-tomadas.md#fondo-negro-e-icono-en-blanco-y-negro) semitransparente y texto claro. El icono es un trazo negro sobre blanco.
 - Cada número tiene su propio color según su nivel. El uso y la temperatura del mismo componente pueden estar en niveles distintos.
 - Cada número ocupa un ancho fijo, para que la barra no se mueva al cambiar los valores.
 - La opacidad del fondo va de 30 % a 100 %, con 80 % al inicio. El texto es opaco, salvo con el puntero encima.
 - Con el puntero encima, toda la barra fija [baja a un 15 %](decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero), también el texto.
 - Como [franja reservada](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), ocupa todo el borde superior, es opaca y no se atenúa. Los valores van a la izquierda, al centro o a la derecha, según el lugar predefinido.
-- El icono de PulseBar va en el extremo izquierdo; el estado de internet, la fecha y la hora, en el derecho. Es igual [en las dos formas](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) de la barra.
+- El icono de PulseBar, [con su nombre al lado](decisiones-tomadas.md#nombre-junto-al-icono), va en el extremo izquierdo; el estado de internet, la fecha y la hora, en el derecho. Es igual [en las dos formas](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) de la barra.
+- Las líneas separan solo los componentes entre sí. El nombre y el bloque derecho se separan [con espacio](decisiones-tomadas.md#nombre-junto-al-icono).
 - El estado de internet es [un símbolo sin texto](decisiones-tomadas.md#internet-como-icono-con-barras).
 - La fecha y la hora se escriben [como `jue 31 dic  12:30 a. m.`](decisiones-tomadas.md#fecha-corta-con-la-hora-de-windows), con 12 o 24 horas según Windows.
 - Internet, y la fecha con la hora, [se ocultan con una casilla cada uno](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora) en la configuración.
@@ -48,7 +49,7 @@ Ejemplo con valores inventados:
 
 | Internet | Símbolo | Color |
 | --- | --- | --- |
-| Wi-Fi con internet | Wi-Fi, con más o menos arcos según la señal | Claro |
+| Wi-Fi con internet | Wi-Fi, con más o menos arcos según la señal | Rojo, naranja, amarillo o verde, [de menos a más señal](decisiones-tomadas.md#color-según-la-señal-del-wi-fi) |
 | Cable con internet | Cable | Claro |
 | Red sin internet | El de la conexión, con aviso | Ámbar |
 | Sin red | Tachado | Rojo |

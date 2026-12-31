@@ -28,7 +28,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - [WPF](docs/04-frontend.md#1-tecnología) para la barra, el icono y la configuración.
 - La barra es [texto compacto con etiquetas](docs/04-frontend.md#2-aspecto-de-la-barra). Fija, [se atenúa bajo el puntero](docs/decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero).
 - Como opción, la barra es una [franja reservada](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) en el borde superior.
-- La barra muestra [su icono, el estado de internet, la fecha y la hora](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas). El estado de internet se le pide a Windows, sin conectarse.
+- La barra muestra [su icono con el nombre, el estado de internet, la fecha y la hora](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas). El estado de internet se le pide a Windows, sin conectarse.
 - Se instala con un [instalador de Inno Setup](docs/03-backend.md#6-instalación) que incluye .NET y PawnIO.
 - [Amenazas y controles](docs/05-seguridad-e-integraciones.md#3-amenazas-y-controles). Verificación con ASVS 5.0, nivel 2 en lo que aplique.
 - Errores y rechazos en el [registro de eventos de Windows](docs/03-backend.md#7-registro-de-eventos).
@@ -134,7 +134,7 @@ Orden aprobado:
 14. Versiones (hecha)
 15. Verificación final (hecha)
 16. Franja reservada (hecha): 16.1 modo guardado, 16.2 franja en pantalla
-17. Icono, internet, fecha y hora: 17.1 ajustes guardados, 17.2 estado de internet, 17.3 barra y configuración
+17. Icono, internet, fecha y hora (hecha): 17.1 ajustes guardados, 17.2 estado de internet, 17.3 barra y configuración
 
 Las fases 7, 8, 13 y 15 instalan cosas como administrador: pedir autorización en cada una.
 

@@ -2,7 +2,7 @@
 
 # Icono, internet, fecha y hora
 
-Agrega a la barra el icono de PulseBar, el estado de internet, la fecha y la hora. El motivo está en [icono, internet, fecha y hora en las dos formas](../decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas).
+Agrega a la barra el icono y el nombre de PulseBar, el estado de internet, la fecha y la hora. El motivo está en [icono, internet, fecha y hora en las dos formas](../decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas).
 
 ## 1. Qué se construyó
 
@@ -43,7 +43,10 @@ sequenceDiagram
 
 | Caso | Qué se ve |
 | --- | --- |
-| Wi-Fi con internet | De 0 a 5 barras, en cuatro dibujos |
+| Wi-Fi con 0 o 1 barra | Solo el punto, en rojo |
+| Wi-Fi con 2 barras | Un arco, en naranja |
+| Wi-Fi con 3 barras | Dos arcos, en amarillo |
+| Wi-Fi con 4 o 5 barras | Los tres arcos, en verde |
 | Portal que pide iniciar sesión | Red sin internet, en ámbar |
 | Solo queda un adaptador virtual, como el de Hyper-V | Sin red |
 | Conexión que no es Wi-Fi | El símbolo de cable |
@@ -52,7 +55,8 @@ sequenceDiagram
 | Internet oculto | Nada, y no se consulta |
 
 - La fecha, la hora y su formato se leen de Windows cada segundo, aunque una medición tarde. Un cambio de formato o de zona horaria no exige reiniciar la barra.
-- En la franja, el icono y el bloque derecho van en los extremos, y los valores se alinean entre ambos. Si no caben, solo se reducen los valores.
+- El nombre va a la derecha del icono, en las dos formas, y no se puede ocultar.
+- En la franja, el icono con el nombre y el bloque derecho van en los extremos, y los valores se alinean entre ambos. Si no caben, solo se reducen los valores.
 
 ## 3. Dónde vive
 
@@ -67,6 +71,8 @@ sequenceDiagram
 
 Una prueba lee el estado real de Windows sin permisos elevados. Los símbolos se revisaron a la vista en una imagen de la ventana real.
 
+El usuario probó la barra en el portátil, sin instalarla, y confirmó que funciona bien. Se le pidió probar las casillas, el Wi-Fi apagado y el permiso de ubicación desactivado.
+
 ## 5. Controles de seguridad
 
 - No se abre ninguna conexión: solo se consulta lo que Windows ya sabe.
@@ -77,8 +83,8 @@ Una prueba lee el estado real de Windows sin permisos elevados. Los símbolos se
 
 ## 6. Riesgos que quedan
 
-- No se probó con el permiso de ubicación desactivado. Si Windows negara las barras, el Wi-Fi mostraría un guion.
-- No se probó en vivo con cable, sin red ni con un portal que pida iniciar sesión.
+- Si una versión futura de Windows exigiera el permiso de ubicación para dar las barras, el Wi-Fi mostraría un guion.
+- No se probó en vivo con cable ni con un portal que pida iniciar sesión.
 - Si un conmutador externo de Hyper-V usa la tarjeta de red y no hay internet, puede verse "Sin red" en vez de red sin internet.
 - Los datos móviles y algunas VPN se muestran con el símbolo de cable, porque Windows no los presenta como Wi-Fi.
 
