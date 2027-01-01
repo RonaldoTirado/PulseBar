@@ -17,6 +17,8 @@ flowchart TD
 - El menú del icono tiene un [submenú "Barra de tareas"](decisiones-tomadas.md#submenú-para-el-fondo-de-la-barra-de-tareas) con "Normal", "Transparente" y "Negra".
 - La configuración se aplica [con un botón](decisiones-tomadas.md#aplicar-la-configuración-con-un-botón), no al momento.
 - La configuración tiene la casilla ["Centrar la ventana al pulsar Shift tres veces"](decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift), marcada al inicio.
+- La configuración tiene la casilla "Buscar versiones nuevas", [marcada al inicio](decisiones-tomadas.md#actualización-con-confirmación). Indica que se conecta a GitHub.
+- El menú del icono ofrece "Actualizar a la X.Y.Z" solo cuando hay una versión lista.
 - La interfaz depende del núcleo, nunca al revés.
 - El motivo está en [WPF para la interfaz](decisiones-tomadas.md#wpf-para-la-interfaz).
 
@@ -35,6 +37,7 @@ Ejemplo con valores inventados:
 - Con el puntero encima, toda la barra fija [baja a un 15 %](decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero), también el texto.
 - Como [franja reservada](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), ocupa todo el borde superior, usa la misma opacidad del fondo y no se atenúa. Los valores van a la izquierda, al centro o a la derecha, según el lugar predefinido.
 - El icono de PulseBar, [con su nombre al lado](decisiones-tomadas.md#nombre-junto-al-icono), va en el extremo izquierdo; el estado de internet, la fecha y la hora, en el derecho. Es igual [en las dos formas](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) de la barra.
+- Con una versión lista, junto al nombre aparece ["Nueva versión disponible"](decisiones-tomadas.md#aviso-de-versión-nueva-en-la-barra), en azul. Ningún nivel usa ese color.
 - Las líneas separan solo los componentes entre sí. El nombre y el bloque derecho se separan [con espacio](decisiones-tomadas.md#nombre-junto-al-icono).
 - El estado de internet es [un símbolo sin texto](decisiones-tomadas.md#internet-como-icono-con-barras).
 - La fecha y la hora se escriben [como `jue 31 dic  12:30 a. m.`](decisiones-tomadas.md#fecha-corta-con-la-hora-de-windows), con 12 o 24 horas según Windows.

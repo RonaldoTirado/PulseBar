@@ -182,12 +182,11 @@ La barra funciona con permisos normales. Una parte pequeña y separada, con perm
 
 ## Sin conexión a internet
 
-El producto nunca se conecta a internet. No envía datos, no busca versiones nuevas y no se actualiza solo.
+El producto no se conecta a internet, con una sola excepción, que el usuario puede desactivar: [buscar y descargar versiones nuevas](#actualización-con-confirmación). Nunca envía mediciones ni datos del usuario.
 
-- **Justificación:** ningún dato sale del equipo y no existe la vía de una actualización falsa. El producto se hace para quien genera cada versión.
-- **Descartado, avisar de versiones nuevas:** obliga a conectarse a internet para un solo usuario.
-- **Descartado, actualización automática:** quien controle las actualizaciones podría ejecutar código con permisos altos.
-- **Descartado, mostrar el clima:** un servicio externo vería la dirección IP y el lugar consultado, y habría que validar sus respuestas. Era opcional, y ni siquiera desactivado al inicio compensa perder esta garantía.
+- **Justificación:** ninguna medición sale del equipo. Con la opción desactivada no hay ninguna conexión.
+- **Descartado, no conectarse en ningún caso:** fue la primera elección. El usuario prefiere poder actualizar desde la aplicación.
+- **Descartado, mostrar el clima:** un servicio externo vería la dirección IP y el lugar consultado, y habría que validar sus respuestas. Era opcional, y no compensa agregar otra conexión.
 - **Consecuencia:** el producto no avisa si una de sus piezas tiene un fallo de seguridad. Las dependencias se analizan al cerrar cada fase del desarrollo.
 
 ## Nombre PulseBar
@@ -484,7 +483,7 @@ El menú del icono tiene "Acerca de", entre "Configuración" y "Salir". Abre una
 
 - **Justificación:** el usuario quiere consultar esos datos desde el mismo menú. El commit permite saber qué código exacto está instalado.
 - **Descartado, una sección dentro de la configuración:** ahí solo hay ajustes que se cambian.
-- **Descartado, buscar versiones nuevas:** el producto [no se conecta a internet](#sin-conexión-a-internet).
+- **Descartado, buscar versiones nuevas desde ahí:** se hace con la [opción de actualizar](#actualización-con-confirmación).
 - **Consecuencia:** como la configuración, no se ofrece mientras se mueve la barra.
 
 ## Mismos límites iniciales para todo
@@ -746,5 +745,37 @@ La barra detecta Shift con Raw Input, una función de Windows que le entrega una
 - **Descartado, interceptar el teclado (low-level hook):** tiene menos código, pero cada tecla espera a PulseBar y Windows puede quitar la intercepción sin avisar.
 - **Descartado, consultar cada poco solo el estado de Shift:** es lo más privado, pero se pierde toques rápidos y no sabe si se pulsó otra tecla entre medias.
 - **Consecuencia:** Windows entrega todas las teclas, no solo Shift. Que se descarten depende del código de PulseBar.
+
+## Actualización con confirmación
+
+PulseBar busca versiones nuevas, las descarga y avisa. Solo se instalan si el usuario acepta, y Windows pide entonces el permiso de administrador. La búsqueda está activada al inicio y se puede desactivar. Antes de ofrecerla, comprueba que la descarga coincida con la huella que da GitHub.
+
+- **Justificación:** evita descargar e instalar a mano, sin que nada se instale a escondidas.
+- **Descartado, desactivada al inicio:** no habría conexiones sin pedirlas, pero casi nadie se enteraría de las correcciones. El usuario la prefiere activada porque instalar siempre exige su confirmación.
+- **Descartado, solo avisar:** es lo más simple y no descarga nada, pero obliga a instalar a mano.
+- **Descartado, instalar sin preguntar:** la pieza con permisos más altos tendría que conectarse a internet, y un fallo en ella daría el control del equipo.
+- **Descartado, firmar cada versión con una clave propia:** protegería también si alguien controla la cuenta de GitHub, pero hay que cuidar una clave. El usuario considera ese caso ajeno a PulseBar: el riesgo ya existe al descargar a mano.
+- **Riesgo que queda:** la huella detecta una descarga dañada o cambiada por el camino, no una versión falsa publicada desde la cuenta de GitHub.
+- **Consecuencia:** quien instale PulseBar se conecta a GitHub desde el primer inicio, y GitHub ve su dirección IP. El README, "Acerca de" y la configuración tienen que decirlo.
+- **Consecuencia:** al actualizar desde una versión anterior, la búsqueda queda activada.
+
+## Búsqueda al iniciar y una vez al día
+
+Con la [actualización](#actualización-con-confirmación) activada, las versiones nuevas se buscan al iniciar la barra y después una vez al día.
+
+- **Justificación:** el usuario se entera en un día como máximo, aunque no apague el equipo, y se hacen muy pocas conexiones.
+- **Descartado, solo al iniciar:** si el equipo se suspende en vez de apagarse, pueden pasar semanas sin buscar.
+- **Descartado, solo a petición:** PulseBar nunca se conectaría por su cuenta, pero el usuario tendría que acordarse.
+
+## Aviso de versión nueva en la barra
+
+Cuando una versión nueva ya está descargada y comprobada, la barra muestra junto a su nombre el texto "Nueva versión disponible", en color. El menú del icono ofrece entonces "Actualizar a la X.Y.Z", que es donde se acepta.
+
+- **Justificación:** se ve siempre, se entiende sin explicación y no interrumpe. Respeta la decisión de [no usar notificaciones ni sonidos](#aviso-solo-con-color).
+- **Descartado, un punto de color:** ocupa menos, pero no dice qué significa. El usuario prefiere el texto.
+- **Descartado, una notificación de Windows:** se ve con la barra oculta, pero interrumpe.
+- **Descartado, una ventana que pregunta:** puede aparecer mientras el usuario escribe o juega.
+- **Consecuencia:** la barra se alarga mientras hay una versión pendiente. El color tiene que distinguirse de los de nivel alto y crítico.
+- **Consecuencia:** los clics atraviesan la barra, así que el texto no se puede pulsar. Con la barra oculta, el aviso solo se ve en el menú.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

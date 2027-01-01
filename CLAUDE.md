@@ -8,9 +8,9 @@ Forma: barra compacta flotante de una sola línea, siempre encima de las demás 
 
 Privilegios: la barra corre con permisos normales. Solo una parte separada, que únicamente lee sensores, usa permisos de administrador.
 
-Datos: nunca se conecta a internet. Solo guarda la configuración, no las mediciones.
+Datos: no se conecta a internet, salvo para [buscar versiones nuevas](docs/decisiones-tomadas.md#actualización-con-confirmación), que se puede desactivar y todavía no está construido. Solo guarda la configuración, no las mediciones.
 
-Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El [fondo de la barra de tareas de Windows](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se aprobó el 2026-12-31. [Centrar la ventana con Shift](docs/decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift) se aprobó el 2026-12-31. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
+Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El [fondo de la barra de tareas de Windows](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se aprobó el 2026-12-31. [Centrar la ventana con Shift](docs/decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift) se aprobó el 2026-12-31. La [actualización con confirmación](docs/decisiones-tomadas.md#actualización-con-confirmación) tiene el diseño cerrado y espera la aprobación del usuario. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
 
 - [Decisiones tomadas](docs/decisiones-tomadas.md)
 - [Preguntas abiertas](docs/preguntas-abiertas.md)

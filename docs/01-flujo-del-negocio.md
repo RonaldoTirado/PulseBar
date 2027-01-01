@@ -79,7 +79,7 @@ sequenceDiagram
 - Al cerrarse, la barra de tareas de Windows [vuelve a su fondo normal](decisiones-tomadas.md#fondo-normal-al-salir-de-pulsebar).
 - Al iniciar, la barra aparece siempre visible, aunque antes estuviera oculta.
 - La barra funciona con permisos normales. Solo una [parte separada](decisiones-tomadas.md#lectura-de-sensores-con-privilegios-separados) usa permisos de administrador, y solo para leer sensores.
-- El producto [nunca se conecta a internet](decisiones-tomadas.md#sin-conexión-a-internet). El usuario instala las versiones nuevas a mano.
+- El producto [no se conecta a internet](decisiones-tomadas.md#sin-conexión-a-internet), salvo para [buscar versiones nuevas](decisiones-tomadas.md#actualización-con-confirmación). Está activado al inicio y se puede desactivar. Se busca [al iniciar y una vez al día](decisiones-tomadas.md#búsqueda-al-iniciar-y-una-vez-al-día), y ninguna versión se instala sin que el usuario la acepte. El aviso es [un texto en color en la barra](decisiones-tomadas.md#aviso-de-versión-nueva-en-la-barra), y se acepta desde el icono.
 - El producto funciona en Windows 11.
 
 Límites iniciales, que el usuario [puede cambiar](decisiones-tomadas.md#límites-iniciales-configurables):

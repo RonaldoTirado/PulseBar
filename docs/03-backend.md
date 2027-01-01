@@ -141,6 +141,44 @@ sequenceDiagram
 - El `.exe` no se guarda en Git.
 - El motivo está en [versión según la etiqueta de Git](decisiones-tomadas.md#versión-según-la-etiqueta-de-git).
 
+### 6.2 Actualización desde la barra
+
+Solo con la opción activada:
+
+```mermaid
+sequenceDiagram
+    actor U as "Usuario"
+    participant B as "Barra"
+    participant G as "GitHub Releases"
+    participant I as "Instalador"
+    loop Al iniciar y una vez al día
+        B->>G: Pregunta por la última versión
+        G-->>B: Número, tamaño y huella SHA-256
+        opt Es más nueva que la instalada
+            B->>G: Descarga el instalador
+            B->>B: Lo bloquea y comprueba tamaño y huella
+            alt Coinciden
+                B-->>U: "Nueva versión disponible"
+            else No coinciden
+                B->>B: Lo borra y lo anota
+            end
+        end
+    end
+    U->>B: Actualizar a la X.Y.Z
+    B->>B: Lo bloquea y comprueba otra vez
+    B->>I: Lo abre y Windows pide permiso
+    I-->>U: La barra vuelve con la versión nueva
+```
+
+- Lo hace la barra, con permisos normales. El servicio sigue sin conectarse.
+- Solo se conecta por HTTPS al repositorio de PulseBar, cuya dirección está fija en el código. No envía datos del usuario ni del equipo.
+- La respuesta se trata como no confiable: se limitan su tamaño y su tiempo, y se valida cada campo.
+- Nunca ofrece una versión igual o más antigua.
+- El archivo queda bloqueado desde que se comprueba hasta que el instalador arranca, para que otro programa no pueda cambiarlo.
+- Sin conexión no avisa de nada y lo intenta en la siguiente búsqueda.
+- Al desactivar la opción deja de buscar y borra lo descargado.
+- El motivo está en [actualización con confirmación](decisiones-tomadas.md#actualización-con-confirmación).
+
 ## 7. Registro de eventos
 
 ```mermaid
