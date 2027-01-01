@@ -88,8 +88,19 @@ Se revisó por capítulos, no requisito por requisito.
 
 ## 5. Cómo se verifica
 
-`mise run test` usa respuestas simuladas, sin conectarse. Aparte, se descargó la 1.13.0 real: los 84 MB tardaron 44 segundos y la huella coincidió.
+`mise run test` usa respuestas simuladas, sin conectarse. Además, en el portátil se instaló este mismo código con el número 1.13.0 y se actualizó a la 1.14.0 publicada:
 
-Falta probar una actualización completa con una versión instalada.
+| Comprobación | Resultado |
+| --- | --- |
+| Búsqueda y descarga al iniciar | 84 MB en 32 segundos, con la huella correcta |
+| Aviso | Se vio en azul junto al nombre |
+| Escribir en el instalador descargado | Rechazado por Windows |
+| Actualizar desde el menú | La barra y el servicio quedaron en la 1.14.0 |
+| Barra tras actualizar | Volvió sola, con permisos normales y sin el aviso |
+| Configuración | Idéntica |
+| Instalador descargado | Borrado |
+| Conexiones del servicio | Ninguna |
+
+Sin probar en vivo: el borrado al desinstalar, el permiso dado con la contraseña de otra cuenta y la actualización sin conexión.
 
 [Índice](../00-indice.md)

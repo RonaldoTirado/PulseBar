@@ -142,7 +142,7 @@ Orden aprobado:
 17. Icono, internet, fecha y hora (hecha): 17.1 ajustes guardados, 17.2 estado de internet, 17.3 barra y configuración
 18. Fondo de la barra de tareas (hecha): 18.1 ajuste guardado, 18.2 biblioteca nativa, 18.3 menú y reinicios, 18.4 instalador
 19. Centrar ventana con Shift (hecha): 19.1 ajuste guardado y casilla, 19.2 cuenta de toques y centro, 19.3 teclado y movimiento en Windows
-20. Actualización con confirmación (en curso): 20.1 ajuste guardado y casilla (hecha), 20.2 búsqueda (hecha, sin conectar a la barra hasta la 20.4), 20.3 descarga y comprobación (hecha, sin conectar a la barra hasta la 20.4), 20.4 aviso, menú e instalación (construida, falta probarla instalada)
+20. Actualización con confirmación (hecha): 20.1 ajuste guardado y casilla, 20.2 búsqueda, 20.3 descarga y comprobación, 20.4 aviso, menú e instalación
 
 Las fases 7, 8, 13, 15, 18 y 20 instalan cosas como administrador: pedir autorización en cada una.
 
