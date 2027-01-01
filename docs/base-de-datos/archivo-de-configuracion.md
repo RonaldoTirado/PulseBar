@@ -18,7 +18,7 @@ El núcleo define el contrato y `Pulsebar.Storage` lo cumple. Es un proyecto apa
 
 ## 2. Formato
 
-Vive en `%LOCALAPPDATA%\pulsebar\settings.json`:
+Vive en `%LOCALAPPDATA%\PulseBar\settings.json`:
 
 ```json
 {
@@ -59,6 +59,8 @@ Un campo ausente toma su valor inicial y uno desconocido se ignora. `reserves_sp
 | Bloqueado o sin permiso | `Unreadable` | Todos los valores iniciales |
 
 La lectura siempre devuelve una configuración y el estado, para que la barra lo pueda registrar.
+
+Las versiones anteriores llamaban `pulsebar` a la carpeta. Al leer se corrige el nombre. Si otro programa la está usando, se lee igual, porque Windows no distingue mayúsculas, y se corrige en otro inicio.
 
 ## 4. Escritura
 

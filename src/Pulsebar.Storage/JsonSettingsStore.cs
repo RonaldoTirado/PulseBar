@@ -25,11 +25,12 @@ public sealed class JsonSettingsStore : ISettingsStore
     {
         var localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
-        return new JsonSettingsStore(Path.Combine(localData, "pulsebar", "settings.json"));
+        return new JsonSettingsStore(Path.Combine(localData, "PulseBar", "settings.json"));
     }
 
     public LoadedSettings Load()
     {
+        CorrectFolderName();
         var loaded = LoadFile();
         _mustKeepOriginal = loaded.Status is not (SettingsLoadStatus.Loaded or SettingsLoadStatus.Missing);
 
@@ -50,6 +51,26 @@ public sealed class JsonSettingsStore : ISettingsStore
         {
             DeleteTemporaryFile();
             throw;
+        }
+    }
+
+    private void CorrectFolderName()
+    {
+        var folder = new DirectoryInfo(Path.GetDirectoryName(_path)!);
+
+        try
+        {
+            var existing = folder.Parent?
+                .EnumerateDirectories(folder.Name)
+                .FirstOrDefault(found => string.Equals(found.Name, folder.Name, StringComparison.OrdinalIgnoreCase));
+
+            if (existing is not null && existing.Name != folder.Name)
+            {
+                Directory.Move(existing.FullName, folder.FullName);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
         }
     }
 

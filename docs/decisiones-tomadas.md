@@ -192,7 +192,7 @@ El producto nunca se conecta a internet. No envía datos, no busca versiones nue
 
 ## Nombre PulseBar
 
-El producto se llama PulseBar. La carpeta de instalación también, porque la ve el usuario. El repositorio, la carpeta de configuración, los archivos, el servicio y el origen de los eventos usan `pulsebar`, en minúsculas.
+El producto se llama PulseBar. Las carpetas de instalación y de configuración también, porque las ve el usuario. El repositorio, los archivos, el servicio y el origen de los eventos usan `pulsebar`, en minúsculas.
 
 - **Justificación:** es corto y describe el producto: el pulso del equipo en una barra.
 - **Descartado, hwglance:** es más difícil de pronunciar y recordar en español.

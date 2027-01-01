@@ -13,7 +13,7 @@ flowchart TD
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
 
-- Vive en la carpeta de datos locales del perfil del usuario: `%LOCALAPPDATA%\pulsebar\settings.json`.
+- Vive en la carpeta de datos locales del perfil del usuario: `%LOCALAPPDATA%\PulseBar\settings.json`.
 - Es local a cada equipo, porque la posición y los componentes dependen de su hardware.
 - Los nombres de los campos van en inglés y en `snake_case`.
 - Las mediciones no se guardan.

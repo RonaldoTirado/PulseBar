@@ -41,6 +41,33 @@ public sealed class JsonSettingsStoreTests : IDisposable
             metric => Assert.Equal(settings.GetThresholds(metric), loaded.Settings.GetThresholds(metric)));
     }
 
+    [Fact]
+    public void TheFolderNameIsCorrectedWithoutLosingTheSettings()
+    {
+        _store.Save(CreateCustomSettings());
+        var renamed = new JsonSettingsStore(Path.Combine(_directory, "Profile", "settings.json"));
+
+        var loaded = renamed.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal(45, loaded.Settings.OpacityPercent);
+        Assert.Equal(["Profile"], new DirectoryInfo(_directory).EnumerateDirectories().Select(folder => folder.Name));
+    }
+
+    [Fact]
+    public void AFolderThatCannotBeRenamedIsStillRead()
+    {
+        _store.Save(CreateCustomSettings());
+        var renamed = new JsonSettingsStore(Path.Combine(_directory, "Profile", "settings.json"));
+        using var inUse = new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+        var loaded = renamed.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal(45, loaded.Settings.OpacityPercent);
+        Assert.Equal(["profile"], new DirectoryInfo(_directory).EnumerateDirectories().Select(folder => folder.Name));
+    }
+
     [Theory]
     [InlineData(BarAnchor.TopLeft)]
     [InlineData(BarAnchor.TopCenter)]

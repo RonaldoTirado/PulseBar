@@ -480,7 +480,7 @@ begin
     if RegQueryStringValue(HKLM, ProfilesKey + Users[Index], 'ProfileImagePath', Folder) then
     begin
       StringChangeEx(Folder, '%SystemDrive%', ExpandConstant('{sd}'), True);
-      Folder := Folder + '\AppData\Local\pulsebar';
+      Folder := Folder + '\AppData\Local\{#AppName}';
       DeleteWithoutFollowingLinks(Folder + '\settings.json');
       DeleteWithoutFollowingLinks(Folder + '\settings.json.bak');
       DeleteWithoutFollowingLinks(Folder + '\settings.json.tmp');
