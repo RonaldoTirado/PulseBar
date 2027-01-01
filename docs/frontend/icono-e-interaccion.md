@@ -38,6 +38,7 @@ stateDiagram-v2
 | En movimiento | Fijar, Salir |
 | Oculta | Mostrar, Barra de tareas, Configuración, Acerca de, Salir |
 
+- Con una [versión nueva](../backend/actualizacion.md) lista, el menú empieza por "Actualizar a la X.Y.Z", salvo en movimiento.
 - El menú se abre con cualquiera de los dos botones del ratón o con el teclado.
 - "Acerca de" muestra la versión, el commit con el que se compiló, el autor, qué hace PulseBar y qué piezas ajenas usa para leer sensores. El motivo está en [ventana con información](../decisiones-tomadas.md#ventana-con-información-de-pulsebar).
 - "Barra completa" cambia entre la barra flotante y la [franja reservada](franja-reservada.md).

@@ -2,6 +2,8 @@
 
 # Verificación final
 
+Es anterior a la [actualización](../backend/actualizacion.md), la única parte que se conecta a internet. Su revisión de seguridad está allí.
+
 Contrasta PulseBar completo con el diseño, las [amenazas](../05-seguridad-e-integraciones.md#3-amenazas-y-controles) y OWASP ASVS 5.0. Hecha el 2026-12-29 en el portátil, con un instalador 1.0.0 de prueba.
 
 ## 1. Qué se hizo

@@ -24,6 +24,7 @@ internal sealed partial class TrayIcon : IDisposable
     private readonly nint _icon;
     private readonly int _taskbarCreatedMessage;
     private readonly Func<IReadOnlyList<BarCommand>> _getCommands;
+    private readonly Func<BarCommand, string> _getText;
     private readonly Func<BarCommand, bool> _isChecked;
     private readonly Action<BarCommand> _execute;
     private readonly Action _taskbarCreated;
@@ -32,6 +33,7 @@ internal sealed partial class TrayIcon : IDisposable
 
     public TrayIcon(
         Func<IReadOnlyList<BarCommand>> getCommands,
+        Func<BarCommand, string> getText,
         Func<BarCommand, bool> isChecked,
         Action<BarCommand> execute,
         Action taskbarCreated,
@@ -39,6 +41,7 @@ internal sealed partial class TrayIcon : IDisposable
     {
         _events = events;
         _getCommands = getCommands;
+        _getText = getText;
         _isChecked = isChecked;
         _execute = execute;
         _taskbarCreated = taskbarCreated;
@@ -137,7 +140,7 @@ internal sealed partial class TrayIcon : IDisposable
     {
         foreach (var command in commands)
         {
-            var text = BarMenu.GetText(command);
+            var text = _getText(command);
 
             if (BarMenu.GetSubmenu(command) is { Count: > 0 } children)
             {

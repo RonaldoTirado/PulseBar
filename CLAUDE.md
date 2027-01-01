@@ -8,7 +8,7 @@ Forma: barra compacta flotante de una sola línea, siempre encima de las demás 
 
 Privilegios: la barra corre con permisos normales. Solo una parte separada, que únicamente lee sensores, usa permisos de administrador.
 
-Datos: no se conecta a internet, salvo para [buscar versiones nuevas](docs/decisiones-tomadas.md#actualización-con-confirmación), que se puede desactivar y todavía no está construido. Solo guarda la configuración, no las mediciones.
+Datos: no se conecta a internet, salvo para [buscar versiones nuevas](docs/decisiones-tomadas.md#actualización-con-confirmación), que se puede desactivar. Solo guarda la configuración, no las mediciones.
 
 Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El [fondo de la barra de tareas de Windows](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se aprobó el 2026-12-31. [Centrar la ventana con Shift](docs/decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift) se aprobó el 2026-12-31. La [actualización con confirmación](docs/decisiones-tomadas.md#actualización-con-confirmación) se aprobó el 2026-12-31. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
 
@@ -142,7 +142,7 @@ Orden aprobado:
 17. Icono, internet, fecha y hora (hecha): 17.1 ajustes guardados, 17.2 estado de internet, 17.3 barra y configuración
 18. Fondo de la barra de tareas (hecha): 18.1 ajuste guardado, 18.2 biblioteca nativa, 18.3 menú y reinicios, 18.4 instalador
 19. Centrar ventana con Shift (hecha): 19.1 ajuste guardado y casilla, 19.2 cuenta de toques y centro, 19.3 teclado y movimiento en Windows
-20. Actualización con confirmación (en curso): 20.1 ajuste guardado y casilla (hecha), 20.2 búsqueda (hecha, sin conectar a la barra hasta la 20.4), 20.3 descarga y comprobación (hecha, sin conectar a la barra hasta la 20.4), 20.4 aviso, menú e instalación
+20. Actualización con confirmación (en curso): 20.1 ajuste guardado y casilla (hecha), 20.2 búsqueda (hecha, sin conectar a la barra hasta la 20.4), 20.3 descarga y comprobación (hecha, sin conectar a la barra hasta la 20.4), 20.4 aviso, menú e instalación (construida, falta probarla instalada)
 
 Las fases 7, 8, 13, 15, 18 y 20 instalan cosas como administrador: pedir autorización en cada una.
 

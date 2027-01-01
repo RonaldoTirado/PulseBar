@@ -3,6 +3,7 @@ using System.Windows.Threading;
 using Pulsebar.Core.Settings;
 using Pulsebar.Events;
 using Pulsebar.Storage;
+using Pulsebar.Updates;
 
 namespace Pulsebar.Bar;
 
@@ -22,6 +23,11 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     private BarController? _controller;
     private TrayIcon? _trayIcon;
     private ShiftGesture? _gesture;
+    private GitHubReleases? _gitHub;
+    private InstallerStore? _installers;
+    private UpdateSearch? _updates;
+    private UpdateLauncher? _launcher;
+    private Installer? _offeredInstaller;
     private SettingsWindow? _settingsWindow;
     private AboutWindow? _aboutWindow;
     private Task _measuring = Task.CompletedTask;
@@ -30,6 +36,9 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     {
         _trayIcon?.Dispose();
         _gesture?.Dispose();
+        _updates?.Dispose();
+        _installers?.Dispose();
+        _gitHub?.Dispose();
         _stopping.Dispose();
         _explorer.Dispose();
         _singleInstance.Dispose();
@@ -57,6 +66,14 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         }
 
         _aboutWindow.Activate();
+    }
+
+    void IBarShell.InstallUpdate()
+    {
+        if (_offeredInstaller is not null)
+        {
+            _launcher!.LaunchAsync(_offeredInstaller);
+        }
     }
 
     void IBarShell.Exit()
@@ -93,6 +110,17 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         loop.ReadInternet(loaded.Settings.ShowsInternet);
         var taskbar = new TaskbarKeeper(_explorer, _events, TimeProvider.System, Task.Delay, RestoreTaskbar);
         _gesture = new ShiftGesture(ActiveWindow.Center, _events, TimeProvider.System);
+        _gitHub = new GitHubReleases();
+        _installers = InstallerStore.ForCurrentUser(_gitHub);
+        _launcher = new UpdateLauncher(UpdateLauncher.OpenWithWindows, _events);
+        _updates = new UpdateSearch(
+            _gitHub,
+            _installers,
+            AppVersion.Current.ToVersion(),
+            _events,
+            TimeProvider.System,
+            Task.Delay,
+            OfferFromBackground);
         var controller = new BarController(
             new BarWindow(loaded.Settings, OverlayWindow.FindPointer, new TopEdgeReservation()),
             loop,
@@ -102,16 +130,24 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             shell: this,
             taskbar,
             _gesture,
+            _updates,
             WindowsClock.Read);
         _controller = controller;
         _trayIcon = new TrayIcon(
             () => controller.Commands,
+            controller.GetText,
             controller.IsChecked,
             controller.Execute,
             taskbar.Recheck,
             _events);
         taskbar.SetBackground(loaded.Settings.TaskbarBackground);
         _gesture.SetEnabled(loaded.Status != SettingsLoadStatus.Unreadable && loaded.Settings.CentersWindow);
+
+        if (loaded.Status != SettingsLoadStatus.Unreadable)
+        {
+            _updates.SetEnabled(loaded.Settings.SearchesUpdates);
+        }
+
         _clock.Tick += (_, _) => controller.RefreshDateTime();
         _clock.Start();
         _measuring = Task.Run(() => MeasureAsync(sources, loop));
@@ -123,7 +159,8 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         {
             _clock.Stop();
             _stopping.Cancel();
-            _measuring.Wait(StopTimeout);
+            _updates?.Dispose();
+            Task.WaitAll([_measuring, _updates?.Work ?? Task.CompletedTask], StopTimeout);
         }
         catch (AggregateException exception)
         {
@@ -175,6 +212,15 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     private void PublishFromBackground(Snapshot snapshot)
     {
         Dispatcher.BeginInvoke(() => _controller?.Publish(snapshot));
+    }
+
+    private void OfferFromBackground(Installer? installer)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            _offeredInstaller = installer;
+            _controller?.OfferUpdate(installer?.Release.Version);
+        });
     }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

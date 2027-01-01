@@ -401,6 +401,64 @@ public class BarControllerTests
         Assert.Equal(expected, _bar.TaskbarBackground);
     }
 
+    [Fact]
+    public void AnOfferedUpdateIsShownAndCanBeInstalled()
+    {
+        _controller.Publish(Latest);
+        Assert.False(_bar.Status!.HasUpdate);
+        _controller.Execute(BarCommand.Update);
+        Assert.Equal(0, _bar.UpdateCount);
+
+        _controller.OfferUpdate(new Version(1, 14, 0));
+        Assert.True(_bar.Status.HasUpdate);
+        Assert.Equal("Actualizar a la 1.14.0", GetMenu().First());
+        _controller.Execute(BarCommand.Update);
+        Assert.Equal(1, _bar.UpdateCount);
+
+        _controller.OfferUpdate(null);
+        Assert.False(_bar.Status.HasUpdate);
+        Assert.DoesNotContain(BarCommand.Update, _controller.Commands);
+    }
+
+    [Fact]
+    public void AnUpdateIsOfferedInTheMenuWithoutShowingAHiddenBar()
+    {
+        _controller.Publish(Latest);
+        _controller.Execute(BarCommand.Hide);
+
+        _controller.OfferUpdate(new Version(1, 14, 0));
+
+        Assert.Null(_bar.Shown);
+        Assert.Contains(BarCommand.Update, _controller.Commands);
+    }
+
+    [Fact]
+    public void AnUpdateIsNotOfferedInTheMenuWhileMoving()
+    {
+        _controller.OfferUpdate(new Version(1, 14, 0));
+
+        _controller.Execute(BarCommand.Move);
+
+        Assert.Equal(["Fijar", "Salir"], GetMenu());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheUpdateSearchWaitsUntilTheSettingsCanBeRead(bool isEnabled)
+    {
+        var unread = new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
+        var controller = CreateController(unread);
+        _store.Current = unread;
+
+        controller.Execute(BarCommand.BlackTaskbar);
+        Assert.Null(_bar.SearchesUpdates);
+
+        _store.Current = new LoadedSettings(BarSettings.Default.WithUpdateSearch(isEnabled), SettingsLoadStatus.Loaded);
+        controller.Execute(BarCommand.Configure);
+        Assert.Equal(isEnabled, _bar.SearchesUpdates);
+    }
+
     private IEnumerable<BarCommand> GetChecked()
     {
         return Enum.GetValues<BarCommand>().Where(_controller.IsChecked);
@@ -417,6 +475,7 @@ public class BarControllerTests
             _bar,
             _bar,
             _bar,
+            _bar,
             () => _now);
     }
 
@@ -429,6 +488,6 @@ public class BarControllerTests
 
     private IEnumerable<string> GetMenu()
     {
-        return _controller.Commands.Select(BarMenu.GetText);
+        return _controller.Commands.Select(_controller.GetText);
     }
 }

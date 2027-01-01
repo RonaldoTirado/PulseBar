@@ -2,7 +2,7 @@ using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar.Tests;
 
-internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar, ICentering
+internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar, ICentering, IUpdateSearch
 {
     public IReadOnlyList<BarSegment>? Shown { get; private set; }
 
@@ -31,6 +31,10 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar, ICent
     public TaskbarBackground TaskbarBackground { get; private set; }
 
     public bool? CentersWindow { get; private set; }
+
+    public bool? SearchesUpdates { get; private set; }
+
+    public int UpdateCount { get; private set; }
 
     public void Update(IReadOnlyList<BarSegment> segments, BarStatus status)
     {
@@ -95,9 +99,19 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar, ICent
         TaskbarBackground = background;
     }
 
-    public void SetEnabled(bool isEnabled)
+    void ICentering.SetEnabled(bool isEnabled)
     {
         CentersWindow = isEnabled;
+    }
+
+    void IUpdateSearch.SetEnabled(bool isEnabled)
+    {
+        SearchesUpdates = isEnabled;
+    }
+
+    public void InstallUpdate()
+    {
+        UpdateCount++;
     }
 
     public void Pause()

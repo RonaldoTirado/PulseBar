@@ -57,6 +57,7 @@ internal sealed partial class BarWindow : Window, IBarView
     public void Update(IReadOnlyList<BarSegment> segments, BarStatus status)
     {
         Status.Content = status;
+        Brand.DataContext = status;
         UpdateSlots(segments);
 
         if (!IsVisible)

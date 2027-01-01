@@ -467,7 +467,7 @@ begin
   CloseHandle(Handle);
 end;
 
-procedure RemoveSettings;
+procedure RemoveUserFiles(IncludesSettings: Boolean);
 var
   Users: TArrayOfString;
   Index: Integer;
@@ -481,13 +481,18 @@ begin
     begin
       StringChangeEx(Folder, '%SystemDrive%', ExpandConstant('{sd}'), True);
       Folder := Folder + '\AppData\Local\{#AppName}';
-      DeleteWithoutFollowingLinks(Folder + '\settings.json');
-      DeleteWithoutFollowingLinks(Folder + '\settings.json.bak');
-      DeleteWithoutFollowingLinks(Folder + '\settings.json.tmp');
-      DeleteWithoutFollowingLinks(Folder);
+      DeleteWithoutFollowingLinks(Folder + '\pulsebar-setup.exe');
 
-      if DirExists(Folder) then
-        SuppressibleMsgBox('No se pudo quitar toda la configuración. Puedes borrar esta carpeta a mano: ' + Folder, mbError, MB_OK, IDOK);
+      if IncludesSettings then
+      begin
+        DeleteWithoutFollowingLinks(Folder + '\settings.json');
+        DeleteWithoutFollowingLinks(Folder + '\settings.json.bak');
+        DeleteWithoutFollowingLinks(Folder + '\settings.json.tmp');
+        DeleteWithoutFollowingLinks(Folder);
+
+        if DirExists(Folder) then
+          SuppressibleMsgBox('No se pudo quitar toda la configuración. Puedes borrar esta carpeta a mano: ' + Folder, mbError, MB_OK, IDOK);
+      end;
     end;
 end;
 
@@ -526,8 +531,7 @@ begin
       RestartReplace(ExpandConstant('{app}'), '');
     end;
 
-    if SuppressibleMsgBox('¿Quitar también la configuración de PulseBar?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
-      RemoveSettings;
+    RemoveUserFiles(SuppressibleMsgBox('¿Quitar también la configuración de PulseBar?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES);
 
     if RegKeyExists(HKLM, UninstallKey + 'PawnIO')
       and (SuppressibleMsgBox('¿Quitar también PawnIO? Otros programas podrían usarlo.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then

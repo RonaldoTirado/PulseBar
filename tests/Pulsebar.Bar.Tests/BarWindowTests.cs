@@ -599,6 +599,34 @@ public partial class BarWindowTests
     }
 
     [Fact]
+    public void TheUpdateNoticeIsVisibleOnlyWhileThereIsOne()
+    {
+        var (before, during, color, after) = RunWithWindow(window =>
+        {
+            var before = ReadBrand(window);
+            window.Update(Segments, Status with { HasUpdate = true });
+            FinishPendingWork(window);
+            var during = ReadBrand(window);
+            var color = ((SolidColorBrush)FindVisibleTexts(window.Brand).Last().Foreground).Color;
+            window.Update(Segments, Status);
+            FinishPendingWork(window);
+
+            return (before, during, color, ReadBrand(window));
+        });
+
+        Assert.Equal("PulseBar", before.Texts);
+        Assert.Equal("PulseBar|Nueva versión disponible", during.Texts);
+        Assert.True(color.B > color.R && color.B > color.G);
+        Assert.True(during.Width > before.Width);
+        Assert.Equal(before, after);
+
+        static (string Texts, double Width) ReadBrand(BarWindow window)
+        {
+            return (string.Join('|', FindVisibleTexts(window.Brand).Select(text => text.Text)), window.ActualWidth);
+        }
+    }
+
+    [Fact]
     public void TheInternetSymbolNeverResizesTheBarAndEachStateHasItsColor()
     {
         NetworkStatus[] statuses =

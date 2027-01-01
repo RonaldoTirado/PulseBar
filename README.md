@@ -14,7 +14,8 @@ Ejemplo con valores inventados:
 - La temperatura aparece solo donde exista un sensor.
 - Muestra también el estado de internet, con la señal del Wi-Fi por colores, la fecha y la hora.
 - Al pulsar Shift tres veces seguidas, centra la ventana en uso en su monitor. Se puede desactivar en Configuración.
-- Nunca se conecta a internet ni guarda las mediciones.
+- No guarda ni envía las mediciones.
+- Busca versiones nuevas al iniciar y una vez al día. Para eso se conecta a GitHub, que ve la dirección IP del equipo. Se puede desactivar en Configuración.
 
 ## Instalar
 
@@ -31,7 +32,7 @@ Requiere Windows 11 de 64 bits (x64) y permiso de administrador.
 
 El instalador no está firmado, así que Windows puede avisar de autor desconocido.
 
-Para actualizar, abre el instalador de la versión nueva: conserva la configuración. Para quitarlo, usa Aplicaciones instaladas de Windows.
+Cuando hay una versión nueva, la barra muestra "Nueva versión disponible" y el menú del icono ofrece actualizar. Solo se instala si aceptas. También puedes abrir a mano el instalador de la versión nueva. En los dos casos se conserva la configuración. Para quitarlo, usa Aplicaciones instaladas de Windows.
 
 ## Usar
 
@@ -39,6 +40,7 @@ Todo se maneja desde el icono junto al reloj. Windows puede guardarlo en el grup
 
 | Opción | Qué hace |
 | --- | --- |
+| Actualizar a la X.Y.Z | Instala la versión nueva. Solo aparece cuando hay una lista |
 | Mover | Permite arrastrar la barra. Con Fijar se guarda su lugar |
 | Barra completa | La barra ocupa todo el borde superior y las ventanas maximizadas empiezan debajo |
 | Ocultar | Quita la barra de la pantalla y deja de medir |

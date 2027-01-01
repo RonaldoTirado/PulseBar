@@ -6,5 +6,7 @@ internal interface IBarShell
 
     void OpenAbout();
 
+    void InstallUpdate();
+
     void Exit();
 }

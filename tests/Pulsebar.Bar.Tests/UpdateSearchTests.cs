@@ -223,6 +223,61 @@ public sealed class UpdateSearchTests : IDisposable
     }
 
     [Fact]
+    public async Task TheInstallerThatIsStillOpenIsDeletedLaterWithoutReportingIt()
+    {
+        _releases.Latest = new Version(1, 13, 0);
+        await File.WriteAllTextAsync(_path, "old", TestContext.Current.CancellationToken);
+
+        await using (new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            await StartAsync();
+            Assert.True(File.Exists(_path));
+        }
+
+        await AdvanceAsync(UpdateSearch.RetryInterval);
+        Assert.False(File.Exists(_path));
+        Assert.Empty(_writer.Ids);
+    }
+
+    [Fact]
+    public async Task AnOldInstallerThatCannotBeDeletedIsReportedWithoutSearchingEveryHour()
+    {
+        _releases.Latest = new Version(1, 13, 0);
+        await File.WriteAllTextAsync(_path, "old", TestContext.Current.CancellationToken);
+        await using var open = new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        await StartAsync();
+        Assert.Empty(_writer.Ids);
+
+        await AdvanceAsync(UpdateSearch.RetryInterval);
+        Assert.Equal([409], _writer.Ids);
+
+        await AdvanceAsync(UpdateSearch.RetryInterval);
+        Assert.Equal(2, _releases.ReadCount);
+    }
+
+    [Fact]
+    public async Task AnUnpublishedBarNeitherSearchesNorDeletes()
+    {
+        await File.WriteAllTextAsync(_path, "downloaded", TestContext.Current.CancellationToken);
+        using var search = new UpdateSearch(
+            _releases,
+            _store,
+            AppVersion.Parse("0.0.0+abc").ToVersion(),
+            new EventReporter(_writer, _clock),
+            _clock,
+            WaitAsync,
+            installer => _offers.Add(installer?.Release.Version));
+
+        search.SetEnabled(true);
+        search.SetEnabled(false);
+        await search.Work;
+
+        Assert.Equal(0, _releases.ReadCount);
+        Assert.True(File.Exists(_path));
+    }
+
+    [Fact]
     public async Task AFullDiskIsReported()
     {
         _installers.Failure = new IOException();

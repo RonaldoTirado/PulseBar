@@ -39,6 +39,7 @@ flowchart TD
 | 407 | Advertencia | No se pudo detectar Shift, así que las ventanas no se centran |
 | 408 | Advertencia | GitHub no dio una versión válida. Sin conexión no se anota |
 | 409 | Advertencia | El instalador de la versión nueva no se pudo descargar, guardar o borrar, o no coincide con su huella. Sin conexión no se anota |
+| 410 | Advertencia | El instalador de la versión nueva no se pudo abrir o cambió. Rechazar el permiso de Windows no se anota |
 
 ## 3. Reglas
 

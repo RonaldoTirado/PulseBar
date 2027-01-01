@@ -178,6 +178,8 @@ sequenceDiagram
 - El archivo queda bloqueado desde que se comprueba hasta que el instalador arranca, para que otro programa no pueda cambiarlo.
 - Si una búsqueda o una descarga falla, lo intenta otra vez una hora después. Sin conexión no anota nada; una respuesta no válida sí.
 - Si el instalador no coincide con su huella, espera al día siguiente, para no descargarlo cada hora.
+- El instalador se abre sin el asistente, porque el usuario ya aceptó en el menú. Muestra el progreso y los errores.
+- Una barra sin versión publicada, como la que se abre durante el desarrollo, no busca.
 - Al desactivar la opción deja de buscar y borra lo descargado.
 - El motivo está en [actualización con confirmación](decisiones-tomadas.md#actualización-con-confirmación).
 

@@ -158,6 +158,14 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
             $"The installer of the new version could not be prepared. Cause: {Describe(cause)}."));
     }
 
+    public void ReportFailedUpdateLaunch(Exception cause)
+    {
+        _failures.Write(new EventEntry(
+            410,
+            EventSeverity.Warning,
+            $"The installer of the new version could not be opened. Cause: {Describe(cause)}."));
+    }
+
     public void Flush()
     {
         _failures.Flush();

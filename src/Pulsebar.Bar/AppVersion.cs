@@ -9,6 +9,11 @@ internal sealed record AppVersion(string Number, string? Commit)
     public static AppVersion Current { get; } = Parse(
         typeof(AppVersion).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
 
+    public Version ToVersion()
+    {
+        return Version.Parse(Number);
+    }
+
     public static AppVersion Parse(string informationalVersion)
     {
         var parts = informationalVersion.Split('+', count: 2);

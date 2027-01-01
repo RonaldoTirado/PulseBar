@@ -14,4 +14,5 @@ internal enum BarCommand
     NormalTaskbar,
     TransparentTaskbar,
     BlackTaskbar,
+    Update,
 }

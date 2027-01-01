@@ -9,12 +9,13 @@ public sealed class Installer : IDisposable
     private Installer(Release release, FileStream locked)
     {
         Release = release;
+        Path = locked.Name;
         _lock = locked;
     }
 
     public Release Release { get; }
 
-    public string Path => _lock.Name;
+    public string Path { get; }
 
     public static async Task<Installer?> OpenAsync(string path, Release release, CancellationToken stopping)
     {
@@ -38,7 +39,7 @@ public sealed class Installer : IDisposable
         return null;
     }
 
-    public async Task<bool> IsIntactAsync(CancellationToken stopping)
+    private async Task<bool> IsIntactAsync(CancellationToken stopping)
     {
         if (_lock.Length != Release.InstallerBytes)
         {

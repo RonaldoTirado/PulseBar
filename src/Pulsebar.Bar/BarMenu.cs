@@ -2,7 +2,14 @@ namespace Pulsebar.Bar;
 
 internal static class BarMenu
 {
-    public static IReadOnlyList<BarCommand> GetCommands(BarMode mode, bool reservesSpace)
+    public static IReadOnlyList<BarCommand> GetCommands(BarMode mode, bool reservesSpace, bool hasUpdate)
+    {
+        var commands = GetCommands(mode, reservesSpace);
+
+        return hasUpdate && mode != BarMode.Moving ? [BarCommand.Update, .. commands] : commands;
+    }
+
+    private static IReadOnlyList<BarCommand> GetCommands(BarMode mode, bool reservesSpace)
     {
         return mode switch
         {

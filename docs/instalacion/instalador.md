@@ -52,7 +52,7 @@ sequenceDiagram
 | Actualizar | Conserva la configuración y la elección de inicio con Windows |
 | Inicio con Windows | Lo activa la propia barra, en el usuario que la usa y no en el administrador que instala |
 | [Biblioteca nativa](../backend/biblioteca-de-la-barra-de-tareas.md) en uso | El Explorador puede tenerla cargada. Se aparta en `in-use` y Windows la borra al reiniciar. El nombre del archivo lleva la versión, para que el Explorador cargue la nueva |
-| Desinstalar | Pregunta si quitar la configuración y PawnIO. Por defecto, los conserva |
+| Desinstalar | Pregunta si quitar la configuración y PawnIO. Por defecto, los conserva. El instalador que haya [descargado la barra](../backend/actualizacion.md) se borra siempre |
 | Falla antes de terminar | Repone la versión anterior y la vuelve a abrir |
 | Se corta a mitad de la copia | Una marca lo recuerda. Al repetir la instalación se parte de la versión completa |
 | No se puede desinstalar | El servicio sigue funcionando y se avisa |

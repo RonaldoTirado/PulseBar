@@ -32,7 +32,6 @@ public sealed class InstallerStoreTests : IDisposable
         Assert.Equal(_path, installer.Path);
         Assert.Equal(Release, installer.Release);
         Assert.Equal(Content, await File.ReadAllBytesAsync(_path, TestContext.Current.CancellationToken));
-        Assert.True(await installer.IsIntactAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]

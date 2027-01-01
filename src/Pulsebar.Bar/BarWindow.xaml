@@ -24,6 +24,7 @@
         <SolidColorBrush x:Key="OrangeBrush" Color="#FF8C42" />
         <SolidColorBrush x:Key="YellowBrush" Color="#FFE04D" />
         <SolidColorBrush x:Key="GreenBrush" Color="#4CD98A" />
+        <SolidColorBrush x:Key="UpdateBrush" Color="#6CB8FF" />
         <SolidColorBrush x:Key="LabelBrush" Color="#C8C8C8" />
         <SolidColorBrush x:Key="SeparatorBrush" Color="#707070" />
         <Style x:Key="ValueStyle" TargetType="TextBlock">
@@ -163,10 +164,26 @@
                         Height="16"
                         RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock
-                        Margin="6,0,28,0"
+                        Margin="6,0,0,0"
                         FontWeight="SemiBold"
                         Foreground="{StaticResource NormalBrush}"
                         Text="PulseBar" />
+                    <TextBlock
+                        Margin="10,0,0,0"
+                        Foreground="{StaticResource UpdateBrush}"
+                        Text="Nueva versión disponible">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Border Width="28" />
                 </StackPanel>
                 <Viewbox x:Name="SegmentsFit" Grid.Column="1" StretchDirection="DownOnly">
                     <ItemsControl x:Name="Segments" Focusable="False" ItemTemplate="{StaticResource SegmentTemplate}">

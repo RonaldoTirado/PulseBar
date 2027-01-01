@@ -14,12 +14,14 @@ internal sealed class BarController(
     IBarShell shell,
     ITaskbar taskbar,
     ICentering centering,
+    IUpdateSearch updates,
     Func<string> readDateTime)
 {
     private readonly List<Func<BarSettings, BarSettings?>> _changesWhileUnread = [];
     private bool _isUnread = loaded.Status == SettingsLoadStatus.Unreadable;
     private Snapshot _latest = Snapshot.Empty;
     private string? _shownDateTime;
+    private Version? _update;
 
     public event EventHandler? Changed;
 
@@ -31,7 +33,12 @@ internal sealed class BarController(
 
     public bool HasUnsavedChanges { get; private set; }
 
-    public IReadOnlyList<BarCommand> Commands => BarMenu.GetCommands(Mode, Settings.ReservesSpace);
+    public IReadOnlyList<BarCommand> Commands => BarMenu.GetCommands(Mode, Settings.ReservesSpace, _update is not null);
+
+    public string GetText(BarCommand command)
+    {
+        return command == BarCommand.Update ? $"Actualizar a la {_update}" : BarMenu.GetText(command);
+    }
 
     public bool IsChecked(BarCommand command)
     {
@@ -55,6 +62,12 @@ internal sealed class BarController(
         _latest = snapshot;
         ShowLatest();
         UpdateComponents([.. snapshot.Measurements.Select(measurement => measurement.Component)]);
+    }
+
+    public void OfferUpdate(Version? version)
+    {
+        _update = version;
+        ShowLatestIfVisible();
     }
 
     public void RefreshDateTime()
@@ -128,6 +141,9 @@ internal sealed class BarController(
                 break;
             case BarCommand.About:
                 shell.OpenAbout();
+                break;
+            case BarCommand.Update:
+                shell.InstallUpdate();
                 break;
             case BarCommand.Exit:
                 Exit();
@@ -209,6 +225,16 @@ internal sealed class BarController(
         taskbar.SetBackground(Settings.TaskbarBackground);
         centering.SetEnabled(!_isUnread && Settings.CentersWindow);
 
+        if (!_isUnread)
+        {
+            updates.SetEnabled(Settings.SearchesUpdates);
+        }
+
+        ShowLatestIfVisible();
+    }
+
+    private void ShowLatestIfVisible()
+    {
         if (Mode != BarMode.Hidden && _latest.Measurements.Count > 0)
         {
             ShowLatest();
@@ -220,7 +246,7 @@ internal sealed class BarController(
         _shownDateTime = readDateTime();
         view.Update(
             BarContent.Create(_latest.Measurements, Settings),
-            BarContent.CreateStatus(_latest.Network, _shownDateTime, Settings));
+            BarContent.CreateStatus(_latest.Network, _shownDateTime, _update is not null, Settings));
     }
 
     private void UpdateComponents(IReadOnlyList<Component> detected)

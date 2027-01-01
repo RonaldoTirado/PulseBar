@@ -13,22 +13,25 @@ internal sealed class UpdateSearch(
     EventReporter events,
     TimeProvider clock,
     Func<TimeSpan, CancellationToken, Task> wait,
-    Action<Installer?> offer) : IDisposable
+    Action<Installer?> offer) : IUpdateSearch, IDisposable
 {
     public static readonly TimeSpan Interval = TimeSpan.FromDays(1);
     public static readonly TimeSpan RetryInterval = TimeSpan.FromHours(1);
 
     private static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(15);
 
+    private static readonly Version Unpublished = new(0, 0, 0);
+
     private CancellationTokenSource? _stopping;
     private bool? _isEnabled;
     private Installer? _offered;
+    private bool _hasFailedToDiscard;
 
     public Task Work { get; private set; } = Task.CompletedTask;
 
     public void SetEnabled(bool isEnabled)
     {
-        if (isEnabled == _isEnabled)
+        if (isEnabled == _isEnabled || installed == Unpublished)
         {
             return;
         }
@@ -62,7 +65,8 @@ internal sealed class UpdateSearch(
 
         try
         {
-            Clear();
+            Offer(null);
+            installers.Clear();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -120,6 +124,11 @@ internal sealed class UpdateSearch(
             return RetryInterval;
         }
 
+        if (latest.Version <= installed)
+        {
+            return Discard();
+        }
+
         try
         {
             await PrepareAsync(latest, stopping).ConfigureAwait(false);
@@ -136,11 +145,7 @@ internal sealed class UpdateSearch(
 
     private async Task PrepareAsync(Release latest, CancellationToken stopping)
     {
-        if (latest.Version <= installed)
-        {
-            Clear();
-        }
-        else if (latest != _offered?.Release)
+        if (latest != _offered?.Release)
         {
             Offer(null);
             var installer = await installers.PrepareAsync(latest, stopping).ConfigureAwait(false);
@@ -149,10 +154,31 @@ internal sealed class UpdateSearch(
         }
     }
 
-    private void Clear()
+    private TimeSpan Discard()
     {
         Offer(null);
-        installers.Clear();
+
+        try
+        {
+            installers.Clear();
+            _hasFailedToDiscard = false;
+
+            return Interval;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The installer that has just updated the bar may still be open, so the first failure is expected.
+            if (!_hasFailedToDiscard)
+            {
+                _hasFailedToDiscard = true;
+
+                return RetryInterval;
+            }
+
+            events.ReportFailedUpdateDownload(exception);
+
+            return Interval;
+        }
     }
 
     private void Offer(Installer? installer)
