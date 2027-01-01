@@ -46,7 +46,7 @@ sequenceDiagram
 
 | Tema | Regla |
 | --- | --- |
-| Lugar | Siempre `Program Files`. No se puede elegir otro |
+| Lugar | Siempre `Program Files\PulseBar`. No se puede elegir otro. Al actualizar desde una versión que usaba `pulsebar`, se corrige el nombre; si Windows no lo permite, se sigue sin él, porque no distingue mayúsculas |
 | Sistema | Windows 11 de 64 bits (x64) |
 | Licencias de terceros | Se copian en `licencias`, dentro de la carpeta de instalación |
 | Actualizar | Conserva la configuración y la elección de inicio con Windows |

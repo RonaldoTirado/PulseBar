@@ -1,5 +1,4 @@
 ﻿#define AppName "PulseBar"
-#define FolderName "pulsebar"
 #define AppId "{{80CCDA1B-3C88-499C-9578-5FEFA80B9FD6}"
 #define ServiceName "pulsebar-sensors"
 #define ServiceKey "SYSTEM\CurrentControlSet\Services\" + ServiceName
@@ -14,7 +13,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppName}
 VersionInfoVersion={#AppVersion}
-DefaultDirName={autopf}\{#FolderName}
+DefaultDirName={autopf}\{#AppName}
 UsePreviousAppDir=no
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -285,6 +284,11 @@ begin
       and MoveFolder(Sensors, Sensors + PreviousSuffix));
 end;
 
+procedure CorrectFolderName;
+begin
+  RenameFile(ExpandConstant('{app}'), ExpandConstant('{app}'));
+end;
+
 procedure RestorePreviousVersion;
 begin
   MustRestore := False;
@@ -332,7 +336,7 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
 
-  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\{#FolderName}')) <> 0 then
+  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\{#AppName}')) <> 0 then
   begin
     Result := 'PulseBar solo se puede instalar en Archivos de programa.';
     Exit;
@@ -349,7 +353,9 @@ begin
     Result := 'Otro programa está usando los archivos de PulseBar. Ciérralo y vuelve a intentarlo.';
 
   if Result <> '' then
-    RestorePreviousVersion;
+    RestorePreviousVersion
+  else
+    CorrectFolderName;
 end;
 
 function RegisterService: Boolean;

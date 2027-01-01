@@ -192,7 +192,7 @@ El producto nunca se conecta a internet. No envía datos, no busca versiones nue
 
 ## Nombre PulseBar
 
-El producto se llama PulseBar. El repositorio, las carpetas, los archivos, el servicio y el origen de los eventos usan `pulsebar`, en minúsculas.
+El producto se llama PulseBar. La carpeta de instalación también, porque la ve el usuario. El repositorio, la carpeta de configuración, los archivos, el servicio y el origen de los eventos usan `pulsebar`, en minúsculas.
 
 - **Justificación:** es corto y describe el producto: el pulso del equipo en una barra.
 - **Descartado, hwglance:** es más difícil de pronunciar y recordar en español.
@@ -480,7 +480,7 @@ En la configuración se elige izquierda, centro o derecha superior. La barra que
 
 ## Ventana con información de PulseBar
 
-El menú del icono tiene "Acerca de", entre "Configuración" y "Salir". Abre una ventana pequeña con la versión, el commit, qué hace PulseBar y qué piezas ajenas usa para leer sensores.
+El menú del icono tiene "Acerca de", entre "Configuración" y "Salir". Abre una ventana pequeña con la versión, el commit, el autor, qué hace PulseBar y qué piezas ajenas usa para leer sensores.
 
 - **Justificación:** el usuario quiere consultar esos datos desde el mismo menú. El commit permite saber qué código exacto está instalado.
 - **Descartado, una sección dentro de la configuración:** ahí solo hay ajustes que se cambian.
