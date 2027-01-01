@@ -39,7 +39,7 @@ stateDiagram-v2
 | Oculta | Mostrar, Barra de tareas, Configuración, Acerca de, Salir |
 
 - El menú se abre con cualquiera de los dos botones del ratón o con el teclado.
-- "Acerca de" muestra la versión, el commit con el que se compiló, qué hace PulseBar y qué piezas ajenas usa para leer sensores. El motivo está en [ventana con información](../decisiones-tomadas.md#ventana-con-información-de-pulsebar).
+- "Acerca de" muestra la versión, el commit con el que se compiló, el autor, qué hace PulseBar y qué piezas ajenas usa para leer sensores. El motivo está en [ventana con información](../decisiones-tomadas.md#ventana-con-información-de-pulsebar).
 - "Barra completa" cambia entre la barra flotante y la [franja reservada](franja-reservada.md).
 - "Barra de tareas" abre un submenú con "Normal", "Transparente" y "Negra", con una marca en la activa. Cambia el [fondo de la barra de tareas](../backend/biblioteca-de-la-barra-de-tareas.md).
 - Al pasar el ratón por el icono se ve la versión instalada.

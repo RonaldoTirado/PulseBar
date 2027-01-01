@@ -43,4 +43,12 @@ public class AboutWindowTests
         Assert.Equal(expected, text);
         Assert.True(isClosed);
     }
+
+    [Fact]
+    public void TheWindowShowsTheAuthor()
+    {
+        var text = StaThread.Run(() => new AboutWindow(new AppVersion("1.4.2", null)).AuthorText.Text);
+
+        Assert.Equal("Autor: J. Ronaldo Tirado B.", text);
+    }
 }

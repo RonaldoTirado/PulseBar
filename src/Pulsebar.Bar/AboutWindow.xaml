@@ -21,6 +21,7 @@
     <StackPanel Margin="20,16">
         <TextBlock FontSize="20" FontWeight="SemiBold" Text="PulseBar" />
         <TextBlock x:Name="VersionText" Margin="0,2,0,0" />
+        <TextBlock x:Name="AuthorText" Margin="0,2,0,0" Text="Autor: J. Ronaldo Tirado B." />
         <TextBlock Style="{StaticResource ParagraphStyle}" Text="Muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y disco." />
         <TextBlock Style="{StaticResource ParagraphStyle}" Text="No se conecta a internet ni guarda las mediciones." />
         <TextBlock Style="{StaticResource ParagraphStyle}" Text="Usa LibreHardwareMonitor y PawnIO para leer parte de los sensores." />
