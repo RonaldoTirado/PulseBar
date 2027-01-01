@@ -89,7 +89,7 @@ Al publicar:
 | Se repite después de un fallo | Continúa el borrador |
 | La versión ya está publicada | Se detiene |
 
-La publicación se probó en un repositorio temporal, con un GitHub simulado. Falta usarla con el real.
+La publicación se probó en un repositorio temporal, con un GitHub simulado. Con el real se publicó la 1.12.0: la descarga sin sesión coincidió con su huella.
 
 Los cambios sin guardar y el caso correcto, con la etiqueta `v1.0.0`, se probaron con el repositorio real. En los demás se simularon las respuestas de Git, porque las etiquetas las crea el usuario.
 

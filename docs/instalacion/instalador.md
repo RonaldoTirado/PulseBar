@@ -83,6 +83,7 @@ En el portátil, con permisos de administrador concedidos en cada paso:
 | Archivos | Ningún permiso de escritura para usuarios normales |
 | Instalar sin PawnIO en el equipo | Lo instaló, sin reiniciar, y la barra mostró la temperatura de la CPU |
 | Actualizar | Conservó la configuración y el inicio desactivado |
+| Actualizar a la 1.12.0 | La carpeta `licencias` quedó con sus 10 archivos |
 | Instalar una versión más antigua | Rechazado, sin cambios |
 | Actualizar con un archivo en uso | Falló y volvió la versión anterior, con su servicio y su barra |
 | Actualizar con restos bloqueados de otra actualización | Falló sin tocar la versión instalada |
