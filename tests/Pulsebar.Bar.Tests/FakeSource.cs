@@ -5,11 +5,10 @@ namespace Pulsebar.Bar.Tests;
 internal sealed class FakeSource : IMeasurementSource, ITemperatureSource, IDisposable
 {
     private int _readCount;
-    private int _finishedCount;
 
     public int ReadCount => _readCount;
 
-    public int FinishedCount => _finishedCount;
+    public int UsagePercent { get; set; } = 10;
 
     public bool FailsToClose { get; init; }
 
@@ -21,15 +20,15 @@ internal sealed class FakeSource : IMeasurementSource, ITemperatureSource, IDisp
 
     public IReadOnlyList<ComponentMeasurement> Read()
     {
+        var usagePercent = UsagePercent;
         Interlocked.Increment(ref _readCount);
         Blocker?.Wait(TimeSpan.FromSeconds(10));
-        Interlocked.Increment(ref _finishedCount);
 
         return Failure is not null
             ? throw Failure
             : [ComponentMeasurement.Active(
                 new Component(ComponentKind.Cpu, "cpu", "CPU"),
-                Reading.FromUsagePercent(10),
+                Reading.FromUsagePercent(usagePercent),
                 Reading.Unavailable)];
     }
 

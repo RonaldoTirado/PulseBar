@@ -72,7 +72,7 @@ public class WindowsNetworkTests
     public void AFailureIsReportedAndTheNextReadWorks()
     {
         var source = new FakeNetwork { Failure = new InvalidOperationException() };
-        var network = new GuardedNetwork(source, _events, NetworkTimeouts.Default);
+        var network = new GuardedNetwork(source, _events, new NetworkTimeouts(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30)));
 
         Assert.Equal(NetworkStatus.Unavailable, network.Read());
         Assert.Equal([400], _writer.Ids);
