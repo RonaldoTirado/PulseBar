@@ -14,6 +14,8 @@ internal sealed record SettingsDraft
 
     public bool? CentersWindow { get; init; }
 
+    public bool? SearchesUpdates { get; init; }
+
     public ComponentVisibility? Visibility { get; init; }
 
     public BarAnchor? Anchor { get; init; }
@@ -24,6 +26,7 @@ internal sealed record SettingsDraft
             .WithInternet(ShowsInternet ?? settings.ShowsInternet)
             .WithDateTime(ShowsDateTime ?? settings.ShowsDateTime)
             .WithWindowCentering(CentersWindow ?? settings.CentersWindow)
+            .WithUpdateSearch(SearchesUpdates ?? settings.SearchesUpdates)
             .WithVisibility(Visibility ?? settings.Visibility);
 
         if (Anchor is { } anchor)
@@ -44,6 +47,7 @@ internal sealed record SettingsDraft
             ShowsInternet = ShowsInternet == current.ShowsInternet ? null : ShowsInternet,
             ShowsDateTime = ShowsDateTime == current.ShowsDateTime ? null : ShowsDateTime,
             CentersWindow = CentersWindow == current.CentersWindow ? null : CentersWindow,
+            SearchesUpdates = SearchesUpdates == current.SearchesUpdates ? null : SearchesUpdates,
             Visibility = IsSame(Visibility, current.Visibility) ? null : Visibility,
             Anchor = Anchor == currentAnchor ? null : Anchor,
         };

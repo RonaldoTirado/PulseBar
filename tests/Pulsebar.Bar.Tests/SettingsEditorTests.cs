@@ -187,6 +187,7 @@ public class SettingsEditorTests
             () => _editor.ShowsInternet = false,
             () => _editor.ShowsDateTime = false,
             () => _editor.CentersWindow = false,
+            () => _editor.SearchesUpdates = false,
             () => _editor.Components[0].IsVisible = false,
             () => _editor.Anchors[0].IsChosen = true,
             () => _editor.StartsWithWindows = true,
@@ -198,6 +199,7 @@ public class SettingsEditorTests
             () => _editor.ShowsInternet = true,
             () => _editor.ShowsDateTime = true,
             () => _editor.CentersWindow = true,
+            () => _editor.SearchesUpdates = true,
             () => _editor.Components[0].IsVisible = true,
             () => _editor.Anchors[1].IsChosen = true,
             () => _editor.StartsWithWindows = false,
@@ -303,6 +305,18 @@ public class SettingsEditorTests
         _editor.Apply();
         Assert.False(_bar.CentersWindow);
         Assert.False(Assert.Single(_store.Saved).CentersWindow);
+    }
+
+    [Fact]
+    public void TheUpdateSearchIsOnUntilItIsTurnedOffAndApplied()
+    {
+        Assert.True(_editor.SearchesUpdates);
+
+        _editor.SearchesUpdates = false;
+        Assert.Empty(_store.Saved);
+
+        _editor.Apply();
+        Assert.False(Assert.Single(_store.Saved).SearchesUpdates);
     }
 
     [Fact]

@@ -159,6 +159,43 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.True(_store.Load().Settings.CentersWindow);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheUpdateSearchIsLoadedBack(bool isEnabled)
+    {
+        _store.Save(CreateCustomSettings().WithUpdateSearch(isEnabled));
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
+        Assert.Equal(isEnabled, loaded.Settings.SearchesUpdates);
+    }
+
+    [Fact]
+    public void AFileSavedBeforeTheUpdateSearchExistedTurnsItOn()
+    {
+        WriteFile("{ \"shows_internet\": false }");
+
+        Assert.True(_store.Load().Settings.SearchesUpdates);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("\"true\"")]
+    [InlineData("null")]
+    [InlineData("[true]")]
+    public void AnInvalidUpdateSearchTurnsItOff(string value)
+    {
+        WriteFile($"{{ \"searches_updates\": {value}, \"opacity_percent\": 50 }}");
+
+        var loaded = _store.Load();
+
+        Assert.Equal(SettingsLoadStatus.PartiallyInvalid, loaded.Status);
+        Assert.False(loaded.Settings.SearchesUpdates);
+        Assert.Equal(50, loaded.Settings.OpacityPercent);
+    }
+
     [Fact]
     public void TheRetiredUserNameFieldIsIgnoredAndNotSavedAgain()
     {
@@ -453,8 +490,9 @@ public sealed class JsonSettingsStoreTests : IDisposable
     private void AssertDefaults(SettingsLoadStatus expectedStatus)
     {
         var loaded = _store.Load();
+        var searchesUpdates = expectedStatus is SettingsLoadStatus.Missing or SettingsLoadStatus.PartiallyInvalid;
 
         Assert.Equal(expectedStatus, loaded.Status);
-        Assert.Same(BarSettings.Default, loaded.Settings);
+        Assert.Equal(BarSettings.Default.WithUpdateSearch(searchesUpdates), loaded.Settings);
     }
 }

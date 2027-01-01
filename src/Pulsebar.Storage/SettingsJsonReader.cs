@@ -19,13 +19,15 @@ internal sealed class SettingsJsonReader
     {
     }
 
+    public static BarSettings Fallback { get; } = BarSettings.Default.WithUpdateSearch(false);
+
     public static LoadedSettings Read(ReadOnlyMemory<byte> json)
     {
         using var document = JsonDocument.Parse(json, Options);
 
         if (document.RootElement.ValueKind != JsonValueKind.Object)
         {
-            return new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Damaged);
+            return new LoadedSettings(Fallback, SettingsLoadStatus.Damaged);
         }
 
         var reader = new SettingsJsonReader();
@@ -48,6 +50,7 @@ internal sealed class SettingsJsonReader
             document.RootElement,
             SettingsFields.CentersWindow,
             (settings, isOn) => settings.WithWindowCentering(isOn));
+        reader.ReadUpdateSearch(document.RootElement);
         reader.ReadTaskbarBackground(document.RootElement);
         reader.ReadPlacement(document.RootElement);
 
@@ -121,6 +124,15 @@ internal sealed class SettingsJsonReader
             var isValid = element.ValueKind is JsonValueKind.True or JsonValueKind.False;
 
             Apply(isValid, isValid ? change(_settings, element.GetBoolean()) : null);
+        }
+    }
+
+    private void ReadUpdateSearch(JsonElement root)
+    {
+        if (root.TryGetProperty(SettingsFields.SearchesUpdates, out var element))
+        {
+            _settings = _settings.WithUpdateSearch(element.ValueKind == JsonValueKind.True);
+            _foundInvalidSetting |= element.ValueKind is not (JsonValueKind.True or JsonValueKind.False);
         }
     }
 

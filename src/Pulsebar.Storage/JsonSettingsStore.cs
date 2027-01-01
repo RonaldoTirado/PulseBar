@@ -86,11 +86,11 @@ public sealed class JsonSettingsStore : ISettingsStore
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {
-            return new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Damaged);
+            return new LoadedSettings(SettingsJsonReader.Fallback, SettingsLoadStatus.Damaged);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
+            return new LoadedSettings(SettingsJsonReader.Fallback, SettingsLoadStatus.Unreadable);
         }
     }
 
@@ -114,7 +114,7 @@ public sealed class JsonSettingsStore : ISettingsStore
 
         if (stream.Length > MaximumFileBytes)
         {
-            return new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Damaged);
+            return new LoadedSettings(SettingsJsonReader.Fallback, SettingsLoadStatus.Damaged);
         }
 
         var content = new byte[stream.Length];

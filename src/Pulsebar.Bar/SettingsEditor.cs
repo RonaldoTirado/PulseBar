@@ -18,6 +18,7 @@ internal sealed class SettingsEditor : ObservableModel
     private bool _showsInternet;
     private bool _showsDateTime;
     private bool _centersWindow;
+    private bool _searchesUpdates;
     private bool _startsWithWindows;
 
     public SettingsEditor(BarController controller, IStartup startup)
@@ -88,6 +89,12 @@ internal sealed class SettingsEditor : ObservableModel
     {
         get => _centersWindow;
         set => Edit(_draft with { CentersWindow = value });
+    }
+
+    public bool SearchesUpdates
+    {
+        get => _searchesUpdates;
+        set => Edit(_draft with { SearchesUpdates = value });
     }
 
     public bool StartsWithWindows
@@ -173,6 +180,7 @@ internal sealed class SettingsEditor : ObservableModel
         Set(ref _showsInternet, shown.ShowsInternet, nameof(ShowsInternet));
         Set(ref _showsDateTime, shown.ShowsDateTime, nameof(ShowsDateTime));
         Set(ref _centersWindow, shown.CentersWindow, nameof(CentersWindow));
+        Set(ref _searchesUpdates, shown.SearchesUpdates, nameof(SearchesUpdates));
         Set(ref _opacityPercent, shown.OpacityPercent, nameof(OpacityPercent));
         Set(ref _hasUnsavedChanges, _controller.HasUnsavedChanges, nameof(HasUnsavedChanges));
         RefreshCanApply();

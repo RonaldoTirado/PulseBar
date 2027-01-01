@@ -160,6 +160,10 @@
                     Style="{StaticResource MessageStyle}"
                     Text="No se pudo cambiar el inicio con Windows."
                     Visibility="{Binding HasStartupFailure, Converter={StaticResource VisibleWhenTrue}}" />
+                <TextBlock Margin="0,14,0,8" Style="{StaticResource TitleStyle}" Text="Actualizaciones" />
+                <CheckBox IsChecked="{Binding SearchesUpdates}">
+                    <TextBlock Text="Buscar versiones nuevas. Se conecta a GitHub y pregunta antes de instalar." TextWrapping="Wrap" />
+                </CheckBox>
                 <TextBlock
                     Margin="0,14,0,0"
                     Style="{StaticResource MessageStyle}"

@@ -143,6 +143,16 @@ public class BarSettingsTests
     }
 
     [Fact]
+    public void UpdatesAreSearchedUntilTheUserTurnsItOff()
+    {
+        var withoutSearch = BarSettings.Default.WithUpdateSearch(false);
+
+        Assert.True(BarSettings.Default.SearchesUpdates);
+        Assert.False(withoutSearch.SearchesUpdates);
+        Assert.False(withoutSearch.WithReservedSpace(true).SearchesUpdates);
+    }
+
+    [Fact]
     public void TheTaskbarKeepsItsNormalBackgroundUntilTheUserChoosesAnother()
     {
         var updated = BarSettings.Default.WithTaskbarBackground(TaskbarBackground.Black);
