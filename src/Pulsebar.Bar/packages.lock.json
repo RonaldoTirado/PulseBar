@@ -184,6 +184,9 @@
           "Pulsebar.Core": "[0.0.0, )"
         }
       },
+      "pulsebar.updates": {
+        "type": "Project"
+      },
       "LibreHardwareMonitorLib": {
         "type": "CentralTransitive",
         "requested": "[0.9.6, )",

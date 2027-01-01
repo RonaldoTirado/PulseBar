@@ -11,6 +11,11 @@ internal sealed class FakeClock : TimeProvider
         _ticks += elapsed.Ticks;
     }
 
+    public override DateTimeOffset GetUtcNow()
+    {
+        return DateTimeOffset.UnixEpoch.AddYears(50).AddTicks(_ticks);
+    }
+
     public override long GetTimestamp()
     {
         return _ticks;

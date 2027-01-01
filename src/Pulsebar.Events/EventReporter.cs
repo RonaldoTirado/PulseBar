@@ -142,6 +142,14 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
             $"The Shift key could not be detected, so windows are not centered. Cause: {Describe(cause)}."));
     }
 
+    public void ReportFailedUpdateSearch(Exception cause)
+    {
+        _failures.Write(new EventEntry(
+            408,
+            EventSeverity.Warning,
+            $"The latest version could not be read from GitHub. Cause: {Describe(cause)}."));
+    }
+
     public void Flush()
     {
         _failures.Flush();

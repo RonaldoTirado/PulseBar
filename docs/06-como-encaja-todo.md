@@ -83,7 +83,7 @@ sequenceDiagram
 | Windows no entrega el estado de internet | Aparece un guion; lo demás sigue |
 | El archivo de configuración | Se usan los valores iniciales en lo que falle |
 | Windows no permite mover una ventana | Se queda donde está; lo demás sigue |
-| GitHub o la conexión, al buscar versiones | No se avisa de nada y se intenta en la siguiente búsqueda |
+| GitHub o la conexión, al buscar versiones | No se avisa de nada y se intenta una hora después |
 | La barra | El servicio queda en reposo y la barra de tareas vuelve a su fondo normal |
 | El Explorador, con el fondo cambiado | Se aplica de nuevo; si se repite en menos de un minuto, queda normal |
 

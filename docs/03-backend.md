@@ -175,7 +175,7 @@ sequenceDiagram
 - La respuesta se trata como no confiable: se limitan su tamaño y su tiempo, y se valida cada campo.
 - Nunca ofrece una versión igual o más antigua.
 - El archivo queda bloqueado desde que se comprueba hasta que el instalador arranca, para que otro programa no pueda cambiarlo.
-- Sin conexión no avisa de nada y lo intenta en la siguiente búsqueda.
+- Si una búsqueda falla, lo intenta otra vez una hora después. Sin conexión no anota nada; una respuesta no válida sí.
 - Al desactivar la opción deja de buscar y borra lo descargado.
 - El motivo está en [actualización con confirmación](decisiones-tomadas.md#actualización-con-confirmación).
 

@@ -10,6 +10,7 @@
     <Project Path="src/Pulsebar.Sensors/Pulsebar.Sensors.csproj" />
     <Project Path="src/Pulsebar.SensorService/Pulsebar.SensorService.csproj" />
     <Project Path="src/Pulsebar.Storage/Pulsebar.Storage.csproj" />
+    <Project Path="src/Pulsebar.Updates/Pulsebar.Updates.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pulsebar.Bar.Tests/Pulsebar.Bar.Tests.csproj" />
@@ -20,5 +21,6 @@
     <Project Path="tests/Pulsebar.SensorService.Tests/Pulsebar.SensorService.Tests.csproj" />
     <Project Path="tests/Pulsebar.Storage.Tests/Pulsebar.Storage.Tests.csproj" />
     <Project Path="tests/Pulsebar.Taskbar.Tests/Pulsebar.Taskbar.Tests.csproj" />
+    <Project Path="tests/Pulsebar.Updates.Tests/Pulsebar.Updates.Tests.csproj" />
   </Folder>
 </Solution>

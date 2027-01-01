@@ -289,7 +289,8 @@
           "Pulsebar.Core": "[0.0.0, )",
           "Pulsebar.Events": "[0.0.0, )",
           "Pulsebar.Sensors": "[0.0.0, )",
-          "Pulsebar.Storage": "[0.0.0, )"
+          "Pulsebar.Storage": "[0.0.0, )",
+          "Pulsebar.Updates": "[0.0.0, )"
         }
       },
       "pulsebar.channel": {
@@ -320,6 +321,9 @@
         "dependencies": {
           "Pulsebar.Core": "[0.0.0, )"
         }
+      },
+      "pulsebar.updates": {
+        "type": "Project"
       },
       "LibreHardwareMonitorLib": {
         "type": "CentralTransitive",

@@ -37,6 +37,7 @@ flowchart TD
 | 405 | Advertencia | No se pudo cambiar el fondo de la barra de tareas |
 | 406 | Advertencia | El Explorador se cerró dos veces en menos de un minuto y el fondo volvió al normal |
 | 407 | Advertencia | No se pudo detectar Shift, así que las ventanas no se centran |
+| 408 | Advertencia | GitHub no dio una versión válida. Sin conexión no se anota |
 
 ## 3. Reglas
 
