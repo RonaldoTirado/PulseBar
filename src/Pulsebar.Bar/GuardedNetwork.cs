@@ -3,12 +3,11 @@ using Pulsebar.Events;
 
 namespace Pulsebar.Bar;
 
-internal sealed class GuardedNetwork(INetworkSource source, EventReporter events, TimeSpan timeout) : INetworkSource
+internal sealed class GuardedNetwork(INetworkSource source, EventReporter events, NetworkTimeouts timeouts) : INetworkSource
 {
     private Task<NetworkStatus>? _pending;
     private bool _isLate;
-
-    public static TimeSpan DefaultTimeout { get; } = TimeSpan.FromMilliseconds(500);
+    private bool _hasAnswered;
 
     public NetworkStatus Read()
     {
@@ -17,9 +16,10 @@ internal sealed class GuardedNetwork(INetworkSource source, EventReporter events
             Collect(_pending);
         }
 
+        var limit = _hasAnswered ? timeouts.Next : timeouts.First;
         _pending ??= Task.Run(source.Read);
 
-        if (Task.WaitAny([_pending], _isLate ? TimeSpan.Zero : timeout) < 0)
+        if (Task.WaitAny([_pending], _isLate ? TimeSpan.Zero : limit) < 0)
         {
             _isLate = true;
             events.ReportBarFailure(new TimeoutException());
@@ -34,6 +34,7 @@ internal sealed class GuardedNetwork(INetworkSource source, EventReporter events
     {
         _pending = null;
         _isLate = false;
+        _hasAnswered = true;
 
         if (finished.Exception is { } failure)
         {

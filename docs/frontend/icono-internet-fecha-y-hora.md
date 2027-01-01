@@ -34,7 +34,7 @@ sequenceDiagram
 | `NetworkStatus` | Estados posibles de la conexión. Descarta señales imposibles. Vive en el núcleo |
 | `WindowsNetwork` | Lee el estado con `Windows.Networking.Connectivity` |
 | `PhysicalAdapter` | Distingue los adaptadores físicos de los virtuales |
-| `GuardedNetwork` | Le da medio segundo a esa lectura y evita que un fallo detenga la barra |
+| `GuardedNetwork` | Le da cinco segundos a la primera lectura y medio segundo a las demás. Evita que un fallo detenga la barra |
 | `NetworkSymbol` | Elige el símbolo, el color y la descripción |
 | `WindowsClock` | Escribe la fecha en español y la hora con el formato de Windows |
 | `BarSettings` | Recuerda si internet, y la fecha con la hora, están visibles |
@@ -57,6 +57,7 @@ sequenceDiagram
 - La fecha, la hora y su formato se leen de Windows cada segundo, aunque una medición tarde. Un cambio de formato o de zona horaria no exige reiniciar la barra.
 - El nombre va a la derecha del icono, en las dos formas, y no se puede ocultar.
 - En la franja, el icono con el nombre y el bloque derecho van en los extremos, y los valores se alinean entre ambos. Si no caben, solo se reducen los valores.
+- La primera lectura tiene más tiempo porque Windows carga entonces sus componentes. Con los archivos recién instalados tardó 1,3 segundos en el portátil; las siguientes, unas centésimas.
 
 ## 3. Dónde vive
 
@@ -83,6 +84,7 @@ El usuario probó la barra en el portátil, sin instalarla, y confirmó que func
 
 ## 6. Riesgos que quedan
 
+- Si Windows no responde a la primera lectura, los primeros valores de la barra aparecen hasta cinco segundos más tarde.
 - Si una versión futura de Windows exigiera el permiso de ubicación para dar las barras, el Wi-Fi mostraría un guion.
 - No se probó en vivo con cable ni con un portal que pida iniciar sesión.
 - Si un conmutador externo de Hyper-V usa la tarjeta de red y no hay internet, puede verse "Sin red" en vez de red sin internet.

@@ -72,7 +72,7 @@ public class WindowsNetworkTests
     public void AFailureIsReportedAndTheNextReadWorks()
     {
         var source = new FakeNetwork { Failure = new InvalidOperationException() };
-        var network = new GuardedNetwork(source, _events, TimeSpan.FromSeconds(5));
+        var network = new GuardedNetwork(source, _events, NetworkTimeouts.Default);
 
         Assert.Equal(NetworkStatus.Unavailable, network.Read());
         Assert.Equal([400], _writer.Ids);
@@ -82,11 +82,46 @@ public class WindowsNetworkTests
     }
 
     [Fact]
+    public void ASlowFirstReadIsNotAFailure()
+    {
+        using var blocker = new ManualResetEventSlim();
+        var source = new FakeNetwork { Blocker = blocker, Status = NetworkStatus.Wired(hasInternet: true) };
+        var network = new GuardedNetwork(
+            source,
+            _events,
+            new NetworkTimeouts(TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(50)));
+        using var release = new Timer(_ => blocker.Set(), null, TimeSpan.FromMilliseconds(300), Timeout.InfiniteTimeSpan);
+
+        Assert.Equal(source.Status, network.Read());
+        Assert.Empty(_writer.Ids);
+    }
+
+    [Fact]
+    public void AfterTheFirstAnswerTheShortLimitApplies()
+    {
+        using var blocker = new ManualResetEventSlim(initialState: true);
+        var source = new FakeNetwork { Blocker = blocker, Status = NetworkStatus.Wired(hasInternet: true) };
+        var network = new GuardedNetwork(
+            source,
+            _events,
+            new NetworkTimeouts(TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(50)));
+        SpinWait.SpinUntil(() => network.Read() == source.Status, TimeSpan.FromSeconds(5));
+
+        blocker.Reset();
+        var startedAt = Stopwatch.GetTimestamp();
+
+        Assert.Equal(NetworkStatus.Unavailable, network.Read());
+        Assert.True(Stopwatch.GetElapsedTime(startedAt) < TimeSpan.FromSeconds(10));
+        Assert.Equal([400], _writer.Ids);
+        blocker.Set();
+    }
+
+    [Fact]
     public void ABlockedReadWaitsOnlyOnceAndItsLateResultIsDiscarded()
     {
         using var blocker = new ManualResetEventSlim();
         var source = new FakeNetwork { Blocker = blocker, Status = NetworkStatus.Disconnected };
-        var network = new GuardedNetwork(source, _events, TimeSpan.FromSeconds(2));
+        var network = new GuardedNetwork(source, _events, new NetworkTimeouts(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2)));
         Assert.Equal(NetworkStatus.Unavailable, network.Read());
 
         var startedAt = Stopwatch.GetTimestamp();

@@ -86,7 +86,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
         var sources = MeasurementSources.Create(_events);
         var loop = new MeasurementLoop(
             sources,
-            new GuardedNetwork(new WindowsNetwork(), _events, GuardedNetwork.DefaultTimeout),
+            new GuardedNetwork(new WindowsNetwork(), _events, NetworkTimeouts.Default),
             PublishFromBackground,
             _events,
             MeasurementLoop.DefaultInterval);
