@@ -15,7 +15,7 @@ internal sealed class FakeReleases : IReleaseSource
         ReadCount++;
 
         return Failure is null
-            ? Task.FromResult(new Release(Latest, 1000, new string('a', 64)))
+            ? Task.FromResult(new Release(Latest, FakeInstallers.Content.Length, FakeInstallers.Hash))
             : Task.FromException<Release>(Failure);
     }
 }

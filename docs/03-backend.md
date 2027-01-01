@@ -171,11 +171,13 @@ sequenceDiagram
 ```
 
 - Lo hace la barra, con permisos normales. El servicio sigue sin conectarse.
-- Solo se conecta por HTTPS al repositorio de PulseBar, cuya dirección está fija en el código. No envía datos del usuario ni del equipo.
+- Solo se conecta por HTTPS al repositorio de PulseBar, cuya dirección está fija en el código. GitHub entrega el instalador desde `githubusercontent.com`; no se acepta otro servidor. No envía datos del usuario ni del equipo.
 - La respuesta se trata como no confiable: se limitan su tamaño y su tiempo, y se valida cada campo.
-- Nunca ofrece una versión igual o más antigua.
+- Nunca ofrece una versión igual o más antigua. Si una versión se retira, deja de ofrecerla.
+- El instalador se guarda en `%LOCALAPPDATA%\PulseBar\pulsebar-setup.exe`. Hay uno como máximo, y se conserva entre reinicios para no descargarlo otra vez.
 - El archivo queda bloqueado desde que se comprueba hasta que el instalador arranca, para que otro programa no pueda cambiarlo.
-- Si una búsqueda falla, lo intenta otra vez una hora después. Sin conexión no anota nada; una respuesta no válida sí.
+- Si una búsqueda o una descarga falla, lo intenta otra vez una hora después. Sin conexión no anota nada; una respuesta no válida sí.
+- Si el instalador no coincide con su huella, espera al día siguiente, para no descargarlo cada hora.
 - Al desactivar la opción deja de buscar y borra lo descargado.
 - El motivo está en [actualización con confirmación](decisiones-tomadas.md#actualización-con-confirmación).
 

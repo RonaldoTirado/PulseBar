@@ -1,7 +1,9 @@
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using Pulsebar.Events;
+using Pulsebar.Updates;
 using Channels = System.Threading.Channels;
 
 namespace Pulsebar.Bar.Tests;
@@ -14,24 +16,33 @@ public sealed class UpdateSearchTests : IDisposable
     private readonly FakeEventWriter _writer = new();
     private readonly FakeClock _clock = new();
     private readonly Channels.Channel<TaskCompletionSource> _waits = Channels.Channel.CreateUnbounded<TaskCompletionSource>();
-    private readonly List<Version> _found = [];
+    private readonly List<Version?> _offers = [];
+    private readonly string _directory = Directory.CreateTempSubdirectory("pulsebar-tests-").FullName;
+    private readonly string _path;
+    private readonly FakeInstallers _installers = new();
+    private readonly InstallerStore _store;
     private readonly UpdateSearch _search;
     private TaskCompletionSource? _wait;
 
     public UpdateSearchTests()
     {
+        _path = Path.Combine(_directory, "pulsebar-setup.exe");
+        _store = new InstallerStore(_path, _installers);
         _search = new UpdateSearch(
             _releases,
+            _store,
             new Version(1, 13, 0),
             new EventReporter(_writer, _clock),
             _clock,
             WaitAsync,
-            release => _found.Add(release.Version));
+            installer => _offers.Add(installer?.Release.Version));
     }
 
     public void Dispose()
     {
         _search.Dispose();
+        _store.Dispose();
+        Directory.Delete(_directory, recursive: true);
     }
 
     [Fact]
@@ -63,7 +74,9 @@ public sealed class UpdateSearchTests : IDisposable
 
         await StartAsync();
 
-        Assert.Equal(isOffered ? [_releases.Latest] : [], _found);
+        Assert.Equal(isOffered ? [_releases.Latest] : [], _offers);
+        Assert.Equal(isOffered ? 1 : 0, _installers.DownloadCount);
+        Assert.Equal(isOffered, File.Exists(_path));
     }
 
     [Fact]
@@ -88,7 +101,7 @@ public sealed class UpdateSearchTests : IDisposable
         Assert.Equal(reads, _releases.ReadCount);
 
         await AdvanceAsync(Minute);
-        Assert.Single(_found);
+        Assert.Single(_offers);
     }
 
     [Fact]
@@ -107,7 +120,7 @@ public sealed class UpdateSearchTests : IDisposable
         }
 
         Assert.Equal([408, 408, 408], _writer.Ids);
-        Assert.Empty(_found);
+        Assert.Empty(_offers);
     }
 
     [Fact]
@@ -133,6 +146,125 @@ public sealed class UpdateSearchTests : IDisposable
         await _search.Work.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         Assert.Equal(1, _releases.ReadCount);
+    }
+
+    [Fact]
+    public async Task TheSameVersionIsDownloadedAndOfferedOnlyOnce()
+    {
+        await StartAsync();
+        await AdvanceAsync(UpdateSearch.Interval);
+
+        Assert.Equal([new Version(1, 14, 0)], _offers);
+        Assert.Equal(1, _installers.DownloadCount);
+    }
+
+    [Fact]
+    public async Task ANewerVersionReplacesTheOfferedOne()
+    {
+        await StartAsync();
+        _releases.Latest = new Version(1, 15, 0);
+        await AdvanceAsync(UpdateSearch.Interval);
+
+        Assert.Equal([new Version(1, 14, 0), null, new Version(1, 15, 0)], _offers);
+    }
+
+    [Fact]
+    public async Task AWithdrawnVersionIsNoLongerOffered()
+    {
+        await StartAsync();
+        _releases.Latest = new Version(1, 13, 0);
+        await AdvanceAsync(UpdateSearch.Interval);
+
+        Assert.Equal([new Version(1, 14, 0), null], _offers);
+        Assert.False(File.Exists(_path));
+    }
+
+    [Fact]
+    public async Task AnInterruptedDownloadIsRepeatedInAnHourWithoutReportingIt()
+    {
+        var failures = new Exception[]
+        {
+            new HttpRequestException(HttpRequestError.ConnectionError),
+            new HttpIOException(HttpRequestError.ResponseEnded),
+            new IOException(null, new SocketException()),
+            new TaskCanceledException(),
+        };
+        _installers.Failure = failures[0];
+        await StartAsync();
+
+        foreach (var failure in failures)
+        {
+            _installers.Failure = failure;
+            await AdvanceAsync(UpdateSearch.RetryInterval);
+        }
+
+        Assert.Equal(failures.Length + 1, _installers.DownloadCount);
+        Assert.Empty(_writer.Ids);
+        Assert.Empty(_offers);
+
+        _installers.Failure = null;
+        await AdvanceAsync(UpdateSearch.RetryInterval);
+        Assert.Single(_offers);
+    }
+
+    [Fact]
+    public async Task ARejectedInstallerIsReportedAndNotDownloadedAgainUntilTheNextDay()
+    {
+        _installers.Failure = new InvalidDataException();
+        await StartAsync();
+        await AdvanceAsync(UpdateSearch.RetryInterval);
+
+        Assert.Equal(1, _installers.DownloadCount);
+        Assert.Equal([409], _writer.Ids);
+        Assert.Empty(_offers);
+
+        await AdvanceAsync(UpdateSearch.Interval);
+        Assert.Equal(2, _installers.DownloadCount);
+    }
+
+    [Fact]
+    public async Task AFullDiskIsReported()
+    {
+        _installers.Failure = new IOException();
+
+        await StartAsync();
+
+        Assert.Equal([409], _writer.Ids);
+    }
+
+    [Fact]
+    public async Task TurningItOffDeletesTheInstaller()
+    {
+        await StartAsync();
+        Assert.True(File.Exists(_path));
+
+        _search.SetEnabled(false);
+        await _search.Work;
+
+        Assert.False(File.Exists(_path));
+        Assert.Equal([new Version(1, 14, 0), null], _offers);
+    }
+
+    [Fact]
+    public async Task ItStartsOffDeletingAnOldInstaller()
+    {
+        await File.WriteAllTextAsync(_path, "old", TestContext.Current.CancellationToken);
+
+        _search.SetEnabled(false);
+        await _search.Work;
+
+        Assert.False(File.Exists(_path));
+    }
+
+    [Fact]
+    public async Task ClosingKeepsTheInstallerForTheNextStart()
+    {
+        await StartAsync();
+
+        _search.Dispose();
+        await _search.Work;
+
+        Assert.True(File.Exists(_path));
     }
 
     private async Task StartAsync()

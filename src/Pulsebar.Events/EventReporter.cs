@@ -150,6 +150,14 @@ public sealed class EventReporter : ISensorFailureReporter, IChannelReporter
             $"The latest version could not be read from GitHub. Cause: {Describe(cause)}."));
     }
 
+    public void ReportFailedUpdateDownload(Exception cause)
+    {
+        _failures.Write(new EventEntry(
+            409,
+            EventSeverity.Warning,
+            $"The installer of the new version could not be prepared. Cause: {Describe(cause)}."));
+    }
+
     public void Flush()
     {
         _failures.Flush();
