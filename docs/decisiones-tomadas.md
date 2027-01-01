@@ -191,7 +191,7 @@ El producto no se conecta a internet, con una sola excepción, que el usuario pu
 
 ## Nombre PulseBar
 
-El producto se llama PulseBar. Las carpetas de instalación y de configuración también, porque las ve el usuario. El repositorio, los archivos, el servicio y el origen de los eventos usan `pulsebar`, en minúsculas.
+El producto se llama PulseBar. Las carpetas de instalación y de configuración también, porque las ve el usuario. El repositorio de GitHub, igual. Los archivos, el servicio y el origen de los eventos usan `pulsebar`, en minúsculas.
 
 - **Justificación:** es corto y describe el producto: el pulso del equipo en una barra.
 - **Descartado, hwglance:** es más difícil de pronunciar y recordar en español.
@@ -384,7 +384,7 @@ Las pruebas automáticas se escriben con xUnit. Los sensores se simulan con clas
 
 ## GitHub público con una sola rama
 
-El código vive en un repositorio público de GitHub: `https://github.com/RonaldoTirado/pulsebar.git`. La única rama es `develop`. No hay integración continua: la compilación, las pruebas y las revisiones de secretos y dependencias se ejecutan en el equipo, con las tareas de [mise](#mise-para-el-entorno-local).
+El código vive en un repositorio público de GitHub: `https://github.com/RonaldoTirado/PulseBar.git`. La única rama es `develop`. No hay integración continua: la compilación, las pruebas y las revisiones de secretos y dependencias se ejecutan en el equipo, con las tareas de [mise](#mise-para-el-entorno-local).
 
 Cualquiera puede ver el código y descargar los instaladores. Solo el usuario puede cambiarlo: los pull requests, los issues, la wiki y los proyectos están desactivados. No tiene licencia de código abierto.
 
