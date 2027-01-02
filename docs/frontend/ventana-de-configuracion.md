@@ -2,7 +2,7 @@
 
 # Ventana de configuración
 
-Permite cambiar los límites, los componentes visibles, si se ven internet y la fecha con la hora, la posición, la opacidad, si la ventana en uso se centra con Shift, el inicio con Windows y si se buscan versiones nuevas. Se abre con "Configuración" desde el [icono](icono-e-interaccion.md).
+Permite cambiar los límites, los componentes visibles, si se ven internet y la fecha con la hora, la posición, si la ventana en uso se centra con Shift, el inicio con Windows y si se buscan versiones nuevas. Se abre con "Configuración" desde el [icono](icono-e-interaccion.md).
 
 ## 1. Qué se construyó
 
@@ -28,7 +28,7 @@ flowchart TD
 - [Centrar la ventana con Shift](centrar-ventana-con-shift.md) tiene su casilla, marcada al inicio.
 - [Buscar versiones nuevas](../decisiones-tomadas.md#actualización-con-confirmación) tiene la suya, marcada al inicio, y dice que se conecta a GitHub.
 - La posición ofrece tres [lugares predefinidos](../decisiones-tomadas.md#lugares-predefinidos-para-la-barra). Si la barra se movió a mano, ninguno queda marcado y la ventana lo explica. Mientras se mueve tampoco hay ninguno marcado, para poder elegir cualquiera.
-- Con la [franja reservada](franja-reservada.md), el lugar predefinido alinea sus valores. La opacidad se aplica igual en los dos modos.
+- Con la [franja reservada](franja-reservada.md), el lugar predefinido alinea sus valores.
 - La lista de componentes se actualiza sola si aparece o desaparece uno.
 - Si no se puede guardar, la ventana lo avisa y el cambio vale hasta cerrar la barra.
 - Si el archivo estaba bloqueado al iniciar, los cambios hechos mientras tanto se aplican sobre su contenido cuando se libera.

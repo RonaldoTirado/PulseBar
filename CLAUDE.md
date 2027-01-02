@@ -10,7 +10,7 @@ Privilegios: la barra corre con permisos normales. Solo una parte separada, que 
 
 Datos: no se conecta a internet, salvo para [buscar versiones nuevas](docs/decisiones-tomadas.md#actualización-con-confirmación), que se puede desactivar. Solo guarda la configuración, no las mediciones.
 
-Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El [fondo de la barra de tareas de Windows](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se aprobó el 2026-12-31. [Centrar la ventana con Shift](docs/decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift) se aprobó el 2026-12-31. La [actualización con confirmación](docs/decisiones-tomadas.md#actualización-con-confirmación) se aprobó el 2026-12-31. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
+Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) aprobada. La [franja reservada en el borde superior](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) se aprobó el 2026-12-30. El [icono, internet, fecha y hora en la barra](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) se aprobó el 2026-12-31. El [fondo de la barra de tareas de Windows](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se aprobó el 2026-12-31. [Centrar la ventana con Shift](docs/decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift) se aprobó el 2026-12-31. La [actualización con confirmación](docs/decisiones-tomadas.md#actualización-con-confirmación) se aprobó el 2026-12-31. Los [tres fondos para la barra](docs/decisiones-tomadas.md#tres-fondos-para-la-barra) se aprobaron el 2027-01-01. El diseño vive en `docs/` y es la fuente de verdad: empezar por el [índice](docs/00-indice.md).
 
 - [Decisiones tomadas](docs/decisiones-tomadas.md)
 - [Preguntas abiertas](docs/preguntas-abiertas.md)
@@ -27,6 +27,7 @@ Estado: diseño aprobado por el usuario el 2026-12-28. Lista de [fases](#fases) 
 - La barra le pide las temperaturas por un [canal con nombre](docs/03-backend.md#4-comunicación-entre-la-barra-y-el-servicio), con una única petición posible.
 - [WPF](docs/04-frontend.md#1-tecnología) para la barra, el icono y la configuración.
 - La barra es [texto compacto con etiquetas](docs/04-frontend.md#2-aspecto-de-la-barra). Fija, [se atenúa bajo el puntero](docs/decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero).
+- El [fondo de la barra](docs/decisiones-tomadas.md#tres-fondos-para-la-barra) es negro, transparente o igual que la barra de tareas, [con desenfoque](docs/decisiones-tomadas.md#desenfoque-de-windows-en-la-barra). Se elige en el menú del icono.
 - Como opción, la barra es una [franja reservada](docs/decisiones-tomadas.md#franja-reservada-en-el-borde-superior) en el borde superior.
 - La barra muestra [su icono con el nombre, el estado de internet, la fecha y la hora](docs/decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas). El estado de internet se le pide a Windows, sin conectarse.
 - El [fondo de la barra de tareas](docs/decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) se cambia con una biblioteca nativa cargada en el Explorador. [Vuelve al normal al salir](docs/decisiones-tomadas.md#fondo-normal-al-salir-de-pulsebar).
@@ -143,6 +144,7 @@ Orden aprobado:
 18. Fondo de la barra de tareas (hecha): 18.1 ajuste guardado, 18.2 biblioteca nativa, 18.3 menú y reinicios, 18.4 instalador
 19. Centrar ventana con Shift (hecha): 19.1 ajuste guardado y casilla, 19.2 cuenta de toques y centro, 19.3 teclado y movimiento en Windows
 20. Actualización con confirmación (hecha): 20.1 ajuste guardado y casilla, 20.2 búsqueda, 20.3 descarga y comprobación, 20.4 aviso, menú e instalación
+21. Fondo de la barra (hecha): 21.1 ajuste guardado, 21.2 menú y configuración, 21.3 copia de la barra de tareas
 
 Las fases 7, 8, 13, 15, 18 y 20 instalan cosas como administrador: pedir autorización en cada una.
 

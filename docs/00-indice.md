@@ -31,7 +31,8 @@ PulseBar muestra siempre en pantalla el uso y la temperatura de CPU, GPU, RAM y 
 - [Barra en pantalla](frontend/barra-en-pantalla.md): qué muestra, cómo se actualiza y cómo se mantiene encima.
 - [Icono e interacción](frontend/icono-e-interaccion.md): el menú, mover, ocultar, ver información y salir.
 - [Posición y monitores](frontend/posicion-y-monitores.md): dónde aparece la barra y cómo lo recuerda.
-- [Ventana de configuración](frontend/ventana-de-configuracion.md): límites, componentes, opacidad e inicio con Windows.
+- [Ventana de configuración](frontend/ventana-de-configuracion.md): límites, componentes e inicio con Windows.
+- [Fondo de la barra](frontend/fondo-de-la-barra.md): negro, transparente o igual que la barra de tareas.
 - [Franja reservada](frontend/franja-reservada.md): ocupar el borde superior sin tapar las ventanas maximizadas.
 - [Icono, internet, fecha y hora](frontend/icono-internet-fecha-y-hora.md): los elementos de los extremos de la barra.
 - [Centrar la ventana con Shift](frontend/centrar-ventana-con-shift.md): el gesto, qué ventanas mueve y cómo trata las teclas.

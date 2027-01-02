@@ -29,7 +29,7 @@ Vive en `%LOCALAPPDATA%\PulseBar\settings.json`:
     "ram_temperature": { "high": 60, "critical": 80 },
     "disk_temperature": { "high": 60, "critical": 80 }
   },
-  "opacity_percent": 100,
+  "background": "black",
   "hidden_components": [],
   "reserves_space": false,
   "shows_internet": true,
@@ -47,7 +47,7 @@ Vive en `%LOCALAPPDATA%\PulseBar\settings.json`:
 }
 ```
 
-Un campo ausente toma su valor inicial y uno desconocido se ignora. `reserves_space` indica si está activa la [franja reservada](../decisiones-tomadas.md#franja-reservada-en-el-borde-superior); solo admite `true` o `false`, igual que `shows_internet` y `shows_date_time`, que indican si se ven [internet, y la fecha con la hora](../frontend/icono-internet-fecha-y-hora.md). `centers_window` indica, también con `true` o `false`, si [la ventana se centra con Shift](../frontend/centrar-ventana-con-shift.md). `searches_updates` indica, igual, si se [buscan versiones nuevas](../decisiones-tomadas.md#actualización-con-confirmación). `taskbar_background` es el [fondo de la barra de tareas](../decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows): `normal`, `transparent` o `black`. En `placement`, `anchor` es el [lugar predefinido](../frontend/posicion-y-monitores.md): `top_left`, `top_center` o `top_right`. `monitor` y `positions` se llenan al mover la barra a mano; las claves son los identificadores que Windows da a cada monitor.
+Un campo ausente toma su valor inicial y uno desconocido se ignora. `reserves_space` indica si está activa la [franja reservada](../decisiones-tomadas.md#franja-reservada-en-el-borde-superior); solo admite `true` o `false`, igual que `shows_internet` y `shows_date_time`, que indican si se ven [internet, y la fecha con la hora](../frontend/icono-internet-fecha-y-hora.md). `centers_window` indica, también con `true` o `false`, si [la ventana se centra con Shift](../frontend/centrar-ventana-con-shift.md). `searches_updates` indica, igual, si se [buscan versiones nuevas](../decisiones-tomadas.md#actualización-con-confirmación). `background` es el [fondo de la barra](../frontend/fondo-de-la-barra.md): `black`, `transparent` o `same_as_taskbar`. Si falta, se convierte el antiguo `opacity_percent`: `0` es transparente y de `1` a `100`, negro. Ese campo ya no se escribe. `taskbar_background` es el [fondo de la barra de tareas](../decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows): `normal`, `transparent` o `black`. En `placement`, `anchor` es el [lugar predefinido](../frontend/posicion-y-monitores.md): `top_left`, `top_center` o `top_right`. `monitor` y `positions` se llenan al mover la barra a mano; las claves son los identificadores que Windows da a cada monitor.
 
 ## 3. Lectura
 

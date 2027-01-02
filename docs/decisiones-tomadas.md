@@ -142,6 +142,7 @@ Además de la posición y los límites, el usuario elige qué componentes se ven
 - **Consecuencia:** con poca opacidad, el texto claro se lee mal sobre fondos claros.
 - **Consecuencia:** suma dos ajustes que se guardan y validan.
 - **Consecuencia:** el nuevo valor inicial no cambia una opacidad ya guardada.
+- **Cambiada después:** la opacidad regulable se reemplaza por [tres fondos](#tres-fondos-para-la-barra).
 
 ## Visible en pantalla completa
 
@@ -556,12 +557,6 @@ En la configuración, junto a los componentes, hay una casilla para internet y o
 - **Justificación:** permite acortar la barra flotante en lo que más la alarga.
 - **Descartado, ocultar también el icono:** es un ajuste más para algo que apenas ocupa espacio.
 - **Descartado, no ocultar ninguno:** no permite acortar la barra si estorba.
-- **Cambia una decisión anterior:** la opacidad inicial era del 80 %. El usuario prefiere el fondo negro sólido al inicio.
-- **Cambia una decisión anterior:** el mínimo era del 30 %. El usuario quiere poder quitar el fondo por completo.
-- **Descartado, aplicar el 0 % también al moverla:** Windows no entrega los clics de los píxeles transparentes y la barra solo se podría arrastrar desde el texto.
-- **Consecuencia:** con poca opacidad, el texto claro se lee mal sobre fondos claros.
-- **Consecuencia:** suma dos ajustes que se guardan y validan.
-- **Consecuencia:** el nuevo valor inicial no cambia una opacidad ya guardada.
 - **Consecuencia:** no cuentan como componentes. Sigue siendo obligatorio dejar visible al menos una CPU, GPU, RAM o disco.
 
 ## Estado de internet con la función de Windows
@@ -580,6 +575,7 @@ El fondo de la barra es negro puro, con la opacidad que elija el usuario. El ico
 - **Justificación:** es la preferencia del usuario, y el icono blanco destaca sobre la barra negra.
 - **Descartado, gris muy oscuro con el icono verde:** eran los colores anteriores y al usuario no le gustaron.
 - **Consecuencia:** el negro solo es total con la opacidad al 100 %, tanto en la barra flotante como en la franja.
+- **Cambiada después:** el negro pasa a ser uno de los [tres fondos](#tres-fondos-para-la-barra).
 - **Consecuencia:** sobre una barra de tareas clara, el fondo blanco del icono se distingue poco; el trazo negro sí se ve.
 
 ## Color según la señal del Wi-Fi
@@ -777,5 +773,61 @@ Cuando una versión nueva ya está descargada y comprobada, la barra muestra jun
 - **Descartado, una ventana que pregunta:** puede aparecer mientras el usuario escribe o juega.
 - **Consecuencia:** la barra se alarga mientras hay una versión pendiente. El color tiene que distinguirse de los de nivel alto y crítico.
 - **Consecuencia:** los clics atraviesan la barra, así que el texto no se puede pulsar. Con la barra oculta, el aviso solo se ve en el menú.
+
+## Tres fondos para la barra
+
+El fondo de la barra de PulseBar es transparente, negro o copiado de la barra de tareas. Se elige en el menú del icono, al lado de "Barra de tareas". La opacidad regulable se quita de la configuración.
+
+- **Justificación:** es la preferencia del usuario. Las dos barras se configuran igual y en el mismo sitio.
+- **Cambia una decisión anterior:** la opacidad se ajustaba de 0 % a 100 % en la configuración, según [componentes visibles y opacidad](#componentes-visibles-y-opacidad).
+- **Descartado, conservar también la opacidad regulable:** serían dos controles para el mismo fondo.
+- **Consecuencia:** ya no se puede elegir una opacidad intermedia.
+- **Consecuencia:** mientras se mueve, la barra transparente necesita algo de fondo para poder arrastrarla.
+
+## Copia del fondo de la barra de tareas
+
+Al copiar, la barra usa el color de los ajustes de Windows: el tema claro u oscuro y el color de énfasis, si está activado para la barra de tareas. También copia su transparencia. Si PulseBar tiene la barra de tareas en "Transparente" o "Negra", la barra queda igual.
+
+- **Justificación:** es estable, consume casi nada y no mira la pantalla.
+- **Descartado, leer los píxeles de la barra de tareas:** se acerca más al color visible, pero captura parte de la pantalla y falla si la barra de tareas se oculta.
+- **Consecuencia:** el color es aproximado. El de Windows se tiñe con lo que hay detrás, y un color de énfasis claro se oscurece para que los textos se lean.
+- **Consecuencia:** la barra se actualiza al cambiar el tema, el color o la transparencia en Windows.
+
+## Desenfoque de Windows en la barra
+
+Al [copiar el fondo de la barra de tareas](#copia-del-fondo-de-la-barra-de-tareas) con la transparencia de Windows activada, la barra desenfoca lo que tiene detrás. Usa `SetWindowCompositionAttribute`, una función de Windows que Microsoft no documenta.
+
+- **Justificación:** es la preferencia del usuario y lo más parecido a la barra de tareas. Se probó en su equipo con la misma clase de ventana que usa la barra: desenfoca, los clics la atraviesan y admite esquinas redondeadas.
+- **Descartado, translúcida sin desenfoque:** era lo recomendado, porque no depende de una función sin documentar. Lo de atrás se ve nítido y estorba la lectura.
+- **Descartado, el efecto oficial (`DWMWA_SYSTEMBACKDROP_TYPE`):** en la prueba quedó un gris liso, sin desenfoque, y los clics no atravesaron la ventana.
+- **Consecuencia:** un cambio de Windows puede dejarlo sin efecto. Si Windows rechaza la función, la barra usa el color sólido.
+- **Consecuencia:** el desenfoque no se atenúa con la barra. Con el puntero encima se quita, para ver lo que hay debajo.
+
+## Texto según el tema de Windows
+
+Con el fondo transparente o copiado de la barra de tareas, el texto es claro si el tema de Windows es oscuro, y oscuro si es claro. Con el fondo negro, el texto siempre es claro.
+
+- **Justificación:** es lo que hace la barra de tareas, y con el tema claro el texto claro no se leería.
+- **Descartado, texto siempre claro:** no cambia los colores, pero deja casi ilegible la copia de una barra de tareas clara.
+- **Consecuencia:** los niveles, el estado de internet y el aviso de versión nueva necesitan una segunda paleta, más oscura.
+- **Consecuencia:** con el fondo transparente, el texto puede leerse mal según lo que haya detrás.
+
+## Negro al inicio y opacidad guardada convertida
+
+El fondo inicial de la barra es negro. Al actualizar, una opacidad guardada del 0 % pasa a transparente y cualquier otro valor válido pasa a negro. Si el fondo ya está guardado, la opacidad se ignora.
+
+- **Justificación:** quien tenía 0 % o 100 % no nota ningún cambio.
+- **Descartado, negro para todos:** es más simple, pero quien tenía 0 % tendría que volver a elegir.
+- **Descartado, copiar la barra de tareas para todos:** cambia el aspecto sin que el usuario lo pida y activa desde el inicio una función no documentada.
+- **Consecuencia:** una opacidad intermedia pasa a negro sólido.
+- **Consecuencia:** se mantiene la lectura del ajuste antiguo, que ya no se escribe.
+
+## Submenú "Fondo" para la barra
+
+El menú del icono tiene un submenú "Fondo", justo antes de "Barra de tareas", con tres opciones: "Igual que la barra de tareas", "Transparente" y "Negro". Una marca señala la activa. Con la barra oculta o en movimiento no se ofrece.
+
+- **Justificación:** es la preferencia del usuario. Es corto y dice qué cambia.
+- **Descartado, "Barra de PulseBar":** era lo recomendado, porque aclara de qué barra se trata, pero es más largo.
+- **Consecuencia:** al lado de "Barra de tareas", que también cambia un fondo, puede no ser evidente cuál es cuál.
 
 [← Anterior: Cómo encaja todo](06-como-encaja-todo.md) · [Índice](00-indice.md) · [Siguiente: Preguntas abiertas →](preguntas-abiertas.md)

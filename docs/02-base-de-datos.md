@@ -8,7 +8,7 @@ PulseBar no usa un motor de base de datos. Lo único que guarda es la configurac
 
 ```mermaid
 flowchart TD
-    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Lugar predefinido y posición por monitor<br/>Franja reservada, activada o no<br/>Componentes visibles<br/>Internet visible o no<br/>Fecha con hora visible o no<br/>Opacidad<br/>Fondo de la barra de tareas<br/>Centrar con Shift, activado o no<br/>Buscar versiones nuevas, activado o no"]:::alc
+    J["Archivo JSON"]:::tec --> C["Límites de cada medición<br/>Lugar predefinido y posición por monitor<br/>Franja reservada, activada o no<br/>Componentes visibles<br/>Internet visible o no<br/>Fecha con hora visible o no<br/>Fondo de la barra<br/>Fondo de la barra de tareas<br/>Centrar con Shift, activado o no<br/>Buscar versiones nuevas, activado o no"]:::alc
     classDef tec fill:#1f2937,color:#ffffff,stroke:#111827
     classDef alc fill:#e5e7eb,color:#111827,stroke:#9ca3af
 ```
@@ -18,6 +18,7 @@ flowchart TD
 - Los nombres de los campos van en inglés y en `snake_case`.
 - Las mediciones no se guardan.
 - Si faltan los ajustes de [internet y de la fecha con la hora](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora), como al actualizar, ambos se ven.
+- El [fondo de la barra](decisiones-tomadas.md#tres-fondos-para-la-barra) es transparente, negro o copiado de la barra de tareas. Si falta, [se convierte la opacidad guardada](decisiones-tomadas.md#negro-al-inicio-y-opacidad-guardada-convertida) por versiones anteriores; sin ella, es negro.
 - El [fondo de la barra de tareas](decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) es normal, transparente o negro. Si falta, es normal.
 - Si falta el ajuste de [centrar con Shift](decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift), está activado.
 - Si falta el ajuste de [buscar versiones nuevas](decisiones-tomadas.md#actualización-con-confirmación), está activado. Si el ajuste no es válido, o el archivo está dañado o no se puede leer, no se busca: el usuario podría haberlo desactivado.

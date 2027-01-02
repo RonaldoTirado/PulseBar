@@ -52,6 +52,7 @@ El límite de confianza (trust boundary) principal es el canal. Los otros puntos
 | Valores inesperados hacia el Explorador | La biblioteca solo acepta tres valores: normal, transparente y negro | Fallo en esa comprobación |
 | Cierre repetido del Explorador | [Se aplica de nuevo una vez y luego pasa a normal](decisiones-tomadas.md#sin-insistir-si-el-explorador-se-cierra) | Un fallo propio puede cerrarlo dos veces |
 | Cambio de Windows que impide aplicar el fondo | Si no encuentra el fondo, no cambia nada y lo anota | La función deja de tener efecto hasta corregirla |
+| Cambio de Windows que impide el desenfoque | Si Windows lo rechaza, [la barra usa el color sólido](decisiones-tomadas.md#desenfoque-de-windows-en-la-barra) | Si lo acepta sin dibujarlo, la barra queda sin fondo |
 | Alteración del inicio con Windows | [Clave del usuario, sin permisos de administrador](decisiones-tomadas.md#inicio-con-la-clave-run-del-usuario) | Otro programa del usuario puede cambiarla |
 | Alteración de PawnIO antes de instalarlo | [Verificación de su firma](03-backend.md#6-instalación) | Compromiso de su autor |
 | Actualización falsa o dañada | [HTTPS, dirección fija, huella comprobada y confirmación del usuario](03-backend.md#62-actualización-desde-la-barra) | Quien controle la cuenta de GitHub puede publicar una versión falsa |

@@ -33,8 +33,8 @@ stateDiagram-v2
 
 | Estado | Opciones |
 | --- | --- |
-| Fija | Mover, Barra completa, Ocultar, Barra de tareas, Configuración, Acerca de, Salir |
-| Con la franja reservada | Barra completa (marcada), Ocultar, Barra de tareas, Configuración, Acerca de, Salir |
+| Fija | Mover, Barra completa, Ocultar, Fondo, Barra de tareas, Configuración, Acerca de, Salir |
+| Con la franja reservada | Barra completa (marcada), Ocultar, Fondo, Barra de tareas, Configuración, Acerca de, Salir |
 | En movimiento | Fijar, Salir |
 | Oculta | Mostrar, Barra de tareas, Configuración, Acerca de, Salir |
 
@@ -42,6 +42,7 @@ stateDiagram-v2
 - El menú se abre con cualquiera de los dos botones del ratón o con el teclado.
 - "Acerca de" muestra la versión, el commit con el que se compiló, el autor, qué hace PulseBar y qué piezas ajenas usa para leer sensores. El motivo está en [ventana con información](../decisiones-tomadas.md#ventana-con-información-de-pulsebar).
 - "Barra completa" cambia entre la barra flotante y la [franja reservada](franja-reservada.md).
+- "Fondo" abre un submenú con "Igual que la barra de tareas", "Transparente" y "Negro", con una marca en la activa. Cambia el [fondo de la barra](fondo-de-la-barra.md).
 - "Barra de tareas" abre un submenú con "Normal", "Transparente" y "Negra", con una marca en la activa. Cambia el [fondo de la barra de tareas](../backend/biblioteca-de-la-barra-de-tareas.md).
 - Al pasar el ratón por el icono se ve la versión instalada.
 - En movimiento, la barra tiene un borde verde y recibe los clics.

@@ -15,6 +15,7 @@ flowchart TD
 
 - El icono y los clics que atraviesan la barra usan funciones propias de Windows.
 - El menú del icono tiene un [submenú "Barra de tareas"](decisiones-tomadas.md#submenú-para-el-fondo-de-la-barra-de-tareas) con "Normal", "Transparente" y "Negra".
+- Antes de ese submenú está ["Fondo"](decisiones-tomadas.md#submenú-fondo-para-la-barra), para la barra de PulseBar, con "Igual que la barra de tareas", "Transparente" y "Negro".
 - La configuración se aplica [con un botón](decisiones-tomadas.md#aplicar-la-configuración-con-un-botón), no al momento.
 - La configuración tiene la casilla ["Centrar la ventana al pulsar Shift tres veces"](decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift), marcada al inicio.
 - La configuración tiene la casilla "Buscar versiones nuevas", [marcada al inicio](decisiones-tomadas.md#actualización-con-confirmación). Indica que se conecta a GitHub.
@@ -30,12 +31,13 @@ Ejemplo con valores inventados:
 [icono] PulseBar      i5-8300H 23% 58°  │  UHD 630 6%  │  GTX 1050 0% 41°  │  RAM 47%  │  SSD 6% 36°      [internet]  jue 31 dic  12:30 a. m.
 ```
 
-- Fondo [negro](decisiones-tomadas.md#fondo-negro-e-icono-en-blanco-y-negro), con opacidad ajustable, y texto claro. El icono es un trazo negro sobre blanco.
+- Fondo [transparente, negro o copiado de la barra de tareas](decisiones-tomadas.md#tres-fondos-para-la-barra). Al copiarlo puede llevar el [desenfoque de Windows](decisiones-tomadas.md#desenfoque-de-windows-en-la-barra). El icono es un trazo negro sobre blanco.
+- El texto es claro u oscuro [según el tema de Windows](decisiones-tomadas.md#texto-según-el-tema-de-windows); sobre negro, siempre claro. Las tablas muestran los colores del texto claro; con texto oscuro se usan tonos más oscuros.
 - Cada número tiene su propio color según su nivel. El uso y la temperatura del mismo componente pueden estar en niveles distintos.
 - Cada número ocupa un ancho fijo, para que la barra no se mueva al cambiar los valores.
-- La opacidad del fondo va de 0 % a 100 %, con 100 % al inicio. Mientras se mueve la barra no baja de 30 %, para poder arrastrarla. El texto es opaco, salvo con el puntero encima.
+- Mientras se mueve, la opacidad del fondo no baja de 30 %, para poder arrastrarla. El texto es opaco, salvo con el puntero encima.
 - Con el puntero encima, toda la barra fija [baja a un 15 %](decisiones-tomadas.md#atenuar-la-barra-bajo-el-puntero), también el texto.
-- Como [franja reservada](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), ocupa todo el borde superior, usa la misma opacidad del fondo y no se atenúa. Los valores van a la izquierda, al centro o a la derecha, según el lugar predefinido.
+- Como [franja reservada](decisiones-tomadas.md#franja-reservada-en-el-borde-superior), ocupa todo el borde superior, usa el mismo fondo y no se atenúa. Los valores van a la izquierda, al centro o a la derecha, según el lugar predefinido.
 - El icono de PulseBar, [con su nombre al lado](decisiones-tomadas.md#nombre-junto-al-icono), va en el extremo izquierdo; el estado de internet, la fecha y la hora, en el derecho. Es igual [en las dos formas](decisiones-tomadas.md#icono-internet-fecha-y-hora-en-las-dos-formas) de la barra.
 - Con una versión lista, junto al nombre aparece ["Nueva versión disponible"](decisiones-tomadas.md#aviso-de-versión-nueva-en-la-barra), en azul. Ningún nivel usa ese color.
 - Las líneas separan solo los componentes entre sí. El nombre y el bloque derecho se separan [con espacio](decisiones-tomadas.md#nombre-junto-al-icono).

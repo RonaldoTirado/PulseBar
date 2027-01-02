@@ -44,8 +44,9 @@ Todo se maneja desde el icono junto al reloj. Windows puede guardarlo en el grup
 | Mover | Permite arrastrar la barra. Con Fijar se guarda su lugar |
 | Barra completa | La barra ocupa todo el borde superior y las ventanas maximizadas empiezan debajo |
 | Ocultar | Quita la barra de la pantalla y deja de medir |
+| Fondo | Deja la barra negra, transparente o igual que la barra de tareas |
 | Barra de tareas | Deja el fondo de la barra de tareas de Windows normal, transparente o negro. Al salir vuelve al normal |
-| Configuración | Cambia límites, qué se ve, posición, opacidad e inicio con Windows. Los cambios valen al pulsar Aplicar |
+| Configuración | Cambia límites, qué se ve, posición e inicio con Windows. Los cambios valen al pulsar Aplicar |
 | Acerca de | Muestra información de PulseBar, como su versión y su autor |
 | Salir | Cierra la barra |
 

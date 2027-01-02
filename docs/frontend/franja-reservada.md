@@ -39,7 +39,7 @@ sequenceDiagram
 | Alineación | La del lugar predefinido, entre el [icono y el bloque derecho](icono-internet-fecha-y-hora.md). Al centro si la barra se colocó a mano |
 | Alto | El mismo que el de la barra flotante |
 | Los componentes no caben a lo ancho | Se reducen hasta que caben todos |
-| Fondo | Con la opacidad elegida, igual que la barra flotante |
+| Fondo | El [elegido en el menú](fondo-de-la-barra.md), igual que la barra flotante |
 | Puntero encima | No se atenúa ni se consulta el puntero. Los clics la atraviesan |
 | Otra barra ocupa el borde superior | Windows la coloca debajo |
 | Ocultar, salir o desmarcar | Libera el espacio |

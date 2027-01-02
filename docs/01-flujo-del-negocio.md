@@ -63,11 +63,12 @@ sequenceDiagram
 - La primera vez aparece en el [centro superior](decisiones-tomadas.md#posición-inicial-en-el-centro-superior) del monitor principal.
 - Para moverla, el usuario activa "Mover" desde un icono junto al reloj de Windows, la arrastra y la vuelve a fijar. Mientras la arrastra, la barra no puede salirse de la pantalla. La posición se guarda para el siguiente inicio.
 - En la configuración también se elige un [lugar predefinido](decisiones-tomadas.md#lugares-predefinidos-para-la-barra): izquierda, centro o derecha superior.
-- El usuario elige [qué componentes se ven y la opacidad](decisiones-tomadas.md#componentes-visibles-y-opacidad) de la barra. Al inicio se ven todos.
+- El usuario elige [qué componentes se ven](decisiones-tomadas.md#componentes-visibles-y-opacidad). Al inicio se ven todos.
+- También elige el [fondo de la barra](decisiones-tomadas.md#tres-fondos-para-la-barra): transparente, negro o copiado de la barra de tareas. Al inicio es [negro](decisiones-tomadas.md#negro-al-inicio-y-opacidad-guardada-convertida).
 - Cada componente [se oculta por separado](decisiones-tomadas.md#ocultar-cada-componente-por-separado). Uno nuevo aparece visible.
 - El estado de internet, y la fecha con la hora, [se pueden ocultar](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora). Al inicio se ven. El icono y el nombre de PulseBar se ven siempre.
 - Si internet está oculto, su estado no se consulta.
-- Siempre queda al menos un componente visible, y la opacidad del fondo va de 0 % a 100 %.
+- Siempre queda al menos un componente visible.
 - La ventana en uso [se centra en el escritorio de su monitor](decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift), sin cambiar de tamaño, con [tres toques de Shift en un segundo](decisiones-tomadas.md#tres-toques-de-shift-en-un-segundo). No se centra si está [maximizada](decisiones-tomadas.md#ventana-maximizada-sin-centrar) o en [pantalla completa](decisiones-tomadas.md#sin-centrar-en-pantalla-completa).
 - Ocultar la barra [no detiene](decisiones-tomadas.md#funciones-de-windows-con-la-barra-oculta) ese gesto, que está activado al inicio y se puede desactivar, ni el fondo elegido para la barra de tareas.
 - La barra [sigue visible en pantalla completa](decisiones-tomadas.md#visible-en-pantalla-completa). El usuario puede ocultarla y mostrarla desde el icono.
@@ -170,7 +171,7 @@ No se tratan datos de terceros.
 | Temperatura de los componentes | Baja: describe el equipo, no a la persona |
 | Tipo de conexión, señal y acceso a internet | Baja: no se lee el nombre de la red. No se guarda |
 | Teclas pulsadas | Alta: pueden revelar lo que se escribe. Solo se distingue Shift de las demás; no se guardan ni se registran |
-| Límites, posición, franja reservada, componentes visibles, internet y fecha visibles, opacidad, centrar con Shift e inicio con Windows | Baja: son preferencias del usuario |
+| Límites, posición, franja reservada, componentes visibles, internet y fecha visibles, fondo de la barra, centrar con Shift e inicio con Windows | Baja: son preferencias del usuario |
 
 Solo se guarda la configuración. Las mediciones se descartan al llegar las siguientes.
 
