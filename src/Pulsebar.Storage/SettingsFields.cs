@@ -9,7 +9,6 @@ internal static class SettingsFields
     public const string High = "high";
     public const string Critical = "critical";
     public const string Background = "background";
-    public const string RetiredOpacityPercent = "opacity_percent";
     public const string HiddenComponents = "hidden_components";
     public const string ReservesSpace = "reserves_space";
     public const string ShowsInternet = "shows_internet";

@@ -357,20 +357,20 @@ public class BarControllerTests
     public void TheTaskbarBackgroundIsAppliedSavedAndChecked(object chosen, TaskbarBackground background)
     {
         var command = (BarCommand)chosen;
-        Assert.Equal([BarCommand.BlackBackground, BarCommand.NormalTaskbar], GetChecked());
+        Assert.Equal([BarCommand.SameBackgroundAsTaskbar, BarCommand.NormalTaskbar], GetChecked());
 
         _controller.Execute(command);
         Assert.Equal(background, _bar.TaskbarBackground);
         Assert.Equal(background, Assert.Single(_store.Saved).TaskbarBackground);
-        Assert.Equal([BarCommand.BlackBackground, command], GetChecked());
+        Assert.Equal([BarCommand.SameBackgroundAsTaskbar, command], GetChecked());
 
         _controller.Execute(BarCommand.NormalTaskbar);
         Assert.Equal(TaskbarBackground.Normal, _bar.TaskbarBackground);
-        Assert.Equal([BarCommand.BlackBackground, BarCommand.NormalTaskbar], GetChecked());
+        Assert.Equal([BarCommand.SameBackgroundAsTaskbar, BarCommand.NormalTaskbar], GetChecked());
     }
 
     [Theory]
-    [InlineData(BarCommand.SameBackgroundAsTaskbar, BarBackground.SameAsTaskbar)]
+    [InlineData(BarCommand.BlackBackground, BarBackground.Black)]
     [InlineData(BarCommand.TransparentBackground, BarBackground.Transparent)]
     public void TheBarBackgroundIsAppliedSavedAndChecked(object chosen, BarBackground background)
     {
@@ -381,9 +381,9 @@ public class BarControllerTests
         Assert.Equal(background, Assert.Single(_store.Saved).Background);
         Assert.Equal([command, BarCommand.NormalTaskbar], GetChecked());
 
-        _controller.Execute(BarCommand.BlackBackground);
-        Assert.Equal(BarBackground.Black, _bar.Background);
-        Assert.Equal([BarCommand.BlackBackground, BarCommand.NormalTaskbar], GetChecked());
+        _controller.Execute(BarCommand.SameBackgroundAsTaskbar);
+        Assert.Equal(BarBackground.SameAsTaskbar, _bar.Background);
+        Assert.Equal([BarCommand.SameBackgroundAsTaskbar, BarCommand.NormalTaskbar], GetChecked());
     }
 
     [Fact]
@@ -410,7 +410,7 @@ public class BarControllerTests
         _controller.Execute(BarCommand.TransparentBackground);
 
         Assert.DoesNotContain(BarCommand.Background, _controller.Commands);
-        Assert.Equal(BarBackground.Black, _controller.Settings.Background);
+        Assert.Equal(BarBackground.SameAsTaskbar, _controller.Settings.Background);
         Assert.Empty(_store.Saved);
     }
 

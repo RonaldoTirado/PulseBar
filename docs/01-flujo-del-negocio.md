@@ -64,7 +64,7 @@ sequenceDiagram
 - Para moverla, el usuario activa "Mover" desde un icono junto al reloj de Windows, la arrastra y la vuelve a fijar. Mientras la arrastra, la barra no puede salirse de la pantalla. La posición se guarda para el siguiente inicio.
 - En la configuración también se elige un [lugar predefinido](decisiones-tomadas.md#lugares-predefinidos-para-la-barra): izquierda, centro o derecha superior.
 - El usuario elige [qué componentes se ven](decisiones-tomadas.md#componentes-visibles-y-opacidad). Al inicio se ven todos.
-- También elige el [fondo de la barra](decisiones-tomadas.md#tres-fondos-para-la-barra): transparente, negro o copiado de la barra de tareas. Al inicio es [negro](decisiones-tomadas.md#negro-al-inicio-y-opacidad-guardada-convertida).
+- También elige el [fondo de la barra](decisiones-tomadas.md#tres-fondos-para-la-barra): transparente, negro o copiado de la barra de tareas. Al inicio es [igual que la barra de tareas](decisiones-tomadas.md#igual-que-la-barra-de-tareas-al-inicio).
 - Cada componente [se oculta por separado](decisiones-tomadas.md#ocultar-cada-componente-por-separado). Uno nuevo aparece visible.
 - El estado de internet, y la fecha con la hora, [se pueden ocultar](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora). Al inicio se ven. El icono y el nombre de PulseBar se ven siempre.
 - Si internet está oculto, su estado no se consulta.

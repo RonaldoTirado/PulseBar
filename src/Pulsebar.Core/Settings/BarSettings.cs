@@ -15,7 +15,7 @@ public sealed record BarSettings
 
     public static BarSettings Default { get; } = new();
 
-    public BarBackground Background { get; private init; } = BarBackground.Black;
+    public BarBackground Background { get; private init; } = BarBackground.SameAsTaskbar;
 
     public ComponentVisibility Visibility { get; private init; } = ComponentVisibility.AllVisible;
 

@@ -59,13 +59,13 @@ public class BarSettingsTests
     }
 
     [Fact]
-    public void TheBarIsBlackUntilTheUserChoosesAnotherBackground()
+    public void TheBarLooksLikeTheTaskbarUntilTheUserChoosesAnotherBackground()
     {
-        var updated = BarSettings.Default.WithBackground(BarBackground.SameAsTaskbar);
+        var updated = BarSettings.Default.WithBackground(BarBackground.Black);
 
-        Assert.Equal(BarBackground.Black, BarSettings.Default.Background);
-        Assert.Equal(BarBackground.SameAsTaskbar, updated.Background);
-        Assert.Equal(BarBackground.SameAsTaskbar, updated.WithTaskbarBackground(TaskbarBackground.Black).Background);
+        Assert.Equal(BarBackground.SameAsTaskbar, BarSettings.Default.Background);
+        Assert.Equal(BarBackground.Black, updated.Background);
+        Assert.Equal(BarBackground.Black, updated.WithTaskbarBackground(TaskbarBackground.Black).Background);
         Assert.Equal(TaskbarBackground.Normal, updated.TaskbarBackground);
     }
 
@@ -165,7 +165,7 @@ public class BarSettingsTests
         Assert.Equal(BarBackground.Transparent, updated.Background);
         Assert.Same(visibility, updated.Visibility);
         Assert.Equal(new Thresholds(10, 20), updated.GetThresholds(Metric.Usage));
-        Assert.Equal(BarBackground.Black, BarSettings.Default.Background);
+        Assert.Equal(BarBackground.SameAsTaskbar, BarSettings.Default.Background);
         Assert.Equal(new Thresholds(60, 80), BarSettings.Default.GetThresholds(Metric.Usage));
     }
 }

@@ -32,7 +32,6 @@ internal sealed class SettingsJsonReader
 
         var reader = new SettingsJsonReader();
         reader.ReadThresholds(document.RootElement);
-        reader.ReadBackground(document.RootElement);
         reader.ReadHiddenComponents(document.RootElement);
         reader.ReadSwitch(
             document.RootElement,
@@ -52,6 +51,7 @@ internal sealed class SettingsJsonReader
             (settings, isOn) => settings.WithWindowCentering(isOn));
         reader.ReadUpdateSearch(document.RootElement);
         reader.ReadTaskbarBackground(document.RootElement);
+        reader.ReadBackground(document.RootElement);
         reader.ReadPlacement(document.RootElement);
 
         return new LoadedSettings(
@@ -98,12 +98,9 @@ internal sealed class SettingsJsonReader
 
             Apply(isValid, isValid ? _settings.WithBackground(background) : null);
         }
-        else if (root.TryGetProperty(SettingsFields.RetiredOpacityPercent, out _))
+        else
         {
-            var isValid = TryGetInteger(root, SettingsFields.RetiredOpacityPercent, out var percent)
-                && percent is >= 0 and <= 100;
-
-            Apply(isValid, _settings.WithBackground(percent == 0 ? BarBackground.Transparent : BarBackground.Black));
+            _settings = _settings.WithTaskbarBackground(TaskbarBackground.Normal);
         }
     }
 

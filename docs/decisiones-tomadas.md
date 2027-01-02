@@ -812,15 +812,16 @@ Con el fondo transparente o copiado de la barra de tareas, el texto es claro si 
 - **Consecuencia:** los niveles, el estado de internet y el aviso de versión nueva necesitan una segunda paleta, más oscura.
 - **Consecuencia:** con el fondo transparente, el texto puede leerse mal según lo que haya detrás.
 
-## Negro al inicio y opacidad guardada convertida
+## Igual que la barra de tareas al inicio
 
-El fondo inicial de la barra es negro. Al actualizar, una opacidad guardada del 0 % pasa a transparente y cualquier otro valor válido pasa a negro. Si el fondo ya está guardado, la opacidad se ignora.
+El fondo inicial de la barra es "Igual que la barra de tareas" y el de la barra de tareas es "Normal". Al actualizar desde una versión sin el ajuste "Fondo", las dos opciones pasan a esos valores una sola vez, aunque hubiera otros guardados. Después se respeta lo que se elija.
 
-- **Justificación:** quien tenía 0 % o 100 % no nota ningún cambio.
-- **Descartado, negro para todos:** es más simple, pero quien tenía 0 % tendría que volver a elegir.
-- **Descartado, copiar la barra de tareas para todos:** cambia el aspecto sin que el usuario lo pida y activa desde el inicio una función no documentada.
-- **Consecuencia:** una opacidad intermedia pasa a negro sólido.
-- **Consecuencia:** se mantiene la lectura del ajuste antiguo, que ya no se escribe.
+- **Justificación:** es la preferencia del usuario, para todos los equipos. Las dos barras combinan desde el primer momento.
+- **Cambia una decisión anterior:** el fondo inicial iba a ser negro y la opacidad guardada se iba a convertir.
+- **Descartado, aplicarlo solo a instalaciones nuevas:** los equipos que ya tienen PulseBar no verían el cambio.
+- **Consecuencia:** quien tenía la barra de tareas transparente o negra tiene que volver a elegirla.
+- **Consecuencia:** la opacidad guardada se ignora.
+- **Consecuencia:** el desenfoque, que usa una función no documentada, queda activo desde el inicio si Windows usa transparencia.
 
 ## Submenú "Fondo" para la barra
 

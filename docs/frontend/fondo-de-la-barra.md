@@ -44,6 +44,7 @@ sequenceDiagram
 | Igual que la barra de tareas | Transparente | Sin fondo | Según el tema |
 | Igual que la barra de tareas | Negra | Negro sólido | Claro |
 
+- Al inicio, y una vez al actualizar, la barra es [igual que la barra de tareas](../decisiones-tomadas.md#igual-que-la-barra-de-tareas-al-inicio), y esta, normal.
 - El color de énfasis solo se usa con el tema oscuro, como hace Windows, y si está activado para la barra de tareas.
 - Si el color de énfasis es claro, se oscurece hasta que todos los textos se lean.
 - Se copia el fondo que la barra de tareas tiene de verdad: si no se pudo cambiar, se usa el normal.
@@ -72,7 +73,7 @@ En el portátil, con la ventana real sobre un fondo de prueba:
 
 ## 5. Controles de seguridad
 
-- El fondo guardado solo admite tres valores. Otro distinto se rechaza y se usa el negro.
+- El fondo guardado solo admite tres valores. Otro distinto se rechaza y se usa el inicial.
 - Del Registro solo se leen cuatro valores del usuario. Se comprueba su tipo y su tamaño, y no se guardan.
 - No se lee el contenido de la pantalla.
 

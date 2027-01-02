@@ -30,7 +30,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var loaded = _store.Load();
 
         Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
-        Assert.Equal(BarBackground.SameAsTaskbar, loaded.Settings.Background);
+        Assert.Equal(BarBackground.Transparent, loaded.Settings.Background);
         Assert.Equal("monitor-2", loaded.Settings.Placement.MonitorId);
         Assert.Equal(
             settings.Placement.Positions.OrderBy(pair => pair.Key, StringComparer.Ordinal),
@@ -50,7 +50,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var loaded = renamed.Load();
 
         Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
-        Assert.Equal(BarBackground.SameAsTaskbar, loaded.Settings.Background);
+        Assert.Equal(BarBackground.Transparent, loaded.Settings.Background);
         Assert.Equal(["Profile"], new DirectoryInfo(_directory).EnumerateDirectories().Select(folder => folder.Name));
     }
 
@@ -64,7 +64,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var loaded = renamed.Load();
 
         Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
-        Assert.Equal(BarBackground.SameAsTaskbar, loaded.Settings.Background);
+        Assert.Equal(BarBackground.Transparent, loaded.Settings.Background);
         Assert.Equal(["profile"], new DirectoryInfo(_directory).EnumerateDirectories().Select(folder => folder.Name));
     }
 
@@ -253,13 +253,10 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData("\"opacity_percent\": 0", BarBackground.Transparent)]
-    [InlineData("\"opacity_percent\": 1", BarBackground.Black)]
-    [InlineData("\"opacity_percent\": 50", BarBackground.Black)]
-    [InlineData("\"opacity_percent\": 100", BarBackground.Black)]
-    [InlineData("\"opacity_percent\": 0, \"background\": \"black\"", BarBackground.Black)]
-    [InlineData("\"opacity_percent\": 500, \"background\": \"transparent\"", BarBackground.Transparent)]
-    public void TheRetiredOpacityIsConvertedAndNotSavedAgain(string fields, BarBackground expected)
+    [InlineData("\"opacity_percent\": 0, \"taskbar_background\": \"black\"")]
+    [InlineData("\"opacity_percent\": 100, \"taskbar_background\": \"transparent\"")]
+    [InlineData("\"opacity_percent\": 500")]
+    public void AFileSavedBeforeTheBarBackgroundExistedStartsWithBothDefaults(string fields)
     {
         WriteFile($"{{ {fields} }}");
 
@@ -267,8 +264,19 @@ public sealed class JsonSettingsStoreTests : IDisposable
         _store.Save(loaded.Settings);
 
         Assert.Equal(SettingsLoadStatus.Loaded, loaded.Status);
-        Assert.Equal(expected, loaded.Settings.Background);
+        Assert.Equal(BarBackground.SameAsTaskbar, loaded.Settings.Background);
+        Assert.Equal(TaskbarBackground.Normal, loaded.Settings.TaskbarBackground);
         Assert.DoesNotContain("opacity", File.ReadAllText(_path), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WhatIsChosenAfterTheBarBackgroundExistedIsKept()
+    {
+        WriteFile("{ \"taskbar_background\": \"black\", \"background\": \"black\" }");
+
+        var settings = _store.Load().Settings;
+
+        Assert.Equal((BarBackground.Black, TaskbarBackground.Black), (settings.Background, settings.TaskbarBackground));
     }
 
     [Fact]
@@ -288,7 +296,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         _store.Save(BarSettings.Default);
         _store.Save(CreateCustomSettings());
 
-        Assert.Equal(BarBackground.SameAsTaskbar, _store.Load().Settings.Background);
+        Assert.Equal(BarBackground.Transparent, _store.Load().Settings.Background);
         Assert.Equal([_path], Directory.GetFiles(Path.GetDirectoryName(_path)!));
     }
 
@@ -298,11 +306,11 @@ public sealed class JsonSettingsStoreTests : IDisposable
         _store.Save(CreateCustomSettings());
         File.WriteAllText($"{_path}.tmp", "{ \"opacity_percent\": 9");
 
-        Assert.Equal(BarBackground.SameAsTaskbar, _store.Load().Settings.Background);
+        Assert.Equal(BarBackground.Transparent, _store.Load().Settings.Background);
 
         _store.Save(BarSettings.Default);
 
-        Assert.Equal(BarBackground.Black, _store.Load().Settings.Background);
+        Assert.Equal(BarBackground.SameAsTaskbar, _store.Load().Settings.Background);
     }
 
     [Fact]
@@ -317,13 +325,13 @@ public sealed class JsonSettingsStoreTests : IDisposable
             Assert.True(error is IOException or UnauthorizedAccessException);
         }
 
-        Assert.Equal(BarBackground.SameAsTaskbar, _store.Load().Settings.Background);
+        Assert.Equal(BarBackground.Transparent, _store.Load().Settings.Background);
         Assert.False(File.Exists($"{_path}.tmp"));
     }
 
     [Theory]
     [InlineData("{ \"opacity_percent\": 45")]
-    [InlineData("{ \"opacity_percent\": 101, \"hidden_components\": [\"gpu-2\"] }")]
+    [InlineData("{ \"background\": \"red\", \"hidden_components\": [\"gpu-2\"] }")]
     public void SavingOverAFileWithProblemsKeepsACopyOfTheOriginal(string content)
     {
         WriteFile(content);
@@ -333,7 +341,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         _store.Save(CreateCustomSettings());
 
         Assert.Equal(content, File.ReadAllText($"{_path}.bak"));
-        Assert.Equal(BarBackground.SameAsTaskbar, _store.Load().Settings.Background);
+        Assert.Equal(BarBackground.Transparent, _store.Load().Settings.Background);
     }
 
     [Fact]
@@ -408,13 +416,6 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [InlineData("{ \"background\": \"Transparent\" }")]
     [InlineData("{ \"background\": 1 }")]
     [InlineData("{ \"background\": null }")]
-    [InlineData("{ \"background\": \"red\", \"opacity_percent\": 0 }")]
-    [InlineData("{ \"opacity_percent\": 101 }")]
-    [InlineData("{ \"opacity_percent\": -1 }")]
-    [InlineData("{ \"opacity_percent\": \"50\" }")]
-    [InlineData("{ \"opacity_percent\": 50.5 }")]
-    [InlineData("{ \"opacity_percent\": 99999999999 }")]
-    [InlineData("{ \"opacity_percent\": null }")]
     [InlineData("{ \"thresholds\": 5 }")]
     [InlineData("{ \"thresholds\": { \"usage\": 5 } }")]
     [InlineData("{ \"thresholds\": { \"usage\": { \"high\": 50 } } }")]
@@ -470,7 +471,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
                 "usage": { "high": 50, "critical": 60 },
                 "cpu_temperature": { "high": "hot", "critical": 90 }
               },
-              "opacity_percent": 101,
+              "background": "red",
               "hidden_components": ["gpu-2"]
             }
             """);
@@ -480,7 +481,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal(SettingsLoadStatus.PartiallyInvalid, loaded.Status);
         Assert.Equal(new Thresholds(50, 60), loaded.Settings.GetThresholds(Metric.Usage));
         Assert.Equal(new Thresholds(60, 80), loaded.Settings.GetThresholds(Metric.CpuTemperature));
-        Assert.Equal(BarBackground.Black, loaded.Settings.Background);
+        Assert.Equal(BarBackground.SameAsTaskbar, loaded.Settings.Background);
         Assert.Equal(["gpu-2"], loaded.Settings.Visibility.HiddenIds);
     }
 
@@ -506,7 +507,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
     private static BarSettings CreateCustomSettings()
     {
-        var settings = BarSettings.Default.WithBackground(BarBackground.SameAsTaskbar);
+        var settings = BarSettings.Default.WithBackground(BarBackground.Transparent);
 
         foreach (var metric in Enum.GetValues<Metric>())
         {

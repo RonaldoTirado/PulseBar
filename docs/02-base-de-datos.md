@@ -18,7 +18,7 @@ flowchart TD
 - Los nombres de los campos van en inglés y en `snake_case`.
 - Las mediciones no se guardan.
 - Si faltan los ajustes de [internet y de la fecha con la hora](decisiones-tomadas.md#ocultar-internet-y-fecha-con-hora), como al actualizar, ambos se ven.
-- El [fondo de la barra](decisiones-tomadas.md#tres-fondos-para-la-barra) es transparente, negro o copiado de la barra de tareas. Si falta, [se convierte la opacidad guardada](decisiones-tomadas.md#negro-al-inicio-y-opacidad-guardada-convertida) por versiones anteriores; sin ella, es negro.
+- El [fondo de la barra](decisiones-tomadas.md#tres-fondos-para-la-barra) es transparente, negro o copiado de la barra de tareas. Si falta, [los dos fondos toman su valor inicial](decisiones-tomadas.md#igual-que-la-barra-de-tareas-al-inicio): igual que la barra de tareas y normal.
 - El [fondo de la barra de tareas](decisiones-tomadas.md#fondo-de-la-barra-de-tareas-de-windows) es normal, transparente o negro. Si falta, es normal.
 - Si falta el ajuste de [centrar con Shift](decisiones-tomadas.md#centrar-la-ventana-en-uso-con-shift), está activado.
 - Si falta el ajuste de [buscar versiones nuevas](decisiones-tomadas.md#actualización-con-confirmación), está activado. Si el ajuste no es válido, o el archivo está dañado o no se puede leer, no se busca: el usuario podría haberlo desactivado.
