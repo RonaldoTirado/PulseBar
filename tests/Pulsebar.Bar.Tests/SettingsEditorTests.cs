@@ -67,7 +67,7 @@ public class SettingsEditorTests
     public void AnInvalidLimitPreventsApplyingAnythingAndKeepsWhatWasWritten(string high, string critical)
     {
         WriteUsage(high, critical);
-        _editor.OpacityPercent = 50;
+        _editor.ShowsDateTime = false;
         _editor.StartsWithWindows = true;
 
         _editor.Apply();
@@ -121,7 +121,7 @@ public class SettingsEditorTests
             () => "now");
         _store.Current = new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable);
         _store.Failure = new IOException();
-        Assert.True(controller.TryChange(settings => settings.TryWithOpacity(50, out var updated) ? updated : null));
+        Assert.True(controller.TryChange(settings => settings.WithBackground(BarBackground.Transparent)));
 
         Assert.True(BarSettings.Default.TryWithThresholds(Metric.Usage, 10, 20, out var stored));
         _store.Current = new LoadedSettings(stored, SettingsLoadStatus.Loaded);
@@ -129,7 +129,7 @@ public class SettingsEditorTests
         controller.Execute(BarCommand.Configure);
 
         var saved = Assert.Single(_store.Saved);
-        Assert.Equal(50, saved.OpacityPercent);
+        Assert.Equal(BarBackground.Transparent, saved.Background);
         Assert.Equal(new Thresholds(10, 20), saved.GetThresholds(Metric.Usage));
         Assert.False(controller.HasUnsavedChanges);
     }
@@ -148,12 +148,12 @@ public class SettingsEditorTests
             _bar,
             _bar,
             () => "now");
-        Assert.True(BarSettings.Default.TryWithOpacity(40, out var stored));
+        var stored = BarSettings.Default.WithBackground(BarBackground.Transparent);
         _store.Current = new LoadedSettings(stored, SettingsLoadStatus.Loaded);
 
         controller.Execute(BarCommand.Configure);
 
-        Assert.Equal(40, _bar.OpacityPercent);
+        Assert.Equal(BarBackground.Transparent, _bar.Background);
         Assert.Empty(_store.Saved);
     }
 
@@ -161,7 +161,7 @@ public class SettingsEditorTests
     public void EverythingPendingIsAppliedAndSavedTogether()
     {
         _editor.Thresholds[0].HighText = "30";
-        _editor.OpacityPercent = 50;
+        _editor.ShowsDateTime = false;
         _editor.ShowsInternet = false;
         _editor.Components[0].IsVisible = false;
         _editor.Anchors[0].IsChosen = true;
@@ -173,7 +173,7 @@ public class SettingsEditorTests
 
         var saved = Assert.Single(_store.Saved);
         Assert.Equal(new Thresholds(30, 80), saved.GetThresholds(Metric.Usage));
-        Assert.Equal((50, false), (saved.OpacityPercent, saved.ShowsInternet));
+        Assert.Equal((false, false), (saved.ShowsDateTime, saved.ShowsInternet));
         Assert.Equal(["cpu"], saved.Visibility.HiddenIds);
         Assert.Equal(BarAnchor.TopLeft, saved.Placement.ChosenAnchor);
         Assert.True(_startup.Current);
@@ -186,7 +186,6 @@ public class SettingsEditorTests
         Action[] changes =
         [
             () => _editor.Thresholds[0].HighText = "30",
-            () => _editor.OpacityPercent = 50,
             () => _editor.ShowsInternet = false,
             () => _editor.ShowsDateTime = false,
             () => _editor.CentersWindow = false,
@@ -198,7 +197,6 @@ public class SettingsEditorTests
         Action[] returns =
         [
             () => _editor.Thresholds[0].HighText = "60",
-            () => _editor.OpacityPercent = 100,
             () => _editor.ShowsInternet = true,
             () => _editor.ShowsDateTime = true,
             () => _editor.CentersWindow = true,
@@ -224,16 +222,16 @@ public class SettingsEditorTests
     [Fact]
     public void AChangeFromTheMenuKeepsWhatIsPending()
     {
-        _editor.OpacityPercent = 50;
+        _editor.ShowsDateTime = false;
         _editor.Thresholds[0].HighText = "30";
 
         _controller.Execute(BarCommand.ReserveSpace);
-        Assert.Equal((50, "30"), (_editor.OpacityPercent, _editor.Thresholds[0].HighText));
-        Assert.Equal(100, _store.Saved[^1].OpacityPercent);
+        Assert.Equal((false, "30"), (_editor.ShowsDateTime, _editor.Thresholds[0].HighText));
+        Assert.True(_store.Saved[^1].ShowsDateTime);
 
         _editor.Apply();
         Assert.True(_store.Saved[^1].ReservesSpace);
-        Assert.Equal(50, _store.Saved[^1].OpacityPercent);
+        Assert.False(_store.Saved[^1].ShowsDateTime);
     }
 
     [Fact]
@@ -335,18 +333,6 @@ public class SettingsEditorTests
     }
 
     [Fact]
-    public void OpacityIsAppliedAndSaved()
-    {
-        _editor.OpacityPercent = 45;
-        _editor.Apply();
-        _editor.OpacityPercent = 45;
-        _editor.Apply();
-
-        Assert.Equal(45, _bar.OpacityPercent);
-        Assert.Equal(45, Assert.Single(_store.Saved).OpacityPercent);
-    }
-
-    [Fact]
     public void ChoosingAnAnchorIsAppliedAndSavedOnce()
     {
         Assert.Equal([false, true, false], _editor.Anchors.Select(row => row.IsChosen));
@@ -435,18 +421,6 @@ public class SettingsEditorTests
         Assert.Equal(BarAnchor.TopRight, Assert.Single(_store.Saved).Placement.Anchor);
     }
 
-    [Theory]
-    [InlineData(-1)]
-    [InlineData(101)]
-    public void OpacityOutsideItsRangeIsRejected(int percent)
-    {
-        _editor.OpacityPercent = percent;
-
-        Assert.Equal(100, _editor.OpacityPercent);
-        Assert.False(_editor.CanApply);
-        Assert.Empty(_store.Saved);
-    }
-
     [Fact]
     public void ChangesWhileHiddenDoNotShowTheBar()
     {
@@ -464,13 +438,13 @@ public class SettingsEditorTests
     public void AFailedSaveIsShownUntilOneWorks()
     {
         _store.Failure = new IOException();
-        _editor.OpacityPercent = 50;
+        _editor.ShowsDateTime = false;
         _editor.Apply();
         Assert.True(_editor.HasUnsavedChanges);
-        Assert.Equal(50, _bar.OpacityPercent);
+        Assert.False(_controller.Settings.ShowsDateTime);
 
         _store.Failure = null;
-        _editor.OpacityPercent = 60;
+        _editor.ShowsDateTime = true;
         _editor.Apply();
         Assert.False(_editor.HasUnsavedChanges);
     }
@@ -508,7 +482,7 @@ public class SettingsEditorTests
             var editor = (SettingsEditor)window.DataContext;
             Assert.False(window.ApplyButton.IsEnabled);
             editor.Thresholds[0].HighText = "30";
-            window.OpacitySlider.Value = 55;
+            editor.ShowsInternet = false;
             editor.StartsWithWindows = true;
             Assert.True(window.ApplyButton.IsEnabled);
             window.Close();

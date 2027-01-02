@@ -13,7 +13,9 @@ internal static class SettingsJsonWriter
 
         writer.WriteStartObject();
         WriteThresholds(writer, settings);
-        writer.WriteNumber(SettingsFields.OpacityPercent, settings.OpacityPercent);
+        writer.WriteString(
+            SettingsFields.Background,
+            SettingsFields.Backgrounds.Single(pair => pair.Key == settings.Background).Value);
         WriteHiddenComponents(writer, settings.Visibility);
         writer.WriteBoolean(SettingsFields.ReservesSpace, settings.ReservesSpace);
         writer.WriteBoolean(SettingsFields.ShowsInternet, settings.ShowsInternet);

@@ -12,7 +12,7 @@ internal interface IBarView
 
     ChosenPlace? StopMoving();
 
-    void SetOpacity(int percent);
+    void SetBackground(BarBackground background, TaskbarBackground taskbar);
 
     void SetReservedSpace(bool reservesSpace);
 

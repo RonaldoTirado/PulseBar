@@ -36,7 +36,7 @@ public class BarControllerTests
     [Fact]
     public void TheMenuDependsOnTheMode()
     {
-        Assert.Equal(["Mover", "Barra completa", "Ocultar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
+        Assert.Equal(["Mover", "Barra completa", "Ocultar", "Fondo", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(["Fijar", "Salir"], GetMenu());
@@ -67,7 +67,7 @@ public class BarControllerTests
         Assert.True(_bar.ReservesSpace);
         Assert.True(Assert.Single(_store.Saved).ReservesSpace);
         Assert.True(_controller.IsChecked(BarCommand.ReserveSpace));
-        Assert.Equal(["Barra completa", "Ocultar", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
+        Assert.Equal(["Barra completa", "Ocultar", "Fondo", "Barra de tareas", "Configuración", "Acerca de", "Salir"], GetMenu());
 
         _controller.Execute(BarCommand.Move);
         Assert.Equal(BarMode.Fixed, _controller.Mode);
@@ -197,7 +197,7 @@ public class BarControllerTests
     public void SettingsThatCouldNotBeReadAtStartAreNotLostWhenSaving()
     {
         var controller = CreateController(new LoadedSettings(BarSettings.Default, SettingsLoadStatus.Unreadable));
-        Assert.True(BarSettings.Default.TryWithOpacity(45, out var stored));
+        var stored = BarSettings.Default.WithBackground(BarBackground.Transparent);
         _store.Current = new LoadedSettings(stored, SettingsLoadStatus.Loaded);
         _bar.Dropped = CreatePlace("monitor-1", 1, 2);
 
@@ -205,7 +205,7 @@ public class BarControllerTests
         controller.Execute(BarCommand.Fix);
 
         var saved = Assert.Single(_store.Saved);
-        Assert.Equal(45, saved.OpacityPercent);
+        Assert.Equal(BarBackground.Transparent, saved.Background);
         Assert.Equal("monitor-1", saved.Placement.MonitorId);
     }
 
@@ -340,11 +340,14 @@ public class BarControllerTests
     }
 
     [Fact]
-    public void TheTaskbarSubmenuOffersThreeBackgrounds()
+    public void EachSubmenuOffersThreeBackgrounds()
     {
+        Assert.Equal(
+            ["Igual que la barra de tareas", "Transparente", "Negro"],
+            BarMenu.GetSubmenu(BarCommand.Background).Select(BarMenu.GetText));
         Assert.Equal(["Normal", "Transparente", "Negra"], BarMenu.GetSubmenu(BarCommand.Taskbar).Select(BarMenu.GetText));
         Assert.All(
-            Enum.GetValues<BarCommand>().Where(command => command != BarCommand.Taskbar),
+            Enum.GetValues<BarCommand>().Where(command => command is not (BarCommand.Background or BarCommand.Taskbar)),
             command => Assert.Empty(BarMenu.GetSubmenu(command)));
     }
 
@@ -354,16 +357,61 @@ public class BarControllerTests
     public void TheTaskbarBackgroundIsAppliedSavedAndChecked(object chosen, TaskbarBackground background)
     {
         var command = (BarCommand)chosen;
-        Assert.Equal([BarCommand.NormalTaskbar], GetChecked());
+        Assert.Equal([BarCommand.BlackBackground, BarCommand.NormalTaskbar], GetChecked());
 
         _controller.Execute(command);
         Assert.Equal(background, _bar.TaskbarBackground);
         Assert.Equal(background, Assert.Single(_store.Saved).TaskbarBackground);
-        Assert.Equal([command], GetChecked());
+        Assert.Equal([BarCommand.BlackBackground, command], GetChecked());
 
         _controller.Execute(BarCommand.NormalTaskbar);
         Assert.Equal(TaskbarBackground.Normal, _bar.TaskbarBackground);
-        Assert.Equal([BarCommand.NormalTaskbar], GetChecked());
+        Assert.Equal([BarCommand.BlackBackground, BarCommand.NormalTaskbar], GetChecked());
+    }
+
+    [Theory]
+    [InlineData(BarCommand.SameBackgroundAsTaskbar, BarBackground.SameAsTaskbar)]
+    [InlineData(BarCommand.TransparentBackground, BarBackground.Transparent)]
+    public void TheBarBackgroundIsAppliedSavedAndChecked(object chosen, BarBackground background)
+    {
+        var command = (BarCommand)chosen;
+
+        _controller.Execute(command);
+        Assert.Equal(background, _bar.Background);
+        Assert.Equal(background, Assert.Single(_store.Saved).Background);
+        Assert.Equal([command, BarCommand.NormalTaskbar], GetChecked());
+
+        _controller.Execute(BarCommand.BlackBackground);
+        Assert.Equal(BarBackground.Black, _bar.Background);
+        Assert.Equal([BarCommand.BlackBackground, BarCommand.NormalTaskbar], GetChecked());
+    }
+
+    [Fact]
+    public void ACopyUsesTheBackgroundTheTaskbarReallyShows()
+    {
+        _controller.Execute(BarCommand.SameBackgroundAsTaskbar);
+        _controller.Execute(BarCommand.BlackTaskbar);
+        Assert.Equal(TaskbarBackground.Normal, _bar.CopiedTaskbar);
+
+        _controller.ShowTaskbar(TaskbarBackground.Black);
+        Assert.Equal((BarBackground.SameAsTaskbar, TaskbarBackground.Black), (_bar.Background, _bar.CopiedTaskbar));
+
+        _controller.Execute(BarCommand.ReserveSpace);
+        Assert.Equal(TaskbarBackground.Black, _bar.CopiedTaskbar);
+    }
+
+    [Theory]
+    [InlineData(BarCommand.Hide)]
+    [InlineData(BarCommand.Move)]
+    public void TheBarBackgroundCannotChangeWhileHiddenOrMoving(object previous)
+    {
+        _controller.Execute((BarCommand)previous);
+
+        _controller.Execute(BarCommand.TransparentBackground);
+
+        Assert.DoesNotContain(BarCommand.Background, _controller.Commands);
+        Assert.Equal(BarBackground.Black, _controller.Settings.Background);
+        Assert.Empty(_store.Saved);
     }
 
     [Fact]

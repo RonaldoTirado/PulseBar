@@ -8,7 +8,8 @@ internal static class SettingsFields
     public const string Thresholds = "thresholds";
     public const string High = "high";
     public const string Critical = "critical";
-    public const string OpacityPercent = "opacity_percent";
+    public const string Background = "background";
+    public const string RetiredOpacityPercent = "opacity_percent";
     public const string HiddenComponents = "hidden_components";
     public const string ReservesSpace = "reserves_space";
     public const string ShowsInternet = "shows_internet";
@@ -37,6 +38,13 @@ internal static class SettingsFields
         new(BarAnchor.TopLeft, "top_left"),
         new(BarAnchor.TopCenter, "top_center"),
         new(BarAnchor.TopRight, "top_right"),
+    ];
+
+    public static IReadOnlyList<KeyValuePair<BarBackground, string>> Backgrounds { get; } =
+    [
+        new(BarBackground.Black, "black"),
+        new(BarBackground.Transparent, "transparent"),
+        new(BarBackground.SameAsTaskbar, "same_as_taskbar"),
     ];
 
     public static IReadOnlyList<KeyValuePair<TaskbarBackground, string>> TaskbarBackgrounds { get; } =

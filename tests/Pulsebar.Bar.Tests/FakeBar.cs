@@ -16,7 +16,9 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar, ICent
 
     public bool ReservesSpace { get; private set; }
 
-    public int? OpacityPercent { get; private set; }
+    public BarBackground? Background { get; private set; }
+
+    public TaskbarBackground? CopiedTaskbar { get; private set; }
 
     public bool HasOpenSettings { get; private set; }
 
@@ -59,9 +61,10 @@ internal sealed class FakeBar : IBarView, IMeasuring, IBarShell, ITaskbar, ICent
         return Dropped;
     }
 
-    public void SetOpacity(int percent)
+    public void SetBackground(BarBackground background, TaskbarBackground taskbar)
     {
-        OpacityPercent = percent;
+        Background = background;
+        CopiedTaskbar = taskbar;
     }
 
     public void SetReservedSpace(bool reservesSpace)

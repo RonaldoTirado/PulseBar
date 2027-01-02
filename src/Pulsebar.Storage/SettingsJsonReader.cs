@@ -32,7 +32,7 @@ internal sealed class SettingsJsonReader
 
         var reader = new SettingsJsonReader();
         reader.ReadThresholds(document.RootElement);
-        reader.ReadOpacity(document.RootElement);
+        reader.ReadBackground(document.RootElement);
         reader.ReadHiddenComponents(document.RootElement);
         reader.ReadSwitch(
             document.RootElement,
@@ -90,18 +90,21 @@ internal sealed class SettingsJsonReader
             && _settings.TryWithThresholds(metric, high, critical, out updated);
     }
 
-    private void ReadOpacity(JsonElement root)
+    private void ReadBackground(JsonElement root)
     {
-        if (!root.TryGetProperty(SettingsFields.OpacityPercent, out _))
+        if (root.TryGetProperty(SettingsFields.Background, out var element))
         {
-            return;
+            var isValid = TryReadName(element, SettingsFields.Backgrounds, out var background);
+
+            Apply(isValid, isValid ? _settings.WithBackground(background) : null);
         }
+        else if (root.TryGetProperty(SettingsFields.RetiredOpacityPercent, out _))
+        {
+            var isValid = TryGetInteger(root, SettingsFields.RetiredOpacityPercent, out var percent)
+                && percent is >= 0 and <= 100;
 
-        BarSettings? updated = null;
-        var isValid = TryGetInteger(root, SettingsFields.OpacityPercent, out var percent)
-            && _settings.TryWithOpacity(percent, out updated);
-
-        Apply(isValid, updated);
+            Apply(isValid, _settings.WithBackground(percent == 0 ? BarBackground.Transparent : BarBackground.Black));
+        }
     }
 
     private void ReadHiddenComponents(JsonElement root)

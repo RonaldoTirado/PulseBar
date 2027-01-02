@@ -1,5 +1,4 @@
 using System.Windows;
-using Pulsebar.Core.Settings;
 
 namespace Pulsebar.Bar;
 
@@ -13,8 +12,6 @@ internal sealed partial class SettingsWindow : Window
         _controller = controller;
         _editor = new SettingsEditor(controller, startup);
         InitializeComponent();
-        OpacitySlider.Maximum = BarSettings.MaximumOpacityPercent;
-        OpacitySlider.Minimum = BarSettings.MinimumOpacityPercent;
         MaxHeight = SystemParameters.WorkArea.Height;
         DataContext = _editor;
         controller.Changed += OnChanged;

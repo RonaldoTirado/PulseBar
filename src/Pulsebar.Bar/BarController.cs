@@ -22,6 +22,7 @@ internal sealed class BarController(
     private Snapshot _latest = Snapshot.Empty;
     private string? _shownDateTime;
     private Version? _update;
+    private TaskbarBackground _shownTaskbar = TaskbarBackground.Normal;
 
     public event EventHandler? Changed;
 
@@ -45,6 +46,9 @@ internal sealed class BarController(
         return command switch
         {
             BarCommand.ReserveSpace => Settings.ReservesSpace,
+            BarCommand.SameBackgroundAsTaskbar => Settings.Background == BarBackground.SameAsTaskbar,
+            BarCommand.TransparentBackground => Settings.Background == BarBackground.Transparent,
+            BarCommand.BlackBackground => Settings.Background == BarBackground.Black,
             BarCommand.NormalTaskbar => Settings.TaskbarBackground == TaskbarBackground.Normal,
             BarCommand.TransparentTaskbar => Settings.TaskbarBackground == TaskbarBackground.Transparent,
             BarCommand.BlackTaskbar => Settings.TaskbarBackground == TaskbarBackground.Black,
@@ -68,6 +72,12 @@ internal sealed class BarController(
     {
         _update = version;
         ShowLatestIfVisible();
+    }
+
+    public void ShowTaskbar(TaskbarBackground background)
+    {
+        _shownTaskbar = background;
+        view.SetBackground(Settings.Background, background);
     }
 
     public void RefreshDateTime()
@@ -148,6 +158,15 @@ internal sealed class BarController(
             case BarCommand.Exit:
                 Exit();
                 break;
+            case BarCommand.SameBackgroundAsTaskbar:
+                ChangeBackground(BarBackground.SameAsTaskbar);
+                break;
+            case BarCommand.TransparentBackground:
+                ChangeBackground(BarBackground.Transparent);
+                break;
+            case BarCommand.BlackBackground:
+                ChangeBackground(BarBackground.Black);
+                break;
             case BarCommand.NormalTaskbar:
                 ChangeTaskbar(TaskbarBackground.Normal);
                 break;
@@ -189,6 +208,11 @@ internal sealed class BarController(
         TryChange(settings => settings.WithReservedSpace(reservesSpace));
     }
 
+    private void ChangeBackground(BarBackground background)
+    {
+        TryChange(settings => settings.WithBackground(background));
+    }
+
     private void ChangeTaskbar(TaskbarBackground background)
     {
         TryChange(settings => settings.WithTaskbarBackground(background));
@@ -218,7 +242,7 @@ internal sealed class BarController(
 
     private void ShowSettings()
     {
-        view.SetOpacity(Settings.OpacityPercent);
+        view.SetBackground(Settings.Background, _shownTaskbar);
         view.SetReservedSpace(Settings.ReservesSpace);
         view.PlaceAt(Settings.Placement);
         measuring.ReadInternet(Settings.ShowsInternet);

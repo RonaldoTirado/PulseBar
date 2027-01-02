@@ -24,9 +24,8 @@ public class BarSettingsTests
     }
 
     [Fact]
-    public void DefaultOpacityIsFullAndEverythingIsVisible()
+    public void EverythingIsVisibleByDefault()
     {
-        Assert.Equal(100, BarSettings.Default.OpacityPercent);
         Assert.Empty(BarSettings.Default.Visibility.HiddenIds);
     }
 
@@ -42,7 +41,7 @@ public class BarSettingsTests
         Assert.All(
             Enum.GetValues<Metric>().Where(other => other != metric),
             other => Assert.Equal(BarSettings.Default.GetThresholds(other), updated.GetThresholds(other)));
-        Assert.Equal(BarSettings.Default.OpacityPercent, updated.OpacityPercent);
+        Assert.Equal(BarSettings.Default.Background, updated.Background);
     }
 
     [Theory]
@@ -59,22 +58,15 @@ public class BarSettingsTests
         Assert.Null(updated);
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(100)]
-    public void OpacityInsideTheRangeIsAccepted(int percent)
+    [Fact]
+    public void TheBarIsBlackUntilTheUserChoosesAnotherBackground()
     {
-        Assert.True(BarSettings.Default.TryWithOpacity(percent, out var updated));
-        Assert.Equal(percent, updated.OpacityPercent);
-    }
+        var updated = BarSettings.Default.WithBackground(BarBackground.SameAsTaskbar);
 
-    [Theory]
-    [InlineData(101)]
-    [InlineData(-1)]
-    public void OpacityOutsideTheRangeIsRejected(int percent)
-    {
-        Assert.False(BarSettings.Default.TryWithOpacity(percent, out var updated));
-        Assert.Null(updated);
+        Assert.Equal(BarBackground.Black, BarSettings.Default.Background);
+        Assert.Equal(BarBackground.SameAsTaskbar, updated.Background);
+        Assert.Equal(BarBackground.SameAsTaskbar, updated.WithTaskbarBackground(TaskbarBackground.Black).Background);
+        Assert.Equal(TaskbarBackground.Normal, updated.TaskbarBackground);
     }
 
     [Fact]
@@ -92,10 +84,9 @@ public class BarSettingsTests
     {
         var settings = BarSettings.Default.WithReservedSpace(true);
 
-        Assert.True(settings.TryWithOpacity(50, out var withOpacity));
         Assert.True(settings.TryWithThresholds(Metric.Usage, 10, 20, out var withThresholds));
 
-        Assert.True(withOpacity.ReservesSpace);
+        Assert.True(settings.WithBackground(BarBackground.Transparent).ReservesSpace);
         Assert.True(withThresholds.ReservesSpace);
         Assert.True(settings.WithVisibility(ComponentVisibility.AllVisible).ReservesSpace);
         Assert.True(settings.WithPlacement(BarPlacement.Initial).ReservesSpace);
@@ -105,14 +96,14 @@ public class BarSettingsTests
     public void ReservingSpaceKeepsTheOtherSettings()
     {
         Assert.True(BarPosition.TryCreate(300, 20, out var position));
-        Assert.True(BarSettings.Default.TryWithOpacity(50, out var settings));
-        settings = settings
+        var settings = BarSettings.Default
+            .WithBackground(BarBackground.Transparent)
             .WithVisibility(ComponentVisibility.FromHiddenIds(["gpu-2"]))
             .WithPlacement(BarPlacement.Initial.With("monitor-2", position));
 
         var updated = settings.WithReservedSpace(true);
 
-        Assert.Equal(50, updated.OpacityPercent);
+        Assert.Equal(BarBackground.Transparent, updated.Background);
         Assert.Same(settings.Visibility, updated.Visibility);
         Assert.Same(settings.Placement, updated.Placement);
         Assert.Equal(settings.GetThresholds(Metric.Usage), updated.GetThresholds(Metric.Usage));
@@ -168,13 +159,13 @@ public class BarSettingsTests
     {
         var visibility = ComponentVisibility.FromHiddenIds(["gpu-2"]);
 
-        Assert.True(BarSettings.Default.TryWithOpacity(50, out var withOpacity));
-        Assert.True(withOpacity.WithVisibility(visibility).TryWithThresholds(Metric.Usage, 10, 20, out var updated));
+        var transparent = BarSettings.Default.WithBackground(BarBackground.Transparent);
+        Assert.True(transparent.WithVisibility(visibility).TryWithThresholds(Metric.Usage, 10, 20, out var updated));
 
-        Assert.Equal(50, updated.OpacityPercent);
+        Assert.Equal(BarBackground.Transparent, updated.Background);
         Assert.Same(visibility, updated.Visibility);
         Assert.Equal(new Thresholds(10, 20), updated.GetThresholds(Metric.Usage));
-        Assert.Equal(100, BarSettings.Default.OpacityPercent);
+        Assert.Equal(BarBackground.Black, BarSettings.Default.Background);
         Assert.Equal(new Thresholds(60, 80), BarSettings.Default.GetThresholds(Metric.Usage));
     }
 }

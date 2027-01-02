@@ -15,6 +15,7 @@ public class TaskbarKeeperTests
     private readonly FakeEventWriter _writer = new();
     private readonly FakeClock _clock = new();
     private readonly TaskbarKeeper _keeper;
+    private readonly List<TaskbarBackground> _shown = [];
     private int _waits;
     private int _surrenders;
 
@@ -29,7 +30,8 @@ public class TaskbarKeeperTests
                 _waits++;
                 return Task.CompletedTask;
             },
-            () => _surrenders++);
+            () => _surrenders++,
+            _shown.Add);
     }
 
     [Fact]
@@ -103,6 +105,41 @@ public class TaskbarKeeperTests
         Assert.Equal(TaskbarKeeper.MaximumAttempts - 1, _waits);
         Assert.Equal(405, Assert.Single(_writer.Ids));
         Assert.Equal(0, _surrenders);
+    }
+
+    [Fact]
+    public async Task OnlyABackgroundThatWasAppliedIsReportedAsShown()
+    {
+        await SetAsync(Black);
+        await SetAsync(Transparent);
+        await SetAsync(Normal);
+        Assert.Equal([Black, Transparent, Normal], _shown);
+
+        _explorer.Failures = int.MaxValue;
+        await SetAsync(Black);
+        Assert.Equal([Black, Transparent, Normal], _shown);
+    }
+
+    [Fact]
+    public async Task AFailureReportsTheNormalBackgroundOnlyIfAnotherWasWanted()
+    {
+        await SetAsync(Black);
+        _explorer.Failures = int.MaxValue;
+        await SetAsync(Normal);
+        Assert.Equal([Black], _shown);
+
+        await SetAsync(Transparent);
+        Assert.Equal([Black, Normal], _shown);
+    }
+
+    [Fact]
+    public async Task GivingUpReportsTheNormalBackground()
+    {
+        await SetAsync(Black);
+        await RestartExplorerAsync(2);
+        await RestartExplorerAsync(3);
+
+        Assert.Equal([Black, Normal], _shown);
     }
 
     [Fact]

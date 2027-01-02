@@ -8,7 +8,8 @@ internal sealed class TaskbarKeeper(
     EventReporter events,
     TimeProvider clock,
     Func<TimeSpan, Task> wait,
-    Action giveUp) : ITaskbar
+    Action giveUp,
+    Action<TaskbarBackground> reportShown) : ITaskbar
 {
     public const int MaximumAttempts = 10;
 
@@ -17,6 +18,7 @@ internal sealed class TaskbarKeeper(
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(1);
 
     private TaskbarBackground _wanted = TaskbarBackground.Normal;
+    private TaskbarBackground _shown = TaskbarBackground.Normal;
     private TaskbarBackground? _applied;
     private int? _changedProcess;
     private long? _lastClose;
@@ -60,6 +62,12 @@ internal sealed class TaskbarKeeper(
         }
 
         _hasFailed = true;
+
+        if (_wanted != TaskbarBackground.Normal)
+        {
+            SetShown(TaskbarBackground.Normal);
+        }
+
         events.ReportFailedTaskbar();
     }
 
@@ -71,6 +79,7 @@ internal sealed class TaskbarKeeper(
         if (wanted == TaskbarBackground.Normal && !IsChangeAlive(process))
         {
             _changedProcess = null;
+            SetShown(wanted);
             return true;
         }
 
@@ -102,6 +111,7 @@ internal sealed class TaskbarKeeper(
 
         _applied = wanted;
         _changedProcess = wanted == TaskbarBackground.Normal ? null : current;
+        SetShown(wanted);
 
         return true;
     }
@@ -128,11 +138,21 @@ internal sealed class TaskbarKeeper(
         return isRepeated;
     }
 
+    private void SetShown(TaskbarBackground background)
+    {
+        if (_shown != background)
+        {
+            _shown = background;
+            reportShown(background);
+        }
+    }
+
     private void GiveUp()
     {
         _wanted = TaskbarBackground.Normal;
         _changedProcess = null;
         _lastClose = null;
+        SetShown(TaskbarBackground.Normal);
         events.ReportUnstableTaskbar();
         giveUp();
     }

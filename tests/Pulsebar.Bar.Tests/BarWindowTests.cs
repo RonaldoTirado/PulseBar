@@ -25,6 +25,10 @@ public partial class BarWindowTests
         NetworkSymbol.For(NetworkStatus.Wifi(hasInternet: true, 3)),
         "jue 31 dic  12:30");
 
+    private static readonly Color DarkTheme = Color.FromRgb(0x1C, 0x1C, 0x1C);
+
+    private static readonly BarSettings SameAsTaskbar = BarSettings.Default.WithBackground(BarBackground.SameAsTaskbar);
+
     private static readonly int[] ComponentCounts = [3, 1, 3, 2];
 
     [Fact]
@@ -392,13 +396,16 @@ public partial class BarWindowTests
     }
 
     [Theory]
-    [InlineData(0, 0.3)]
-    [InlineData(60, 0.6)]
-    public void TheBackgroundCanBeGrabbedWhileMovingAndThenRecoversItsOpacity(int percent, double whileMoving)
+    [InlineData(BarBackground.Transparent, 0, 0.3)]
+    [InlineData(BarBackground.Black, 1, 1)]
+    public void TheBackgroundCanBeGrabbedWhileMovingAndThenRecovers(
+        BarBackground background,
+        double opacity,
+        double whileMoving)
     {
         var result = RunWithWindow(window =>
         {
-            window.SetOpacity(percent);
+            window.SetBackground(background, TaskbarBackground.Normal);
             var atStart = window.BackgroundBrush.Opacity;
             window.StartMoving();
             var moving = window.BackgroundBrush.Opacity;
@@ -407,11 +414,11 @@ public partial class BarWindowTests
             return (atStart, moving, window.BackgroundBrush.Opacity);
         });
 
-        Assert.Equal((percent / 100.0, whileMoving, percent / 100.0), result);
+        Assert.Equal((opacity, whileMoving, opacity), result);
     }
 
     [Fact]
-    public void TheStripUsesTheChosenOpacityLetsClicksThroughAndIsNotDimmed()
+    public void TheStripUsesTheChosenBackgroundLetsClicksThroughAndIsNotDimmed()
     {
         ScreenPoint? pointer = null;
 
@@ -420,7 +427,7 @@ public partial class BarWindowTests
             {
                 var bounds = GetBounds(window);
                 pointer = new ScreenPoint(bounds.Left, bounds.Top);
-                window.SetOpacity(40);
+                window.SetBackground(BarBackground.Transparent, TaskbarBackground.Normal);
                 var strip = (CheckPointer(window), window.BackgroundBrush.Opacity, LetsClicksThrough(window));
                 window.SetReservedSpace(false);
 
@@ -429,7 +436,116 @@ public partial class BarWindowTests
             BarSettings.Default.WithReservedSpace(true),
             () => pointer);
 
-        Assert.Equal(((1, 0.4, true), 0.4), result);
+        Assert.Equal(((1, 0, true), 0), result);
+    }
+
+    [Fact]
+    public void ACopyIsBlurredWithCornersOnlyWhenItFloats()
+    {
+        var backdrop = new FakeBackdrop();
+
+        var (floating, strip, black, opacity) = RunWithWindow(
+            window =>
+            {
+                var atStart = (backdrop.Blur, window.BackgroundBrush.Opacity);
+                window.SetReservedSpace(true);
+                var asStrip = backdrop.Blur;
+                window.SetBackground(BarBackground.Black, TaskbarBackground.Normal);
+
+                return (atStart, asStrip, backdrop.Blur, window.BackgroundBrush.Opacity);
+            },
+            SameAsTaskbar,
+            backdrop: backdrop);
+
+        Assert.Equal(((DarkTheme, true), 0), floating);
+        Assert.Equal((DarkTheme, false), strip);
+        Assert.Null(black);
+        Assert.Equal(1, opacity);
+    }
+
+    [Fact]
+    public void WithoutBlurACopyUsesItsSolidColor()
+    {
+        var backdrop = new FakeBackdrop { IsRejected = true };
+
+        var (color, opacity, count) = RunWithWindow(
+            window =>
+            {
+                window.PlaceAt(BarPlacement.Initial);
+
+                return (window.BackgroundBrush.Color, window.BackgroundBrush.Opacity, backdrop.RequestCount);
+            },
+            SameAsTaskbar,
+            backdrop: backdrop);
+
+        Assert.Equal((DarkTheme, 1, 1), (color, opacity, count));
+    }
+
+    [Fact]
+    public void TheBlurIsRemovedUnderThePointer()
+    {
+        ScreenPoint? pointer = null;
+        var backdrop = new FakeBackdrop();
+
+        var (over, away) = RunWithWindow(
+            window =>
+            {
+                var bounds = GetBounds(window);
+                pointer = new ScreenPoint(bounds.Left, bounds.Top);
+                CheckPointer(window);
+                var whileOver = backdrop.Blur;
+                pointer = null;
+                CheckPointer(window);
+
+                return (whileOver, backdrop.Blur);
+            },
+            SameAsTaskbar,
+            () => pointer,
+            backdrop: backdrop);
+
+        Assert.Null(over);
+        Assert.NotNull(away);
+    }
+
+    [Theory]
+    [InlineData(0x1A)]
+    [InlineData(0x320)]
+    public void AThemeChangeInWindowsUpdatesTheBar(int message)
+    {
+        var theme = new WindowsTheme(IsLight: false, IsTranslucent: false, Accent: null);
+
+        var (before, after, isReadable) = RunWithWindow(
+            window =>
+            {
+                var dark = (window.BackgroundBrush.Color, ReadTextColor(window));
+                theme = theme with { IsLight = true };
+                _ = SendMessageW(new WindowInteropHelper(window).Handle, message, 0, 0);
+                FinishPendingWork(window);
+                var background = window.BackgroundBrush.Color;
+
+                return (
+                    dark,
+                    (background, ReadTextColor(window)),
+                    FindVisibleTexts(window).All(text =>
+                        text.Opacity < 1 || GetContrast(((SolidColorBrush)text.Foreground).Color, background) >= 4.5));
+            },
+            SameAsTaskbar,
+            readTheme: () => theme);
+
+        Assert.Equal((DarkTheme, Color.FromRgb(0xF2, 0xF2, 0xF2)), before);
+        Assert.Equal((Color.FromRgb(0xEE, 0xEE, 0xEE), Color.FromRgb(0x1A, 0x1A, 0x1A)), after);
+        Assert.True(isReadable);
+    }
+
+    [Theory]
+    [InlineData("lighttext", 0x1C)]
+    [InlineData("darktext", 0xEE)]
+    public void EveryTextColorIsDistinctAndReadable(string palette, byte shade)
+    {
+        var colors = ReadPalette(palette);
+
+        Assert.Equal(8, colors.Distinct().Count());
+        Assert.All(colors, color => Assert.True(GetContrast(color, Color.FromRgb(shade, shade, shade)) >= 4.5, $"{color}"));
     }
 
     [Theory]
@@ -758,14 +874,18 @@ public partial class BarWindowTests
         Func<BarWindow, T> action,
         BarSettings? settings = null,
         Func<ScreenPoint?>? findPointer = null,
-        FakeReservation? reservation = null)
+        FakeReservation? reservation = null,
+        Func<WindowsTheme>? readTheme = null,
+        FakeBackdrop? backdrop = null)
     {
         return StaThread.Run(() =>
         {
             var window = new BarWindow(
                 settings ?? BarSettings.Default,
                 findPointer ?? (() => null),
-                reservation ?? new FakeReservation());
+                reservation ?? new FakeReservation(),
+                readTheme ?? (() => new WindowsTheme(IsLight: false, IsTranslucent: true, Accent: null)),
+                backdrop ?? new FakeBackdrop());
             window.Update(Segments, Status);
             window.UpdateLayout();
             var result = action(window);
@@ -773,6 +893,44 @@ public partial class BarWindowTests
 
             return result;
         });
+    }
+
+    private static Color ReadTextColor(BarWindow window)
+    {
+        return ((SolidColorBrush)FindVisibleTexts(window.Brand).First().Foreground).Color;
+    }
+
+    internal static List<Color> ReadPalette(string name)
+    {
+        return StaThread.Run(() =>
+        {
+            var address = new Uri($"/Pulsebar.Bar;component/{name}.xaml", UriKind.Relative);
+            var resources = (ResourceDictionary)Application.LoadComponent(address);
+
+            return resources.Keys.Cast<string>()
+                .Where(key => key != "SeparatorBrush")
+                .Select(key => ((SolidColorBrush)resources[key]).Color)
+                .ToList();
+        });
+    }
+
+    internal static double GetContrast(Color first, Color second)
+    {
+        var (one, other) = (GetLuminance(first), GetLuminance(second));
+
+        return (Math.Max(one, other) + 0.05) / (Math.Min(one, other) + 0.05);
+    }
+
+    private static double GetLuminance(Color color)
+    {
+        return (0.2126 * GetLinear(color.R)) + (0.7152 * GetLinear(color.G)) + (0.0722 * GetLinear(color.B));
+    }
+
+    private static double GetLinear(byte channel)
+    {
+        var value = channel / 255.0;
+
+        return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
     }
 
     private static IEnumerable<TextBlock> FindVisibleTexts(DependencyObject parent)

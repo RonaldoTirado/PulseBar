@@ -10,7 +10,6 @@ internal sealed class SettingsEditor : ObservableModel
     private SettingsDraft _draft = SettingsDraft.Empty;
     private IReadOnlyList<ComponentRow> _components = [];
     private bool? _wantedStartup;
-    private int _opacityPercent;
     private bool _canApply;
     private bool _hasUnsavedChanges;
     private bool _hasStartupFailure;
@@ -59,18 +58,6 @@ internal sealed class SettingsEditor : ObservableModel
     {
         get => _components;
         private set => Set(ref _components, value);
-    }
-
-    public int OpacityPercent
-    {
-        get => _opacityPercent;
-        set
-        {
-            if (value is >= BarSettings.MinimumOpacityPercent and <= BarSettings.MaximumOpacityPercent)
-            {
-                Edit(_draft with { OpacityPercent = value });
-            }
-        }
     }
 
     public bool ShowsInternet
@@ -181,7 +168,6 @@ internal sealed class SettingsEditor : ObservableModel
         Set(ref _showsDateTime, shown.ShowsDateTime, nameof(ShowsDateTime));
         Set(ref _centersWindow, shown.CentersWindow, nameof(CentersWindow));
         Set(ref _searchesUpdates, shown.SearchesUpdates, nameof(SearchesUpdates));
-        Set(ref _opacityPercent, shown.OpacityPercent, nameof(OpacityPercent));
         Set(ref _hasUnsavedChanges, _controller.HasUnsavedChanges, nameof(HasUnsavedChanges));
         RefreshCanApply();
     }

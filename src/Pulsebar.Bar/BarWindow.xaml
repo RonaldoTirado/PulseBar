@@ -18,27 +18,18 @@
     UseLayoutRounding="True"
     WindowStyle="None">
     <Window.Resources>
-        <SolidColorBrush x:Key="NormalBrush" Color="#F2F2F2" />
-        <SolidColorBrush x:Key="HighBrush" Color="#FFB300" />
-        <SolidColorBrush x:Key="CriticalBrush" Color="#FF6B6B" />
-        <SolidColorBrush x:Key="OrangeBrush" Color="#FF8C42" />
-        <SolidColorBrush x:Key="YellowBrush" Color="#FFE04D" />
-        <SolidColorBrush x:Key="GreenBrush" Color="#4CD98A" />
-        <SolidColorBrush x:Key="UpdateBrush" Color="#6CB8FF" />
-        <SolidColorBrush x:Key="LabelBrush" Color="#C8C8C8" />
-        <SolidColorBrush x:Key="SeparatorBrush" Color="#707070" />
         <Style x:Key="ValueStyle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource NormalBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource NormalBrush}" />
             <Setter Property="Margin" Value="4,0,0,0" />
             <Setter Property="TextAlignment" Value="Right" />
             <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Level}" Value="{x:Static levels:Level.High}">
-                    <Setter Property="Foreground" Value="{StaticResource HighBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource HighBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Level}" Value="{x:Static levels:Level.Critical}">
-                    <Setter Property="Foreground" Value="{StaticResource CriticalBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource CriticalBrush}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -54,8 +45,8 @@
                     x:Name="Separator"
                     Width="1"
                     Margin="10,3"
-                    Fill="{StaticResource SeparatorBrush}" />
-                <TextBlock Foreground="{StaticResource LabelBrush}" Text="{Binding Segment.Name}" />
+                    Fill="{DynamicResource SeparatorBrush}" />
+                <TextBlock Foreground="{DynamicResource LabelBrush}" Text="{Binding Segment.Name}" />
                 <ContentPresenter
                     x:Name="Usage"
                     Content="{Binding Segment.Usage}"
@@ -67,7 +58,7 @@
                 <TextBlock
                     x:Name="Asleep"
                     Margin="6,0,0,0"
-                    Foreground="{StaticResource LabelBrush}"
+                    Foreground="{DynamicResource LabelBrush}"
                     Text="en reposo"
                     Visibility="Collapsed" />
             </StackPanel>
@@ -89,7 +80,7 @@
         <Style x:Key="SymbolStyle" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets, Segoe UI" />
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="{StaticResource NormalBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource NormalBrush}" />
             <Setter Property="TextAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
@@ -109,25 +100,25 @@
                 <TextBlock
                     x:Name="DateTime"
                     Margin="8,0,0,0"
-                    Foreground="{StaticResource NormalBrush}"
+                    Foreground="{DynamicResource NormalBrush}"
                     Text="{Binding DateTime}"
                     Typography.NumeralAlignment="Tabular" />
             </StackPanel>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Internet.Color}" Value="{x:Static local:SymbolColor.Red}">
-                    <Setter TargetName="Symbol" Property="Foreground" Value="{StaticResource CriticalBrush}" />
+                    <Setter TargetName="Symbol" Property="Foreground" Value="{DynamicResource CriticalBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Internet.Color}" Value="{x:Static local:SymbolColor.Orange}">
-                    <Setter TargetName="Symbol" Property="Foreground" Value="{StaticResource OrangeBrush}" />
+                    <Setter TargetName="Symbol" Property="Foreground" Value="{DynamicResource OrangeBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Internet.Color}" Value="{x:Static local:SymbolColor.Amber}">
-                    <Setter TargetName="Symbol" Property="Foreground" Value="{StaticResource HighBrush}" />
+                    <Setter TargetName="Symbol" Property="Foreground" Value="{DynamicResource HighBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Internet.Color}" Value="{x:Static local:SymbolColor.Yellow}">
-                    <Setter TargetName="Symbol" Property="Foreground" Value="{StaticResource YellowBrush}" />
+                    <Setter TargetName="Symbol" Property="Foreground" Value="{DynamicResource YellowBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Internet.Color}" Value="{x:Static local:SymbolColor.Green}">
-                    <Setter TargetName="Symbol" Property="Foreground" Value="{StaticResource GreenBrush}" />
+                    <Setter TargetName="Symbol" Property="Foreground" Value="{DynamicResource GreenBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Internet}" Value="{x:Null}">
                     <Setter TargetName="Internet" Property="Visibility" Value="Collapsed" />
@@ -166,11 +157,11 @@
                     <TextBlock
                         Margin="6,0,0,0"
                         FontWeight="SemiBold"
-                        Foreground="{StaticResource NormalBrush}"
+                        Foreground="{DynamicResource NormalBrush}"
                         Text="PulseBar" />
                     <TextBlock
                         Margin="10,0,0,0"
-                        Foreground="{StaticResource UpdateBrush}"
+                        Foreground="{DynamicResource UpdateBrush}"
                         Text="Nueva versión disponible">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">

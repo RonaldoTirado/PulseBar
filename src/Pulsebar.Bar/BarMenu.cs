@@ -27,6 +27,7 @@ internal static class BarMenu
                 .. reservesSpace ? Array.Empty<BarCommand>() : [BarCommand.Move],
                 BarCommand.ReserveSpace,
                 BarCommand.Hide,
+                BarCommand.Background,
                 BarCommand.Taskbar,
                 BarCommand.Configure,
                 BarCommand.About,
@@ -37,9 +38,17 @@ internal static class BarMenu
 
     public static IReadOnlyList<BarCommand> GetSubmenu(BarCommand command)
     {
-        return command == BarCommand.Taskbar
-            ? [BarCommand.NormalTaskbar, BarCommand.TransparentTaskbar, BarCommand.BlackTaskbar]
-            : [];
+        return command switch
+        {
+            BarCommand.Background =>
+            [
+                BarCommand.SameBackgroundAsTaskbar,
+                BarCommand.TransparentBackground,
+                BarCommand.BlackBackground,
+            ],
+            BarCommand.Taskbar => [BarCommand.NormalTaskbar, BarCommand.TransparentTaskbar, BarCommand.BlackTaskbar],
+            _ => [],
+        };
     }
 
     public static string GetText(BarCommand command)
@@ -54,6 +63,10 @@ internal static class BarMenu
             BarCommand.Configure => "Configuración",
             BarCommand.About => "Acerca de",
             BarCommand.Exit => "Salir",
+            BarCommand.Background => "Fondo",
+            BarCommand.SameBackgroundAsTaskbar => "Igual que la barra de tareas",
+            BarCommand.TransparentBackground => "Transparente",
+            BarCommand.BlackBackground => "Negro",
             BarCommand.Taskbar => "Barra de tareas",
             BarCommand.NormalTaskbar => "Normal",
             BarCommand.TransparentTaskbar => "Transparente",

@@ -7,11 +7,7 @@ namespace Pulsebar.Core.Settings;
 
 public sealed record BarSettings
 {
-    public const int MinimumOpacityPercent = 0;
-    public const int MaximumOpacityPercent = 100;
     public const int MinimumThreshold = 1;
-
-    private const int DefaultOpacityPercent = 100;
 
     private BarSettings()
     {
@@ -19,7 +15,7 @@ public sealed record BarSettings
 
     public static BarSettings Default { get; } = new();
 
-    public int OpacityPercent { get; private init; } = DefaultOpacityPercent;
+    public BarBackground Background { get; private init; } = BarBackground.Black;
 
     public ComponentVisibility Visibility { get; private init; } = ComponentVisibility.AllVisible;
 
@@ -74,15 +70,6 @@ public sealed record BarSettings
         return isValid;
     }
 
-    public bool TryWithOpacity(int percent, [NotNullWhen(true)] out BarSettings? updated)
-    {
-        var isValid = percent is >= MinimumOpacityPercent and <= MaximumOpacityPercent;
-
-        updated = isValid ? this with { OpacityPercent = percent } : null;
-
-        return isValid;
-    }
-
     public BarSettings WithVisibility(ComponentVisibility visibility)
     {
         return this with { Visibility = visibility };
@@ -116,6 +103,11 @@ public sealed record BarSettings
     public BarSettings WithUpdateSearch(bool isEnabled)
     {
         return this with { SearchesUpdates = isEnabled };
+    }
+
+    public BarSettings WithBackground(BarBackground background)
+    {
+        return this with { Background = background };
     }
 
     public BarSettings WithTaskbarBackground(TaskbarBackground background)

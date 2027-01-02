@@ -108,7 +108,7 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             _events,
             MeasurementLoop.DefaultInterval);
         loop.ReadInternet(loaded.Settings.ShowsInternet);
-        var taskbar = new TaskbarKeeper(_explorer, _events, TimeProvider.System, Task.Delay, RestoreTaskbar);
+        var taskbar = new TaskbarKeeper(_explorer, _events, TimeProvider.System, Task.Delay, RestoreTaskbar, ShowTaskbar);
         _gesture = new ShiftGesture(ActiveWindow.Center, _events, TimeProvider.System);
         _gitHub = new GitHubReleases();
         _installers = InstallerStore.ForCurrentUser(_gitHub);
@@ -122,7 +122,12 @@ internal sealed partial class App : Application, IBarShell, IDisposable
             Task.Delay,
             OfferFromBackground);
         var controller = new BarController(
-            new BarWindow(loaded.Settings, OverlayWindow.FindPointer, new TopEdgeReservation()),
+            new BarWindow(
+                loaded.Settings,
+                OverlayWindow.FindPointer,
+                new TopEdgeReservation(),
+                WindowsTheme.Read,
+                new WindowsBackdrop()),
             loop,
             store,
             loaded,
@@ -207,6 +212,11 @@ internal sealed partial class App : Application, IBarShell, IDisposable
     private void RestoreTaskbar()
     {
         _controller?.TryChange(settings => settings.WithTaskbarBackground(TaskbarBackground.Normal));
+    }
+
+    private void ShowTaskbar(TaskbarBackground background)
+    {
+        _controller?.ShowTaskbar(background);
     }
 
     private void PublishFromBackground(Snapshot snapshot)

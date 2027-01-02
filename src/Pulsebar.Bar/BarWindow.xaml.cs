@@ -13,13 +13,16 @@ namespace Pulsebar.Bar;
 
 internal sealed partial class BarWindow : Window, IBarView
 {
-    private const double FullPercent = 100;
-    private const int MinimumMovingOpacityPercent = 30;
+    private const double MinimumMovingOpacity = 0.3;
     private const double DimmedOpacity = 0.15;
     private const double FloatingCornerRadius = 6;
     private const int MovingMessage = 0x216;
+    private const int SettingChangeMessage = 0x1A;
+    private const int ColorChangeMessage = 0x320;
 
     private static readonly Uri IconAddress = new("/Pulsebar.Bar;component/pulsebar.ico", UriKind.Relative);
+    private static readonly Uri LightTextAddress = new("/Pulsebar.Bar;component/lighttext.xaml", UriKind.Relative);
+    private static readonly Uri DarkTextAddress = new("/Pulsebar.Bar;component/darktext.xaml", UriKind.Relative);
     private static readonly TimeSpan PointerInterval = TimeSpan.FromMilliseconds(100);
 
     private readonly ObservableCollection<SegmentSlot> _slots = [];
@@ -30,15 +33,29 @@ internal sealed partial class BarWindow : Window, IBarView
     private readonly Func<ScreenPoint?> _findPointer;
     private readonly DispatcherTimer _pointerCheck;
     private readonly ISpaceReservation _reservation;
+    private readonly Func<WindowsTheme> _readTheme;
+    private readonly IBackdrop _backdrop;
     private BarPlacement _placement;
     private nint _handle;
-    private int _opacityPercent;
+    private BarBackground _background;
+    private TaskbarBackground _taskbar;
+    private BarLook? _look;
+    private (BarLook Look, bool IsRounded)? _blur;
+    private bool _isBlurred;
+    private bool _isDimmed;
     private bool _reservesSpace;
     private bool _isMovable;
     private bool _wasMoved;
 
-    public BarWindow(BarSettings settings, Func<ScreenPoint?> findPointer, ISpaceReservation reservation)
+    public BarWindow(
+        BarSettings settings,
+        Func<ScreenPoint?> findPointer,
+        ISpaceReservation reservation,
+        Func<WindowsTheme> readTheme,
+        IBackdrop backdrop)
     {
+        _readTheme = readTheme;
+        _backdrop = backdrop;
         _reservation = reservation;
         _findPointer = findPointer;
         _pointerCheck = new DispatcherTimer { Interval = PointerInterval };
@@ -47,7 +64,8 @@ internal sealed partial class BarWindow : Window, IBarView
         InitializeComponent();
         Segments.ItemsSource = _slots;
         _placement = settings.Placement;
-        _opacityPercent = settings.OpacityPercent;
+        _background = settings.Background;
+        RefreshColors();
         _reservesSpace = settings.ReservesSpace;
         ApplyShape();
     }
@@ -85,9 +103,11 @@ internal sealed partial class BarWindow : Window, IBarView
         return chosen;
     }
 
-    public void SetOpacity(int percent)
+    public void SetBackground(BarBackground background, TaskbarBackground taskbar)
     {
-        _opacityPercent = percent;
+        _background = background;
+        _taskbar = taskbar;
+        RefreshColors();
         ApplyLook();
     }
 
@@ -114,6 +134,7 @@ internal sealed partial class BarWindow : Window, IBarView
         HwndSource.FromHwnd(_handle).AddHook(HandleMessage);
         OverlayWindow.SetClicksThrough(_handle, isEnabled: !_isMovable);
         ShowSharpIcon(VisualTreeHelper.GetDpi(this));
+        ApplyBackground();
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -188,11 +209,60 @@ internal sealed partial class BarWindow : Window, IBarView
 
     private void ApplyLook()
     {
-        var opacityPercent = _isMovable ? Math.Max(_opacityPercent, MinimumMovingOpacityPercent) : _opacityPercent;
-
-        BackgroundBrush.Opacity = opacityPercent / FullPercent;
+        ApplyBackground();
         Panel.CornerRadius = new CornerRadius(IsStrip ? 0 : FloatingCornerRadius);
         SegmentsFit.HorizontalAlignment = IsStrip ? GetStripAlignment() : HorizontalAlignment.Stretch;
+    }
+
+    private void RefreshColors()
+    {
+        var look = BarLook.Create(_background, _taskbar, _readTheme());
+
+        if (look == _look)
+        {
+            return;
+        }
+
+        if (look.HasDarkText != _look?.HasDarkText)
+        {
+            Resources.MergedDictionaries.Clear();
+            Resources.MergedDictionaries.Add(
+                new ResourceDictionary { Source = look.HasDarkText ? DarkTextAddress : LightTextAddress });
+        }
+
+        _look = look;
+    }
+
+    private void ApplyBackground()
+    {
+        if (_look is not { } look)
+        {
+            return;
+        }
+
+        ApplyBlur(look);
+        var opacity = _isBlurred ? 0 : look.Opacity;
+
+        BackgroundBrush.Color = look.Color;
+        BackgroundBrush.Opacity = _isMovable ? Math.Max(opacity, MinimumMovingOpacity) : opacity;
+    }
+
+    private void ApplyBlur(BarLook look)
+    {
+        (BarLook, bool)? wanted = look.IsBlurred && !_isDimmed ? (look, !IsStrip) : null;
+
+        if (_handle == 0 || wanted == _blur)
+        {
+            return;
+        }
+
+        _blur = wanted;
+        _isBlurred = wanted is not null && _backdrop.TryBlur(_handle, look.Color, isRounded: !IsStrip);
+
+        if (!_isBlurred)
+        {
+            _backdrop.Remove(_handle);
+        }
     }
 
     private HorizontalAlignment GetStripAlignment()
@@ -221,7 +291,7 @@ internal sealed partial class BarWindow : Window, IBarView
 
         if (!_pointerCheck.IsEnabled)
         {
-            Opacity = 1;
+            SetDimmed(false);
         }
     }
 
@@ -231,7 +301,17 @@ internal sealed partial class BarWindow : Window, IBarView
             && OverlayWindow.GetBounds(_handle) is { } bounds
             && bounds.Contains(pointer);
 
-        Opacity = isUnderPointer ? DimmedOpacity : 1;
+        SetDimmed(isUnderPointer);
+    }
+
+    private void SetDimmed(bool isDimmed)
+    {
+        if (_isDimmed != isDimmed)
+        {
+            _isDimmed = isDimmed;
+            Opacity = isDimmed ? DimmedOpacity : 1;
+            ApplyBackground();
+        }
     }
 
     private nint HandleMessage(nint window, int message, nint wParam, nint lParam, ref bool isHandled)
@@ -244,7 +324,12 @@ internal sealed partial class BarWindow : Window, IBarView
             return 1;
         }
 
-        if (TopEdgeReservation.IsTaskbarRestart(message))
+        if (message is SettingChangeMessage or ColorChangeMessage)
+        {
+            RefreshColors();
+            ApplyBackground();
+        }
+        else if (TopEdgeReservation.IsTaskbarRestart(message))
         {
             _reservation.Release();
             Dispatcher.BeginInvoke(Place);
